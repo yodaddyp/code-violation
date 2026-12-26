@@ -1,8 +1,18 @@
 # Code Violation
 
-> 🎾 The chair umpire for your codebase. No challenges remaining. 🎾
+> The chair umpire for your codebase. <br/> 🎾 No challenges remaining. 🎾
 
 Strongly opinionated lint rules for TypeScript and React, made for code that AI agents write.
+
+```
++---------------------------------------+
+|  CODE VIOLATION      1   2   3   PTS  |
+|  linter              6   6   5   40   |
+|  agent               0   0   0    0   |
++---------------------------------------+
+|  Match point: the linter.             |
++---------------------------------------+
+```
 
 An agent copies the patterns that it sees in a codebase. A comment or a style guide does not stop it. A lint error does, because the error reaches the agent at the moment it breaks a rule. Each error in this repo tells the agent what to do instead.
 
