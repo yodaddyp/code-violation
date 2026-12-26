@@ -25,19 +25,21 @@ Write a record for every rule that someone reviews. Write one for a rejection to
 
 For a third-party rule with a poor error message, add a line to Why. Say that the message is poor, and what the agent should do instead.
 
-To overrule a decision, open a PR that changes the record. Write the new reason in Why.
+To overrule a decision, open a PR that changes the record. Update Decision, Why and Date. Only the owner (the GitHub user `yodaddyp`) can overrule a decision.
 
 ## Example
 
-File: `docs/decisions/eslint--no-restricted-syntax.md`
+This is a fictional example. It is not a real decision.
+
+File: `docs/decisions/example-plugin--no-example-pattern.md`
 
 ```md
-# eslint/no-restricted-syntax
+# example-plugin/no-example-pattern
 
-- **Rule:** `no-restricted-syntax`
-- **Source:** [eslint-config-ai-agent](https://www.pkgstats.com/pkg:eslint-config-ai-agent)
+- **Rule:** `example-plugin/no-example-pattern`
+- **Source:** Example source name or link
 - **Decision:** accepted
-- **Why:** Agents add enums. A union of string literals is simpler. The custom message names the replacement.
-- **Options:** `TSEnumDeclaration` with a `message` that tells the agent to use a union of string literals.
-- **Date:** 2026-01-15
+- **Why:** Example reason in one or two lines. Say what the agent does instead.
+- **Options:** none
+- **Date:** YYYY-MM-DD
 ```
