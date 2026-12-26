@@ -12,6 +12,14 @@ These rules check the structure of code, not its meaning. A linter can check tha
 
 See [docs/sources.md](docs/sources.md) for the work that this repo builds on.
 
+## Rules and decisions
+
+Every rule has a decision record in [docs/decisions](docs/decisions/README.md). This includes rejected rules. Read the record before you touch a rule.
+
+Every rule runs at `error`, or is `off` when rejected. Never use `warn`. Every error message tells the agent what to do instead.
+
+To add or reject a rule, an agent must use the `adding-a-rule` skill in `.claude/skills/adding-a-rule/`.
+
 ## The umpire's ladder
 
 In tennis, a code violation goes up a ladder. Each step costs the player more.
