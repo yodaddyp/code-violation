@@ -1,1 +1,40 @@
 # code-violation
+
+> The chair umpire for your codebase. No challenges remaining.
+
+Strongly opinionated lint rules for TypeScript and React, made for code that AI agents write.
+
+An agent copies the patterns that it sees in a codebase. A comment or a style guide does not stop it. A lint error does, because the error reaches the agent at the moment it breaks a rule. Each error in this repo tells the agent what to do instead.
+
+These rules check the structure of code, not its meaning. A linter can check that a function is short and has a name. It cannot check that the name is true. Human review still owns intent.
+
+## Status
+
+No rules yet. Each rule goes through a review before it goes in. See [docs/sources.md](docs/sources.md) for the work that this repo builds on.
+
+## The umpire's ladder
+
+In tennis, a code violation goes up a ladder. Each step costs the player more.
+
+| Tennis        | Here                                |
+| ------------- | ----------------------------------- |
+| Warning       | Not used. Agents ignore warnings.   |
+| Point penalty | Lint error in the editor and the agent hook |
+| Game penalty  | CI fails                            |
+| Default       | The PR does not merge               |
+
+## No challenges
+
+Inline `eslint-disable` comments are off. The umpire's call is final.
+
+To challenge a rule, open a PR that changes the rule's decision record. If the challenge wins, the call is overruled, and the record says why.
+
+## The name
+
+A tennis umpire gives a "code violation" when a player breaks the rules. This linter does the same to code.
+
+The word is easy to misspell: it is **violation**, not "voilation". It is also singular, because each error is one violation. Copy install commands from this README. Do not type them.
+
+## License
+
+[MIT](LICENSE)
