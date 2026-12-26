@@ -6,7 +6,6 @@ This is the planned layout. The first rule PR makes the package scaffold from it
 .
 ├── .claude/skills/adding-a-rule/SKILL.md   how an agent adds or rejects a rule
 ├── .github/CODEOWNERS
-├── CLAUDE.md                               always-on facts for agents
 ├── README.md
 ├── docs/
 │   ├── decisions/
