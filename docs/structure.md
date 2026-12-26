@@ -1,11 +1,13 @@
 # Directory structure
 
-This is the planned layout. The first rule PR makes the package scaffold from it.
+This is the layout of the repo. Parts that are marked as later come with the first rule that needs them.
 
 ```
 .
 ├── .claude/skills/adding-a-rule/SKILL.md   how an agent adds or rejects a rule
-├── .github/CODEOWNERS
+├── .github/
+│   ├── CODEOWNERS
+│   └── workflows/ci.yml                    later: typecheck, test and build
 ├── README.md
 ├── docs/
 │   ├── decisions/
@@ -15,17 +17,17 @@ This is the planned layout. The first rule PR makes the package scaffold from it
 │   └── structure.md                        this file
 ├── package.json                            one package: code-violation
 ├── src/
-│   ├── index.ts                            the factory: codeViolation({ react, tests })
-│   ├── plugin.ts                           registers the custom rules as code-violation/<rule-name>
+│   ├── index.ts                            the factory: codeViolation(); the react and tests options are later
+│   ├── plugin.ts                           later: registers the custom rules as code-violation/<rule-name>
 │   ├── configs/
 │   │   ├── base.ts                         JavaScript and TypeScript rules, always on
-│   │   ├── react.ts                        on with { react: true }
-│   │   └── tests.ts                        on with { tests: true }
-│   ├── rules/
+│   │   ├── react.ts                        later: on with { react: true }
+│   │   └── tests.ts                        later: on with { tests: true }
+│   ├── rules/                              later: custom rules
 │   │   └── <rule-name>/
 │   │       ├── <rule-name>.ts
 │   │       └── <rule-name>.test.ts         RuleTester cases
-│   └── dependency-cruiser/
+│   └── dependency-cruiser/                 later
 │       └── create-layer-rules.ts           whole-graph rules, for example circular imports
 └── tests/
     ├── exported-config.test.ts             runs ESLint with the exported config on every fixture
@@ -87,5 +89,6 @@ The source is TypeScript. The build writes JavaScript and type declarations to `
 
 ## Not in the scaffold yet
 
+- The `react` and `tests` options, the plugin, custom rules and the dependency-cruiser export. Each comes with its first rule.
 - Stylelint rules, for example the `:global` ban. Add `src/stylelint/` and a `code-violation/stylelint` export when the first stylelint rule is accepted.
 - A changelog. Add `CHANGELOG.md` with the first release.
