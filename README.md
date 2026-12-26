@@ -1,6 +1,6 @@
-# code-violation
+# Code Violation
 
-> The chair umpire for your codebase. No challenges remaining.
+> 🎾 The chair umpire for your codebase. No challenges remaining. 🎾
 
 Strongly opinionated lint rules for TypeScript and React, made for code that AI agents write.
 
@@ -8,9 +8,9 @@ An agent copies the patterns that it sees in a codebase. A comment or a style gu
 
 These rules check the structure of code, not its meaning. A linter can check that a function is short and has a name. It cannot check that the name is true. Human review still owns intent.
 
-## Status
+## Sources
 
-No rules yet. Each rule goes through a review before it goes in. See [docs/sources.md](docs/sources.md) for the work that this repo builds on.
+See [docs/sources.md](docs/sources.md) for the work that this repo builds on.
 
 ## The umpire's ladder
 
@@ -32,8 +32,6 @@ To challenge a rule, open a PR that changes the rule's decision record. If the c
 ## The name
 
 A tennis umpire gives a "code violation" when a player breaks the rules. This linter does the same to code.
-
-The word is easy to misspell: it is **violation**, not "voilation". It is also singular, because each error is one violation. Copy install commands from this README. Do not type them.
 
 ## License
 
