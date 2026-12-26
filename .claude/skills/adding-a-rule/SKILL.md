@@ -21,6 +21,7 @@ Follow the layout of the existing code. Create a folder only with the first file
 - Custom rules go in `src/rules/<rule-name>/`.
 - Fixtures go in `tests/fixtures/<plugin>--<rule-name>/`.
 - One data-driven test, `tests/exported-config.test.ts`, runs every fixture.
+- `tests/resolved-rules.test.ts` compares the resolved rules with `tests/resolved-rules.snapshot.json`. Never edit the snapshot by hand.
 
 ## Steps
 
@@ -89,6 +90,15 @@ Do not test with a hand-made config. Use the exported config. This catches a rul
 3. For a third-party rule with a poor message, note it in the record.
 4. For a rejection, write the reason clearly. Do not add the rule.
 
+### 7. Update the snapshot
+
+Do this after any rule change.
+
+1. Run the tests. The snapshot test fails when a rule is added, removed, or changes severity or options.
+2. Read the snapshot diff.
+3. Check that each changed rule has a decision record. Add the missing records.
+4. Update the snapshot with `npx vitest run -u`.
+
 ## Reject a rule
 
 A base set turns many rules on. Examples are `typescript-eslint` `strictTypeChecked` and `eslint-plugin-unicorn` recommended. Leaving a rule out of the config does not reject it.
@@ -103,4 +113,5 @@ A base set turns many rules on. Examples are `typescript-eslint` `strictTypeChec
 - The message says what to do instead.
 - The fixture test fails if the config changes the rule outcome.
 - The decision record exists.
+- The snapshot is up to date, and each change in it has a record.
 - If the repo has a `CHANGELOG.md`, add one short line that says what a consumer gets.
