@@ -1,0 +1,31 @@
+{
+  "name": "code-violation",
+  "version": "0.0.0",
+  "description": "Strongly opinionated lint rules for TypeScript and React, made for code that AI agents write.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "peerDependencies": {
+    "eslint": "^9.0.0",
+    "typescript": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "tsdown": "^0.23.13",
+    "vitest": "^5.1.2"
+  }
+}

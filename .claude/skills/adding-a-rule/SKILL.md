@@ -16,13 +16,11 @@ Follow this skill each time you enable an ESLint rule or write a custom rule in 
 
 ## Layout
 
-Follow `docs/structure.md`. It gives the place for each file:
+Follow the layout of the existing code. Create a folder only with the first file that needs it.
 
 - Custom rules go in `src/rules/<rule-name>/`.
 - Fixtures go in `tests/fixtures/<plugin>--<rule-name>/`.
 - One data-driven test, `tests/exported-config.test.ts`, runs every fixture.
-
-If the package scaffold does not exist yet, create it from `docs/structure.md` in the same PR as the first rule.
 
 ## Steps
 
