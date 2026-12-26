@@ -1,6 +1,7 @@
 # Code Violation
 
-> 🎾 The chair umpire for your codebase. No challenges remaining. 🎾
+> The chair umpire for your codebase. 
+> 🎾 🎾 🎾 No challenges remaining. 🎾🎾 🎾 
 
 Strongly opinionated lint rules for TypeScript and React, made for code that AI agents write.
 
