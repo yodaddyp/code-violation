@@ -59,10 +59,11 @@ Rules for the message:
 - Use short sentences and the active voice.
 - Never end with a question or a hint. Give a direct instruction.
 
-For a third-party rule with a poor message:
+For a third-party rule with a poor message, replace it with the helpers in `src/agent-messages/`:
 
-1. Replace the message when the rule has a real message option. Set that option.
-2. If the rule has no message option, write in the decision record that the message is poor. State what the agent sees and what it should do.
+1. Add the new text to the file of the messages. Key it by `messageId`: `typescript-eslint-messages.ts` for `@typescript-eslint` rules, `core-rule-messages.ts` for core ESLint rules. For another plugin, call `withPluginAgentMessages(plugin, { 'rule-name': { messageId: 'text' } })` and register the copy under the plugin's usual name. Use `replacePlugin` to swap the copy into a preset. The rule ID does not change.
+2. A core ESLint rule cannot be replaced under its own ID. Add it to `core-rule-messages.ts`. The package then runs it as `code-violation/<core-rule-name>` and sets the core rule to `off`. The fixture folder is `code-violation--<core-rule-name>`.
+3. A `messageId` that the rule does not have makes the config throw. A plugin upgrade that renames a message fails the tests.
 
 ### 4. Add a fixture that must fail
 
@@ -72,7 +73,7 @@ Do this for every rule, third-party or custom.
 2. Add a test that runs ESLint on the fixture with the package's exported config.
 3. Assert that ESLint reports the rule ID on the fixture.
 
-Test a custom rule the same way. Do not use `RuleTester`. A custom rule fixture folder also holds an `expected.json` file: `{ "message": "<exact message>", "lines": [<line of each report, in order>] }`. The test asserts that the reports of the rule on `must-report.ts` have exactly these lines and this message.
+Test a custom rule the same way. Do not use `RuleTester`. A custom rule fixture folder also holds an `expected.json` file: `{ "message": "<exact message>", "lines": [<line of each report, in order>] }`. A rule with many messages uses a list of these objects. The test asserts that the reports of the rule on `must-report.ts` have exactly these lines and messages. Every rule with a replaced message needs this file too.
 
 Do not test with a hand-made config. Use the exported config. This catches a rule that a later config block replaces without notice. For example, two config blocks can set the same rule with different options. The last block wins and removes the earlier options.
 
@@ -80,7 +81,7 @@ Do not test with a hand-made config. Use the exported config. This catches a rul
 
 1. Create or update `docs/decisions/<plugin>--<rule-name>.md`.
 2. Fill each field that `docs/decisions/README.md` lists.
-3. For a third-party rule with a poor message, note it in the record.
+3. For a replaced message, add the Message field with the exact text that the agent sees.
 4. For a rejection, write the reason clearly. Do not add the rule.
 
 ### 6. Update the snapshot

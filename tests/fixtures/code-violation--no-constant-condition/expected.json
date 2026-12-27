@@ -1,0 +1,6 @@
+{
+  "message": "Unexpected constant condition. The result never changes. Use a condition that can change, or remove the branch that never runs.",
+  "lines": [
+    2
+  ]
+}

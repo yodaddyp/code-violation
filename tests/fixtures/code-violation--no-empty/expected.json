@@ -1,0 +1,7 @@
+{
+  "message": "Empty block statement. Remove it, or put the code that it needs inside. In a `catch` block, handle the error or throw a new error with the caught error as its `cause`.",
+  "lines": [
+    2,
+    6
+  ]
+}

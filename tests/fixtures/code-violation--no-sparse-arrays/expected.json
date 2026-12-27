@@ -1,0 +1,6 @@
+{
+  "message": "Unexpected comma in the middle of the array. Remove the extra comma, or write `undefined` for the empty slot.",
+  "lines": [
+    1
+  ]
+}

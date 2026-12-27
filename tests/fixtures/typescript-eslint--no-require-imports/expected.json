@@ -1,0 +1,6 @@
+{
+  "message": "Do not use `require()`. Use an `import` statement, for example `import value from \"module\";`.",
+  "lines": [
+    1
+  ]
+}

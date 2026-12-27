@@ -1,0 +1,26 @@
+[
+  {
+    "message": "Unexpected newline between an object and `[`. The access joins the two lines. Put the `[` on the same line as the object, or end the previous line with `;`.",
+    "lines": [
+      3
+    ]
+  },
+  {
+    "message": "Unexpected newline between a template tag and its template literal. Put them on the same line, or end the previous line with `;`.",
+    "lines": [
+      6
+    ]
+  },
+  {
+    "message": "Unexpected newline between a function and `(`. The call joins the two lines. Put the `(` on the same line as the function, or end the previous line with `;`.",
+    "lines": [
+      8
+    ]
+  },
+  {
+    "message": "Unexpected newline between the numerator and the division operator. Put the `/` on the same line as the numerator, or end the previous line with `;`.",
+    "lines": [
+      12
+    ]
+  }
+]

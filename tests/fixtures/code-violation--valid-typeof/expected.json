@@ -1,0 +1,6 @@
+{
+  "message": "Invalid typeof comparison value. Compare with one of 'undefined', 'object', 'boolean', 'number', 'string', 'function', 'symbol' or 'bigint'.",
+  "lines": [
+    2
+  ]
+}

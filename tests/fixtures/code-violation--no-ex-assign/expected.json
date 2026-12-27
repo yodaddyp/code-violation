@@ -1,0 +1,6 @@
+{
+  "message": "Do not assign to the exception parameter. Put the new value in a new `const` variable.",
+  "lines": [
+    5
+  ]
+}

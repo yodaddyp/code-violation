@@ -1,0 +1,7 @@
+{
+  "message": "Expected a condition and found an assignment. Move the assignment to its own statement before the condition, then test the variable.",
+  "lines": [
+    3,
+    7
+  ]
+}

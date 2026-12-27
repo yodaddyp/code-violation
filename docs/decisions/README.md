@@ -25,10 +25,13 @@ Each rule that the owner changes or turns off inside a preset has its own record
 | Rule     | The full rule ID.                                                       |
 | Source   | Where the idea came from. Give a link or a name.                        |
 | Decision | `accepted` or `rejected`.                                               |
+| Message  | Only when the package replaces the message. The exact message that the agent sees. |
 | Why      | One or two lines.                                                       |
 | Options  | The options that the rule uses. Write `none` if it has no options.      |
 
-For a third-party rule with a poor error message, add a line to Why. Say that the message is poor, and what the agent should do instead.
+When the package replaces the message of a rule, add the Message field. Write the exact text that the agent sees. A rule with many replaced messages lists each one with its `messageId`.
+
+A replaced core rule has its own record under the `code-violation` plugin, for example `code-violation--no-empty.md`. The rule ID is `code-violation/no-empty`. The core rule is `off`.
 
 To overrule a decision, open a PR that changes the record. Update Decision and Why. Git history holds the date and the author.
 

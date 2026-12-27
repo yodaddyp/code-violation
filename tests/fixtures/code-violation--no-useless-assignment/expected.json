@@ -1,0 +1,6 @@
+{
+  "message": "The code never reads the value that it assigns to 'value'. Remove the assignment, or use the value.",
+  "lines": [
+    2
+  ]
+}

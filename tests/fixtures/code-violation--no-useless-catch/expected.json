@@ -1,0 +1,14 @@
+[
+  {
+    "message": "Unnecessary try/catch wrapper. It only throws the error again. Remove the `try` and the `catch`, or handle the error in the `catch`.",
+    "lines": [
+      2
+    ]
+  },
+  {
+    "message": "Unnecessary catch clause. It only throws the error again. Remove the `catch` clause, or handle the error in it.",
+    "lines": [
+      12
+    ]
+  }
+]

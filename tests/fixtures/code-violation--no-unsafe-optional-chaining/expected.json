@@ -1,0 +1,6 @@
+{
+  "message": "Unsafe usage of optional chaining. If the chain short-circuits to `undefined`, this code throws a TypeError. Check the value first, or use `??` to give a default.",
+  "lines": [
+    3
+  ]
+}

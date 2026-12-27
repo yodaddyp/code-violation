@@ -1,0 +1,6 @@
+{
+  "message": "Unexpected empty object pattern. It binds no name. Name the properties that you use, or remove the pattern.",
+  "lines": [
+    1
+  ]
+}

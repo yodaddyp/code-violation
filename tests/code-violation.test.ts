@@ -38,6 +38,14 @@ interface ExpectedReports {
   lines: number[];
 }
 
+function expectedReportsOf(expectedFile: string): { message: string; line: number }[] {
+  const content = JSON.parse(readFileSync(expectedFile, 'utf8')) as ExpectedReports | ExpectedReports[];
+  const groups = Array.isArray(content) ? content : [content];
+  return groups
+    .flatMap(({ message, lines }) => lines.map((line) => ({ message, line })))
+    .sort((a, b) => a.line - b.line);
+}
+
 async function reportsOfRule(filePath: string, ruleId: string): Promise<{ message: string; line: number }[]> {
   const [result] = await createExportedConfigEslint().lintFiles([filePath]);
   return (result?.messages ?? [])
@@ -79,10 +87,7 @@ describe('codeViolation()', () => {
       `reports ${ruleId} on the lines and with the message of expected.json`,
       async () => {
         expect(existsSync(expectedFile), `${folderName} needs an expected.json file.`).toBe(true);
-        const expected = JSON.parse(readFileSync(expectedFile, 'utf8')) as ExpectedReports;
-        expect(await reportsOfRule(mustReport, ruleId)).toEqual(
-          expected.lines.map((line) => ({ message: expected.message, line })),
-        );
+        expect(await reportsOfRule(mustReport, ruleId)).toEqual(expectedReportsOf(expectedFile));
       },
     );
 

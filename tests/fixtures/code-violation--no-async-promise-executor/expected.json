@@ -1,0 +1,6 @@
+{
+  "message": "Do not mark a Promise executor as async. Remove `async` from the executor. Put the `await` in the enclosing async function and return the value there.",
+  "lines": [
+    1
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "message": "Unsafe usage of ReturnStatement in a `finally` block. It replaces the result of the `try` block. Move it out of the `finally` block.",
+  "lines": [
+    5
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "message": "Do not call 'hasOwnProperty' on the target object. For `hasOwnProperty`, use `Object.hasOwn(target, key)`. For other methods, use `Object.prototype.hasOwnProperty.call(target, ...)`.",
+  "lines": [
+    1
+  ]
+}

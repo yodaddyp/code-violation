@@ -1,0 +1,14 @@
+[
+  {
+    "message": "Expected a 'break' statement before 'case'. End the previous case with `break` or `return`. To share code between cases, list the labels one after the other with no code between them.",
+    "lines": [
+      5
+    ]
+  },
+  {
+    "message": "Expected a 'break' statement before 'default'. End the previous case with `break` or `return`. To share code between cases, list the labels one after the other with no code between them.",
+    "lines": [
+      7
+    ]
+  }
+]

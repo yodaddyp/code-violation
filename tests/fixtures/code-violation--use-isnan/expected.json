@@ -1,0 +1,6 @@
+{
+  "message": "Do not compare with NaN. The result is never true. Use `Number.isNaN(value)`.",
+  "lines": [
+    2
+  ]
+}

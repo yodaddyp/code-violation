@@ -1,0 +1,6 @@
+{
+  "message": "The label 'unused:' is never used. Remove the label.",
+  "lines": [
+    2
+  ]
+}

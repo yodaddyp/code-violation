@@ -1,0 +1,6 @@
+{
+  "message": "Unexpected lexical declaration in a case block. Move the case body into a named function, or wrap it in `{}` braces.",
+  "lines": [
+    4
+  ]
+}

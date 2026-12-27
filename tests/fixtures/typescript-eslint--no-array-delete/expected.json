@@ -1,0 +1,6 @@
+{
+  "message": "Do not use `delete` on an array element. It leaves a hole in the array. Use `array.splice(index, 1)`, or `array.filter(...)` to make a new array.",
+  "lines": [
+    2
+  ]
+}

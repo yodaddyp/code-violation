@@ -239,14 +239,176 @@
   "@typescript-eslint/use-unknown-in-catch-callback-variable": [
     2
   ],
+  "code-violation/for-direction": [
+    2
+  ],
+  "code-violation/no-async-promise-executor": [
+    2
+  ],
+  "code-violation/no-case-declarations": [
+    2
+  ],
   "code-violation/no-comments": [
     2
+  ],
+  "code-violation/no-compare-neg-zero": [
+    2
+  ],
+  "code-violation/no-cond-assign": [
+    2,
+    "except-parens"
+  ],
+  "code-violation/no-constant-condition": [
+    2,
+    {
+      "checkLoops": "allExceptWhileTrue"
+    }
+  ],
+  "code-violation/no-control-regex": [
+    2
+  ],
+  "code-violation/no-debugger": [
+    2
+  ],
+  "code-violation/no-delete-var": [
+    2
+  ],
+  "code-violation/no-dupe-else-if": [
+    2
+  ],
+  "code-violation/no-duplicate-case": [
+    2
+  ],
+  "code-violation/no-empty": [
+    2,
+    {
+      "allowEmptyCatch": false
+    }
+  ],
+  "code-violation/no-empty-character-class": [
+    2
+  ],
+  "code-violation/no-empty-pattern": [
+    2,
+    {
+      "allowObjectPatternsAsParameters": false
+    }
+  ],
+  "code-violation/no-empty-static-block": [
+    2
+  ],
+  "code-violation/no-ex-assign": [
+    2
+  ],
+  "code-violation/no-extra-boolean-cast": [
+    2,
+    {}
+  ],
+  "code-violation/no-fallthrough": [
+    2,
+    {
+      "allowEmptyCase": false,
+      "reportUnusedFallthroughComment": false
+    }
+  ],
+  "code-violation/no-global-assign": [
+    2,
+    {
+      "exceptions": []
+    }
+  ],
+  "code-violation/no-irregular-whitespace": [
+    2,
+    {
+      "skipComments": false,
+      "skipJSXText": false,
+      "skipRegExps": false,
+      "skipStrings": true,
+      "skipTemplates": false
+    }
+  ],
+  "code-violation/no-loss-of-precision": [
+    2
+  ],
+  "code-violation/no-prototype-builtins": [
+    2
+  ],
+  "code-violation/no-regex-spaces": [
+    2
+  ],
+  "code-violation/no-self-assign": [
+    2,
+    {
+      "props": true
+    }
+  ],
+  "code-violation/no-shadow-restricted-names": [
+    2,
+    {
+      "reportGlobalThis": true
+    }
+  ],
+  "code-violation/no-sparse-arrays": [
+    2
+  ],
+  "code-violation/no-unassigned-vars": [
+    2
+  ],
+  "code-violation/no-unexpected-multiline": [
+    2
+  ],
+  "code-violation/no-unsafe-finally": [
+    2
+  ],
+  "code-violation/no-unsafe-optional-chaining": [
+    2,
+    {
+      "disallowArithmeticOperators": false
+    }
+  ],
+  "code-violation/no-unused-labels": [
+    2
+  ],
+  "code-violation/no-useless-assignment": [
+    2
+  ],
+  "code-violation/no-useless-catch": [
+    2
+  ],
+  "code-violation/no-useless-escape": [
+    2,
+    {
+      "allowRegexCharacters": []
+    }
+  ],
+  "code-violation/preserve-caught-error": [
+    2,
+    {
+      "requireCatchParameter": false,
+      "errorClassNames": []
+    }
+  ],
+  "code-violation/require-yield": [
+    2
+  ],
+  "code-violation/use-isnan": [
+    2,
+    {
+      "enforceForIndexOf": false,
+      "enforceForSwitchCase": true
+    }
+  ],
+  "code-violation/valid-typeof": [
+    2,
+    {
+      "requireStringLiterals": false
+    }
   ],
   "constructor-super": [
     0
   ],
   "for-direction": [
-    2
+    0
   ],
   "getter-return": [
     0,
@@ -258,19 +420,19 @@
     0
   ],
   "no-async-promise-executor": [
-    2
+    0
   ],
   "no-case-declarations": [
-    2
+    0
   ],
   "no-class-assign": [
     0
   ],
   "no-compare-neg-zero": [
-    2
+    0
   ],
   "no-cond-assign": [
-    2,
+    0,
     "except-parens"
   ],
   "no-const-assign": [
@@ -283,19 +445,19 @@
     }
   ],
   "no-constant-condition": [
-    2,
+    0,
     {
       "checkLoops": "allExceptWhileTrue"
     }
   ],
   "no-control-regex": [
-    2
+    0
   ],
   "no-debugger": [
-    2
+    0
   ],
   "no-delete-var": [
-    2
+    0
   ],
   "no-dupe-args": [
     0
@@ -304,41 +466,41 @@
     0
   ],
   "no-dupe-else-if": [
-    2
+    0
   ],
   "no-dupe-keys": [
     0
   ],
   "no-duplicate-case": [
-    2
+    0
   ],
   "no-empty": [
-    2,
+    0,
     {
       "allowEmptyCatch": false
     }
   ],
   "no-empty-character-class": [
-    2
+    0
   ],
   "no-empty-pattern": [
-    2,
+    0,
     {
       "allowObjectPatternsAsParameters": false
     }
   ],
   "no-empty-static-block": [
-    2
+    0
   ],
   "no-ex-assign": [
-    2
+    0
   ],
   "no-extra-boolean-cast": [
-    2,
+    0,
     {}
   ],
   "no-fallthrough": [
-    2,
+    0,
     {
       "allowEmptyCase": false,
       "reportUnusedFallthroughComment": false
@@ -348,7 +510,7 @@
     0
   ],
   "no-global-assign": [
-    2,
+    0,
     {
       "exceptions": []
     }
@@ -364,7 +526,7 @@
     {}
   ],
   "no-irregular-whitespace": [
-    2,
+    0,
     {
       "skipComments": false,
       "skipJSXText": false,
@@ -374,7 +536,7 @@
     }
   ],
   "no-loss-of-precision": [
-    2
+    0
   ],
   "no-misleading-character-class": [
     2,
@@ -398,7 +560,7 @@
     2
   ],
   "no-prototype-builtins": [
-    2
+    0
   ],
   "no-redeclare": [
     0,
@@ -407,13 +569,13 @@
     }
   ],
   "no-regex-spaces": [
-    2
+    0
   ],
   "no-return-await": [
     0
   ],
   "no-self-assign": [
-    2,
+    0,
     {
       "props": true
     }
@@ -422,13 +584,13 @@
     0
   ],
   "no-shadow-restricted-names": [
-    2,
+    0,
     {
       "reportGlobalThis": true
     }
   ],
   "no-sparse-arrays": [
-    2
+    0
   ],
   "no-this-before-super": [
     0
@@ -437,7 +599,7 @@
     0
   ],
   "no-unassigned-vars": [
-    2
+    0
   ],
   "no-undef": [
     0,
@@ -446,13 +608,13 @@
     }
   ],
   "no-unexpected-multiline": [
-    2
+    0
   ],
   "no-unreachable": [
     0
   ],
   "no-unsafe-finally": [
-    2
+    0
   ],
   "no-unsafe-negation": [
     0,
@@ -461,7 +623,7 @@
     }
   ],
   "no-unsafe-optional-chaining": [
-    2,
+    0,
     {
       "disallowArithmeticOperators": false
     }
@@ -477,7 +639,7 @@
     }
   ],
   "no-unused-labels": [
-    2
+    0
   ],
   "no-unused-private-class-members": [
     2
@@ -495,19 +657,19 @@
     }
   ],
   "no-useless-assignment": [
-    2
+    0
   ],
   "no-useless-backreference": [
     2
   ],
   "no-useless-catch": [
-    2
+    0
   ],
   "no-useless-constructor": [
     0
   ],
   "no-useless-escape": [
-    2,
+    0,
     {
       "allowRegexCharacters": []
     }
@@ -538,7 +700,7 @@
     2
   ],
   "preserve-caught-error": [
-    2,
+    0,
     {
       "requireCatchParameter": false,
       "errorClassNames": []
@@ -548,17 +710,17 @@
     0
   ],
   "require-yield": [
-    2
+    0
   ],
   "use-isnan": [
-    2,
+    0,
     {
       "enforceForIndexOf": false,
       "enforceForSwitchCase": true
     }
   ],
   "valid-typeof": [
-    2,
+    0,
     {
       "requireStringLiterals": false
     }

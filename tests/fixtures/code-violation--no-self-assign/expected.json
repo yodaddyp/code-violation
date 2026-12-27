@@ -1,0 +1,6 @@
+{
+  "message": "'value' is assigned to itself. Remove the assignment, or assign the value that you mean.",
+  "lines": [
+    2
+  ]
+}

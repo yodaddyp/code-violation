@@ -1,0 +1,6 @@
+{
+  "message": "Do not use the non-null assertion `!`. Narrow the type with a check, for example `if (value === undefined) { return; }`, or use `?.` and `??`.",
+  "lines": [
+    1
+  ]
+}

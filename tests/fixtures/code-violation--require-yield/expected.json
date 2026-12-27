@@ -1,0 +1,6 @@
+{
+  "message": "This generator function has no 'yield'. Add a `yield`, or change it to a normal function without the `*`.",
+  "lines": [
+    1
+  ]
+}

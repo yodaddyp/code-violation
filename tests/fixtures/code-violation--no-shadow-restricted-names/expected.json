@@ -1,0 +1,6 @@
+{
+  "message": "'undefined' is a global name. Rename your variable so that it does not shadow it.",
+  "lines": [
+    2
+  ]
+}

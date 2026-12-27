@@ -1,0 +1,6 @@
+{
+  "message": "Empty character class `[]`. It never matches. Put characters inside the class, or remove it.",
+  "lines": [
+    1
+  ]
+}

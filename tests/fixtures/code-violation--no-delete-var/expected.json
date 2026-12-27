@@ -1,0 +1,6 @@
+{
+  "message": "Do not delete a variable. Remove the `delete`. To remove a key from an object, write `delete object.key`.",
+  "lines": [
+    3
+  ]
+}

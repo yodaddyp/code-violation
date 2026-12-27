@@ -1,0 +1,14 @@
+[
+  {
+    "message": "Redundant double negation. The condition already converts the value. Remove the `!!` and use the value.",
+    "lines": [
+      2
+    ]
+  },
+  {
+    "message": "Redundant `Boolean` call. The condition already converts the value. Remove `Boolean(...)` and use the value.",
+    "lines": [
+      5
+    ]
+  }
+]

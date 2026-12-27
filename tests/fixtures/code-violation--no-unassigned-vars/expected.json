@@ -1,0 +1,6 @@
+{
+  "message": "'name' is always 'undefined' because the code never assigns it. Assign a value, or remove the variable.",
+  "lines": [
+    1
+  ]
+}

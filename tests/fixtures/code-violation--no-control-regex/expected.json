@@ -1,0 +1,6 @@
+{
+  "message": "Unexpected control character(s) in the regular expression: \\x1f. Remove them from the pattern. To match a tab or a newline, write `\\t` or `\\n`.",
+  "lines": [
+    1
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "message": "Do not compare against -0 with the '===' operator. It cannot tell -0 from 0. Use `Object.is(value, -0)`.",
+  "lines": [
+    1
+  ]
+}

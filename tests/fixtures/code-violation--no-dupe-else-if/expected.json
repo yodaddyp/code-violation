@@ -1,0 +1,6 @@
+{
+  "message": "This branch can never run. An earlier condition in the if-else-if chain already covers it. Remove the branch, or change its condition.",
+  "lines": [
+    4
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "message": "The update clause moves the loop variable away from the end condition, so the loop never ends. Change the update, for example use `index++` for `index < length`.",
+  "lines": [
+    1
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "message": "Unexpected 'debugger' statement. Remove it. To inspect a value, write a test that asserts the value.",
+  "lines": [
+    1
+  ]
+}

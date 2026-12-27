@@ -1,0 +1,20 @@
+[
+  {
+    "message": "The new error does not carry the caught error. Pass it as the cause, for example `new Error(message, { cause: error })`.",
+    "lines": [
+      5
+    ]
+  },
+  {
+    "message": "The `cause` of the new error is not the caught error. Pass the caught error, for example `new Error(message, { cause: error })`.",
+    "lines": [
+      13
+    ]
+  },
+  {
+    "message": "A closer variable hides the caught error, so `cause` holds a different value. Rename the closer variable, then pass the caught error as the `cause`.",
+    "lines": [
+      23
+    ]
+  }
+]

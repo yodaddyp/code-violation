@@ -1,0 +1,6 @@
+{
+  "message": "Duplicate case label. Merge the two cases into one, or give each case a different value.",
+  "lines": [
+    5
+  ]
+}

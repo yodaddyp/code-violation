@@ -1,0 +1,3 @@
+Object = {} as ObjectConstructor;
+
+export {};

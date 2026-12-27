@@ -1,0 +1,6 @@
+{
+  "message": "Unexpected empty static block. Remove it, or put the code that it needs inside.",
+  "lines": [
+    2
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "message": "This number literal loses precision at runtime. Use a number that a double can hold, or write a `BigInt` literal such as `9007199254740993n`.",
+  "lines": [
+    1
+  ]
+}

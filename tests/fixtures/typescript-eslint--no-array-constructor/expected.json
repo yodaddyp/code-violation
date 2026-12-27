@@ -1,0 +1,6 @@
+{
+  "message": "Do not call the `Array` constructor. Write an array literal, for example `[first, second]`.",
+  "lines": [
+    1
+  ]
+}

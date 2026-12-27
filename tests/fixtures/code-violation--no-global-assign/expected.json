@@ -1,0 +1,6 @@
+{
+  "message": "Read-only global 'Object' should not be modified. Use a new local variable with a different name.",
+  "lines": [
+    1
+  ]
+}
