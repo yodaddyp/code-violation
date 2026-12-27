@@ -8,6 +8,12 @@
       "minimumDescriptionLength": 10
     }
   ],
+  "@typescript-eslint/class-methods-use-this": [
+    2
+  ],
+  "@typescript-eslint/default-param-last": [
+    2
+  ],
   "@typescript-eslint/no-array-constructor": [
     2
   ],
@@ -31,6 +37,12 @@
   ],
   "@typescript-eslint/no-dynamic-delete": [
     2
+  ],
+  "@typescript-eslint/no-empty-function": [
+    2,
+    {
+      "allow": []
+    }
   ],
   "@typescript-eslint/no-empty-object-type": [
     2
@@ -239,6 +251,13 @@
   "@typescript-eslint/use-unknown-in-catch-callback-variable": [
     2
   ],
+  "arrow-body-style": [
+    2,
+    "as-needed",
+    {
+      "requireReturnForObjectLiteral": false
+    }
+  ],
   "code-violation/no-comments": [
     2
   ],
@@ -248,15 +267,41 @@
   "for-direction": [
     2
   ],
+  "func-names": [
+    2,
+    "always",
+    {}
+  ],
   "getter-return": [
     0,
     {
       "allowImplicit": false
     }
   ],
+  "grouped-accessor-pairs": [
+    2,
+    "anyOrder",
+    {
+      "enforceForTSTypes": false
+    }
+  ],
   "logical-assignment-operators": [
     0,
     "always"
+  ],
+  "max-classes-per-file": [
+    2,
+    1
+  ],
+  "new-cap": [
+    2,
+    {
+      "capIsNew": false,
+      "capIsNewExceptions": [],
+      "newIsCap": true,
+      "newIsCapExceptions": [],
+      "properties": true
+    }
   ],
   "no-alert": [
     2
@@ -301,6 +346,9 @@
     {
       "checkLoops": "allExceptWhileTrue"
     }
+  ],
+  "no-constructor-return": [
+    2
   ],
   "no-control-regex": [
     2
@@ -435,6 +483,12 @@
   "no-process-exit": [
     0
   ],
+  "no-promise-executor-return": [
+    2,
+    {
+      "allowVoid": false
+    }
+  ],
   "no-proto": [
     2
   ],
@@ -567,6 +621,13 @@
   ],
   "no-with": [
     0
+  ],
+  "prefer-arrow-callback": [
+    2,
+    {
+      "allowNamedFunctions": false,
+      "allowUnboundThis": true
+    }
   ],
   "prefer-const": [
     2,
