@@ -1,8 +1,7 @@
 import type { Linter } from 'eslint';
-import base from './configs/base.ts';
+import { base } from './configs/base.ts';
 import branching from './configs/branching.ts';
 import functionsAndClasses from './configs/functions-and-classes.ts';
-import { base } from './configs/base.ts';
 import importStyle from './configs/import-style.ts';
 import literals from './configs/literals.ts';
 import loops from './configs/loops.ts';

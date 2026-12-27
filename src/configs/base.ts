@@ -4,7 +4,7 @@ import { defineConfig } from 'eslint/config';
 import sonarjs from 'eslint-plugin-sonarjs';
 import unicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
-import codeViolationPlugin from '../plugin.ts';
+import { codeViolationPlugin } from '../plugin.ts';
 
 const rulesWithSonarjsDuplicate = {
   'no-delete-var': 'off',
@@ -67,7 +67,7 @@ const sonarjsRulesWithCustomDuplicate = {
   },
 } satisfies Linter.Config;
 
-const base = defineConfig(
+export const base = defineConfig(
   eslintJs.configs.recommended,
   tseslint.configs.strictTypeChecked,
   sonarjs.configs.recommended,
@@ -80,5 +80,3 @@ const base = defineConfig(
   customRules,
   sonarjsRulesWithCustomDuplicate,
 );
-
-export default base;
