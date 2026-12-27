@@ -417,20 +417,11 @@
   "no-nested-ternary": [
     0
   ],
-  "no-new": [
-    2
-  ],
-  "no-new-func": [
-    2
-  ],
   "no-new-native-nonconstructor": [
     0
   ],
   "no-new-symbol": [
     0
-  ],
-  "no-new-wrappers": [
-    2
   ],
   "no-nonoctal-decimal-escape": [
     2
