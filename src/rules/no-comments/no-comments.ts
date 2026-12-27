@@ -31,7 +31,7 @@ function isDeprecationNotice(comment: Comment): boolean {
   return comment.type === 'Block' && deprecationNoticePattern.test(comment.value.trimEnd());
 }
 
-export const noComments: Rule.RuleModule = {
+const noComments: Rule.RuleModule = {
   meta: {
     type: 'suggestion',
     schema: [],
@@ -69,3 +69,5 @@ export const noComments: Rule.RuleModule = {
     };
   },
 };
+
+export default noComments;
