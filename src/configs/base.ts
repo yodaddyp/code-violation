@@ -60,6 +60,13 @@ const customRules = {
   rules: { 'code-violation/no-comments': 'error' },
 } as const;
 
+const sonarjsRulesWithCustomDuplicate = {
+  rules: {
+    'sonarjs/fixme-tag': 'off',
+    'sonarjs/todo-tag': 'off',
+  },
+} satisfies Linter.Config;
+
 export const base = defineConfig(
   eslintJs.configs.recommended,
   tseslint.configs.strictTypeChecked,
@@ -71,4 +78,5 @@ export const base = defineConfig(
   kebabCaseFileNames,
   pascalCaseComponentFileNames,
   customRules,
+  sonarjsRulesWithCustomDuplicate,
 );
