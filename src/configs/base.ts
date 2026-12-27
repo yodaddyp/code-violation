@@ -31,6 +31,7 @@ const arrayMethodOverrides = {
   rules: {
     'unicorn/no-for-each': 'off',
     'unicorn/no-array-reduce': 'off',
+    'unicorn/require-array-sort-compare': 'off',
   },
 } satisfies Linter.Config;
 
