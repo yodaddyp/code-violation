@@ -41,7 +41,8 @@ function fixturePath(folderName: string, baseName: string): string | undefined {
 }
 
 async function reportedRuleIds(filePath: string): Promise<string[]> {
-  const [result] = await (await createEslintForFixture(filePath)).lintFiles([filePath]);
+  const eslint = await createEslintForFixture(filePath);
+  const [result] = await eslint.lintFiles([filePath]);
   return (result?.messages ?? []).map((message) => message.ruleId).filter((ruleId) => ruleId !== null);
 }
 
@@ -71,14 +72,16 @@ function readExpectedReports(filePath: string): ExpectedReports {
 }
 
 async function reportsOfRule(filePath: string, ruleId: string): Promise<{ message: string; line: number }[]> {
-  const [result] = await (await createEslintForFixture(filePath)).lintFiles([filePath]);
+  const eslint = await createEslintForFixture(filePath);
+  const [result] = await eslint.lintFiles([filePath]);
   return (result?.messages ?? [])
     .filter((message) => message.ruleId === ruleId)
     .map(({ message, line }) => ({ message, line }));
 }
 
 async function resolvedRulesSortedById(options: CodeViolationOptions, filePath: string): Promise<string> {
-  const config = await (await createExportedConfigEslint(options)).calculateConfigForFile(filePath);
+  const eslint = await createExportedConfigEslint(options);
+  const config = await eslint.calculateConfigForFile(filePath);
   const rules = Object.entries(config?.rules ?? {}).toSorted(([a], [b]) => a.localeCompare(b));
   return `${JSON.stringify(Object.fromEntries(rules), undefined, 2)}\n`;
 }

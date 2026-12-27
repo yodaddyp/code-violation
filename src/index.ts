@@ -26,13 +26,13 @@ const reactPluginPackages = ['@eslint-react/eslint-plugin', 'eslint-plugin-react
 async function requireReactPlugin(packageName: string): Promise<void> {
   try {
     await import(packageName);
-  } catch (cause) {
-    throw new Error(`Install ${packageName} to use codeViolation({ react: true }).`, { cause });
+  } catch (error) {
+    throw new Error(`Install ${packageName} to use codeViolation({ react: true }).`, { cause: error });
   }
 }
 
 async function loadReactConfigs(): Promise<Linter.Config[]> {
-  await Promise.all(reactPluginPackages.map(requireReactPlugin));
+  await Promise.all(reactPluginPackages.map((packageName) => requireReactPlugin(packageName)));
   const { react } = await import('./configs/react.ts');
   return react;
 }

@@ -24,10 +24,7 @@ function isWarning(entry: Linter.RuleEntry): boolean {
 }
 
 function promoteWarningToError(entry: Linter.RuleEntry): Linter.RuleEntry {
-  if (!Array.isArray(entry)) {
-    return 'error';
-  }
-  const [, ...options]: unknown[] = entry;
+  const options: unknown[] = Array.isArray(entry) ? entry.slice(1) : [];
   return ['error', ...options];
 }
 
