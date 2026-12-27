@@ -27,3 +27,7 @@ Work that this repo builds on, and other projects with the same aim. Read these 
 ## Hook tools
 
 - [AgentLint](https://github.com/mauhpr/agentlint). Runs as Claude Code hooks and checks tool calls, not code style.
+
+## Plugin choices
+
+- `eslint-plugin-import-x` for the import rules. It supports flat config and TypeScript, it is maintained, and it supports the ESLint major version of this repo. `eslint-plugin-import` does not support that version.
