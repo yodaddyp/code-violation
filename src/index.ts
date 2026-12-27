@@ -33,8 +33,11 @@ async function requireReactPlugin(packageName: string): Promise<void> {
 
 async function loadReactConfigs(): Promise<Linter.Config[]> {
   await Promise.all(reactPluginPackages.map((packageName) => requireReactPlugin(packageName)));
-  const { react } = await import('./configs/react.ts');
-  return react;
+  const [{ react }, { reactMarkup }] = await Promise.all([
+    import('./configs/react.ts'),
+    import('./configs/react-markup.ts'),
+  ]);
+  return [...react, ...reactMarkup];
 }
 
 export default async function codeViolation(options: CodeViolationOptions = {}): Promise<Linter.Config[]> {
