@@ -1,6 +1,6 @@
 # code-violation/no-prototype-builtins
 
-- **Rule:** `code-violation/no-prototype-builtins`. It is a copy of the ESLint core rule `no-prototype-builtins`. The core rule is `off`.
+- **Rule:** `code-violation/no-prototype-builtins`. It is a copy of the ESLint core rule `no-prototype-builtins`. A config that sets the core rule `no-prototype-builtins` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

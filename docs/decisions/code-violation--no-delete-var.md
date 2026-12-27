@@ -1,6 +1,6 @@
 # code-violation/no-delete-var
 
-- **Rule:** `code-violation/no-delete-var`. It is a copy of the ESLint core rule `no-delete-var`. The core rule is `off`.
+- **Rule:** `code-violation/no-delete-var`. It is a copy of the ESLint core rule `no-delete-var`. A config that sets the core rule `no-delete-var` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

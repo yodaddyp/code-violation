@@ -1,6 +1,6 @@
 # code-violation/no-duplicate-case
 
-- **Rule:** `code-violation/no-duplicate-case`. It is a copy of the ESLint core rule `no-duplicate-case`. The core rule is `off`.
+- **Rule:** `code-violation/no-duplicate-case`. It is a copy of the ESLint core rule `no-duplicate-case`. A config that sets the core rule `no-duplicate-case` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

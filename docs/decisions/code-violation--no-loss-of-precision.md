@@ -1,6 +1,6 @@
 # code-violation/no-loss-of-precision
 
-- **Rule:** `code-violation/no-loss-of-precision`. It is a copy of the ESLint core rule `no-loss-of-precision`. The core rule is `off`.
+- **Rule:** `code-violation/no-loss-of-precision`. It is a copy of the ESLint core rule `no-loss-of-precision`. A config that sets the core rule `no-loss-of-precision` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

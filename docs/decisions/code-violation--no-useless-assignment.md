@@ -1,6 +1,6 @@
 # code-violation/no-useless-assignment
 
-- **Rule:** `code-violation/no-useless-assignment`. It is a copy of the ESLint core rule `no-useless-assignment`. The core rule is `off`.
+- **Rule:** `code-violation/no-useless-assignment`. It is a copy of the ESLint core rule `no-useless-assignment`. A config that sets the core rule `no-useless-assignment` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

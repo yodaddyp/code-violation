@@ -1,4 +1,5 @@
 import type { Linter } from 'eslint';
+import applyAgentMessages from './agent-messages/apply-agent-messages.ts';
 import { base } from './configs/base.ts';
 
 const typeAwareLinting: Linter.Config = {
@@ -8,5 +9,5 @@ const typeAwareLinting: Linter.Config = {
 };
 
 export default function codeViolation(): Linter.Config[] {
-  return [...base, typeAwareLinting];
+  return applyAgentMessages([...base, typeAwareLinting]);
 }

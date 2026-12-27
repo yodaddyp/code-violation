@@ -1,6 +1,6 @@
 # code-violation/no-empty-pattern
 
-- **Rule:** `code-violation/no-empty-pattern`. It is a copy of the ESLint core rule `no-empty-pattern`. The core rule is `off`.
+- **Rule:** `code-violation/no-empty-pattern`. It is a copy of the ESLint core rule `no-empty-pattern`. A config that sets the core rule `no-empty-pattern` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

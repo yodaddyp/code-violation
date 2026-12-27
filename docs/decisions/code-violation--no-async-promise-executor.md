@@ -1,6 +1,6 @@
 # code-violation/no-async-promise-executor
 
-- **Rule:** `code-violation/no-async-promise-executor`. It is a copy of the ESLint core rule `no-async-promise-executor`. The core rule is `off`.
+- **Rule:** `code-violation/no-async-promise-executor`. It is a copy of the ESLint core rule `no-async-promise-executor`. A config that sets the core rule `no-async-promise-executor` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

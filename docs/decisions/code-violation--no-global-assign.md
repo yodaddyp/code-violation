@@ -1,6 +1,6 @@
 # code-violation/no-global-assign
 
-- **Rule:** `code-violation/no-global-assign`. It is a copy of the ESLint core rule `no-global-assign`. The core rule is `off`.
+- **Rule:** `code-violation/no-global-assign`. It is a copy of the ESLint core rule `no-global-assign`. A config that sets the core rule `no-global-assign` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

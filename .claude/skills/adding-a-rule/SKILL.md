@@ -61,8 +61,8 @@ Rules for the message:
 
 For a third-party rule with a poor message, replace it with the helpers in `src/agent-messages/`:
 
-1. Add the new text to the file of the messages. Key it by `messageId`: `typescript-eslint-messages.ts` for `@typescript-eslint` rules, `core-rule-messages.ts` for core ESLint rules. For another plugin, call `withPluginAgentMessages(plugin, { 'rule-name': { messageId: 'text' } })` and register the copy under the plugin's usual name. Use `replacePlugin` to swap the copy into a preset. The rule ID does not change.
-2. A core ESLint rule cannot be replaced under its own ID. Add it to `core-rule-messages.ts`. The package then runs it as `code-violation/<core-rule-name>` and sets the core rule to `off`. The fixture folder is `code-violation--<core-rule-name>`.
+1. Add the new text to the message file of the plugin in `src/agent-messages/messages/` (`core.ts` for core ESLint rules, `typescript-eslint.ts` for `@typescript-eslint`). Key it by rule name, then `messageId`. For a new plugin, add a file there and register it in `message-registry.ts`. Do not call the helpers in a config. `applyAgentMessages` runs last in `codeViolation()` and applies every message file. The rule ID of a plugin rule does not change.
+2. A core ESLint rule cannot be replaced under its own ID. The package runs it as `code-violation/<core-rule-name>`, and `applyAgentMessages` renames every config entry of the core rule. Write the rule in configs under its core name. The fixture folder is `code-violation--<core-rule-name>`.
 3. A `messageId` that the rule does not have makes the config throw. A plugin upgrade that renames a message fails the tests.
 
 ### 4. Add a fixture that must fail

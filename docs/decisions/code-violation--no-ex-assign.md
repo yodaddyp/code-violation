@@ -1,6 +1,6 @@
 # code-violation/no-ex-assign
 
-- **Rule:** `code-violation/no-ex-assign`. It is a copy of the ESLint core rule `no-ex-assign`. The core rule is `off`.
+- **Rule:** `code-violation/no-ex-assign`. It is a copy of the ESLint core rule `no-ex-assign`. A config that sets the core rule `no-ex-assign` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

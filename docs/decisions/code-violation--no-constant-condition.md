@@ -1,6 +1,6 @@
 # code-violation/no-constant-condition
 
-- **Rule:** `code-violation/no-constant-condition`. It is a copy of the ESLint core rule `no-constant-condition`. The core rule is `off`.
+- **Rule:** `code-violation/no-constant-condition`. It is a copy of the ESLint core rule `no-constant-condition`. A config that sets the core rule `no-constant-condition` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

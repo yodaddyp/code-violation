@@ -1,4 +1,4 @@
-const coreRuleMessages: Record<string, Record<string, string>> = {
+const coreMessages: Record<string, Record<string, string>> = {
   'for-direction': {
     incorrectDirection:
       'The update clause moves the loop variable away from the end condition, so the loop never ends. Change the update, for example use `index++` for `index < length`.',
@@ -157,4 +157,4 @@ const coreRuleMessages: Record<string, Record<string, string>> = {
   },
 };
 
-export default coreRuleMessages;
+export default coreMessages;

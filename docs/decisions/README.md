@@ -31,7 +31,7 @@ Each rule that the owner changes or turns off inside a preset has its own record
 
 When the package replaces the message of a rule, add the Message field. Write the exact text that the agent sees. A rule with many replaced messages lists each one with its `messageId`.
 
-A replaced core rule has its own record under the `code-violation` plugin, for example `code-violation--no-empty.md`. The rule ID is `code-violation/no-empty`. The core rule is `off`.
+A replaced core rule has its own record under the `code-violation` plugin, for example `code-violation--no-empty.md`. The rule ID is `code-violation/no-empty`. `codeViolation()` moves each config entry of the core rule to the copy, with its severity and options.
 
 To overrule a decision, open a PR that changes the record. Update Decision and Why. Git history holds the date and the author.
 

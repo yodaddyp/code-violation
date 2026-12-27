@@ -1,6 +1,6 @@
 # code-violation/valid-typeof
 
-- **Rule:** `code-violation/valid-typeof`. It is a copy of the ESLint core rule `valid-typeof`. The core rule is `off`.
+- **Rule:** `code-violation/valid-typeof`. It is a copy of the ESLint core rule `valid-typeof`. A config that sets the core rule `valid-typeof` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

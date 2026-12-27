@@ -1,6 +1,6 @@
 # code-violation/no-extra-boolean-cast
 
-- **Rule:** `code-violation/no-extra-boolean-cast`. It is a copy of the ESLint core rule `no-extra-boolean-cast`. The core rule is `off`.
+- **Rule:** `code-violation/no-extra-boolean-cast`. It is a copy of the ESLint core rule `no-extra-boolean-cast`. A config that sets the core rule `no-extra-boolean-cast` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

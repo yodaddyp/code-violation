@@ -1,6 +1,6 @@
 # code-violation/no-unassigned-vars
 
-- **Rule:** `code-violation/no-unassigned-vars`. It is a copy of the ESLint core rule `no-unassigned-vars`. The core rule is `off`.
+- **Rule:** `code-violation/no-unassigned-vars`. It is a copy of the ESLint core rule `no-unassigned-vars`. A config that sets the core rule `no-unassigned-vars` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

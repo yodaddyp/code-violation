@@ -1,6 +1,6 @@
 # code-violation/no-unexpected-multiline
 
-- **Rule:** `code-violation/no-unexpected-multiline`. It is a copy of the ESLint core rule `no-unexpected-multiline`. The core rule is `off`.
+- **Rule:** `code-violation/no-unexpected-multiline`. It is a copy of the ESLint core rule `no-unexpected-multiline`. A config that sets the core rule `no-unexpected-multiline` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

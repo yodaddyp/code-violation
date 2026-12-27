@@ -1,6 +1,6 @@
 # code-violation/no-unsafe-optional-chaining
 
-- **Rule:** `code-violation/no-unsafe-optional-chaining`. It is a copy of the ESLint core rule `no-unsafe-optional-chaining`. The core rule is `off`.
+- **Rule:** `code-violation/no-unsafe-optional-chaining`. It is a copy of the ESLint core rule `no-unsafe-optional-chaining`. A config that sets the core rule `no-unsafe-optional-chaining` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

@@ -1,6 +1,6 @@
 # code-violation/preserve-caught-error
 
-- **Rule:** `code-violation/preserve-caught-error`. It is a copy of the ESLint core rule `preserve-caught-error`. The core rule is `off`.
+- **Rule:** `code-violation/preserve-caught-error`. It is a copy of the ESLint core rule `preserve-caught-error`. A config that sets the core rule `preserve-caught-error` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

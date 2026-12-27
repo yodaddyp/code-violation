@@ -1,6 +1,6 @@
 # code-violation/no-sparse-arrays
 
-- **Rule:** `code-violation/no-sparse-arrays`. It is a copy of the ESLint core rule `no-sparse-arrays`. The core rule is `off`.
+- **Rule:** `code-violation/no-sparse-arrays`. It is a copy of the ESLint core rule `no-sparse-arrays`. A config that sets the core rule `no-sparse-arrays` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

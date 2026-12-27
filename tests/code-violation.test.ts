@@ -1,6 +1,10 @@
 import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import eslintJs from '@eslint/js';
+import { ESLint, type Linter } from 'eslint';
 import { describe, expect, it } from 'vitest';
+import applyAgentMessages from '../src/agent-messages/apply-agent-messages.ts';
+import { codeViolationPlugin } from '../src/plugin.ts';
 import { createExportedConfigEslint, repoRoot } from './eslint-helpers.ts';
 
 const fixturesDirectory = join(repoRoot, 'tests', 'fixtures');
@@ -58,6 +62,25 @@ async function resolvedRulesSortedById(): Promise<string> {
   const rules = Object.entries(config?.rules ?? {}).sort(([a], [b]) => a.localeCompare(b));
   return `${JSON.stringify(Object.fromEntries(rules), null, 2)}\n`;
 }
+
+describe('agent messages', () => {
+  it('moves a later config entry of a core rule to the copy with its options', async () => {
+    const themeConfig: Linter.Config = { rules: { 'no-cond-assign': ['error', 'always'] } };
+    const eslint = new ESLint({
+      cwd: repoRoot,
+      overrideConfigFile: true,
+      overrideConfig: applyAgentMessages([
+        { plugins: { 'code-violation': codeViolationPlugin } },
+        eslintJs.configs.recommended,
+        themeConfig,
+      ]),
+    });
+    const config = await eslint.calculateConfigForFile(join(repoRoot, 'theme-example.js'));
+    const ruleIds = Object.keys(config?.rules ?? {}).filter((ruleId) => ruleId.endsWith('no-cond-assign'));
+    expect(ruleIds).toEqual(['code-violation/no-cond-assign']);
+    expect(config?.rules?.['code-violation/no-cond-assign']).toEqual([2, 'always']);
+  });
+});
 
 describe('codeViolation()', () => {
   it('resolves the same rules as the snapshot', async () => {

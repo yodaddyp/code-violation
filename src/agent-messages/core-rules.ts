@@ -1,6 +1,6 @@
 import type { Rule } from 'eslint';
 import * as eslintInternals from 'eslint/use-at-your-own-risk';
-import coreRuleMessages from './core-rule-messages.ts';
+import { coreRuleMessages } from './message-registry.ts';
 import withAgentMessages from './with-agent-messages.ts';
 
 const eslintCoreRules: { builtinRules: ReadonlyMap<string, Rule.RuleModule> } = eslintInternals;

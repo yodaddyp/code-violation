@@ -1,6 +1,6 @@
 # code-violation/no-irregular-whitespace
 
-- **Rule:** `code-violation/no-irregular-whitespace`. It is a copy of the ESLint core rule `no-irregular-whitespace`. The core rule is `off`.
+- **Rule:** `code-violation/no-irregular-whitespace`. It is a copy of the ESLint core rule `no-irregular-whitespace`. A config that sets the core rule `no-irregular-whitespace` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

@@ -1,6 +1,6 @@
 # code-violation/no-compare-neg-zero
 
-- **Rule:** `code-violation/no-compare-neg-zero`. It is a copy of the ESLint core rule `no-compare-neg-zero`. The core rule is `off`.
+- **Rule:** `code-violation/no-compare-neg-zero`. It is a copy of the ESLint core rule `no-compare-neg-zero`. A config that sets the core rule `no-compare-neg-zero` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

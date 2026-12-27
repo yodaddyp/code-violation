@@ -1,6 +1,6 @@
 # code-violation/no-useless-catch
 
-- **Rule:** `code-violation/no-useless-catch`. It is a copy of the ESLint core rule `no-useless-catch`. The core rule is `off`.
+- **Rule:** `code-violation/no-useless-catch`. It is a copy of the ESLint core rule `no-useless-catch`. A config that sets the core rule `no-useless-catch` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

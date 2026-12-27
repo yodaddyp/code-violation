@@ -1,6 +1,6 @@
 # code-violation/no-empty-static-block
 
-- **Rule:** `code-violation/no-empty-static-block`. It is a copy of the ESLint core rule `no-empty-static-block`. The core rule is `off`.
+- **Rule:** `code-violation/no-empty-static-block`. It is a copy of the ESLint core rule `no-empty-static-block`. A config that sets the core rule `no-empty-static-block` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

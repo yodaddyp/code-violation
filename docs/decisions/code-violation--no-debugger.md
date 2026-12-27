@@ -1,6 +1,6 @@
 # code-violation/no-debugger
 
-- **Rule:** `code-violation/no-debugger`. It is a copy of the ESLint core rule `no-debugger`. The core rule is `off`.
+- **Rule:** `code-violation/no-debugger`. It is a copy of the ESLint core rule `no-debugger`. A config that sets the core rule `no-debugger` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

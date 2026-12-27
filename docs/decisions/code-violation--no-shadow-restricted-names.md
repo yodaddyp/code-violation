@@ -1,6 +1,6 @@
 # code-violation/no-shadow-restricted-names
 
-- **Rule:** `code-violation/no-shadow-restricted-names`. It is a copy of the ESLint core rule `no-shadow-restricted-names`. The core rule is `off`.
+- **Rule:** `code-violation/no-shadow-restricted-names`. It is a copy of the ESLint core rule `no-shadow-restricted-names`. A config that sets the core rule `no-shadow-restricted-names` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

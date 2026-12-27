@@ -32,7 +32,7 @@ To add or reject a rule, an agent must use the `adding-a-rule` skill in `.claude
 
 ## Custom rules
 
-The `code-violation` plugin holds the custom rules. It holds `code-violation/no-comments`. It also holds copies of ESLint core rules whose message did not say what to do. A copy has the ID `code-violation/<core-rule-name>`, and the core rule is `off`.
+The `code-violation` plugin holds the custom rules. It holds `code-violation/no-comments`. It also holds copies of ESLint core rules whose message did not say what to do. A copy has the ID `code-violation/<core-rule-name>`, and `codeViolation()` moves each config entry of the core rule to the copy.
 
 ## The umpire's ladder
 

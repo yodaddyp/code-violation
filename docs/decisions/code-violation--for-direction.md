@@ -1,6 +1,6 @@
 # code-violation/for-direction
 
-- **Rule:** `code-violation/for-direction`. It is a copy of the ESLint core rule `for-direction`. The core rule is `off`.
+- **Rule:** `code-violation/for-direction`. It is a copy of the ESLint core rule `for-direction`. A config that sets the core rule `for-direction` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

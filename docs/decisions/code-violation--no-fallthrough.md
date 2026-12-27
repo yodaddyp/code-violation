@@ -1,6 +1,6 @@
 # code-violation/no-fallthrough
 
-- **Rule:** `code-violation/no-fallthrough`. It is a copy of the ESLint core rule `no-fallthrough`. The core rule is `off`.
+- **Rule:** `code-violation/no-fallthrough`. It is a copy of the ESLint core rule `no-fallthrough`. A config that sets the core rule `no-fallthrough` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

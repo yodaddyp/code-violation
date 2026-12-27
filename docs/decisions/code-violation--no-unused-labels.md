@@ -1,6 +1,6 @@
 # code-violation/no-unused-labels
 
-- **Rule:** `code-violation/no-unused-labels`. It is a copy of the ESLint core rule `no-unused-labels`. The core rule is `off`.
+- **Rule:** `code-violation/no-unused-labels`. It is a copy of the ESLint core rule `no-unused-labels`. A config that sets the core rule `no-unused-labels` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

@@ -1,6 +1,6 @@
 # code-violation/no-case-declarations
 
-- **Rule:** `code-violation/no-case-declarations`. It is a copy of the ESLint core rule `no-case-declarations`. The core rule is `off`.
+- **Rule:** `code-violation/no-case-declarations`. It is a copy of the ESLint core rule `no-case-declarations`. A config that sets the core rule `no-case-declarations` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**

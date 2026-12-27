@@ -1,6 +1,6 @@
 # code-violation/no-useless-escape
 
-- **Rule:** `code-violation/no-useless-escape`. It is a copy of the ESLint core rule `no-useless-escape`. The core rule is `off`.
+- **Rule:** `code-violation/no-useless-escape`. It is a copy of the ESLint core rule `no-useless-escape`. A config that sets the core rule `no-useless-escape` sets this rule instead.
 - **Source:** The `@eslint/js` `recommended` preset sets the core rule. See [eslint--recommended.md](eslint--recommended.md).
 - **Decision:** accepted
 - **Message:**
