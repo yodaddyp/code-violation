@@ -1,4 +1,4 @@
-import { readdirSync, existsSync } from 'node:fs';
+import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createExportedConfigEslint, repositoryRoot } from './eslint-helpers.ts';
@@ -9,6 +9,7 @@ const snapshotPath = path.join(repositoryRoot, 'tests', 'rules.snapshot.json');
 const pluginPrefixes: Record<string, string> = {
   eslint: '',
   'typescript-eslint': '@typescript-eslint/',
+  'code-violation': 'code-violation/',
 };
 
 const snapshotReviewInstruction = [
@@ -30,6 +31,38 @@ function ruleIdFromFolderName(folderName: string): string {
 async function reportedRuleIds(filePath: string): Promise<string[]> {
   const [result] = await createExportedConfigEslint().lintFiles([filePath]);
   return (result?.messages ?? []).map((message) => message.ruleId).filter((ruleId) => ruleId !== null);
+}
+
+interface ExpectedReports {
+  message: string;
+  lines: number[];
+}
+
+function isExpectedReports(value: unknown): value is ExpectedReports {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'message' in value &&
+    'lines' in value &&
+    typeof value.message === 'string' &&
+    Array.isArray(value.lines) &&
+    value.lines.every((line: unknown) => typeof line === 'number')
+  );
+}
+
+function readExpectedReports(filePath: string): ExpectedReports {
+  const parsed: unknown = JSON.parse(readFileSync(filePath, 'utf8'));
+  if (!isExpectedReports(parsed)) {
+    throw new Error(`${filePath} must hold { "message": string, "lines": number[] }.`);
+  }
+  return parsed;
+}
+
+async function reportsOfRule(filePath: string, ruleId: string): Promise<{ message: string; line: number }[]> {
+  const [result] = await createExportedConfigEslint().lintFiles([filePath]);
+  return (result?.messages ?? [])
+    .filter((message) => message.ruleId === ruleId)
+    .map(({ message, line }) => ({ message, line }));
 }
 
 async function resolvedRulesSortedById(): Promise<string> {
@@ -57,6 +90,21 @@ describe('codeViolation()', () => {
     it.runIf(existsSync(mustReport))(`reports ${ruleId} on must-report.ts`, async () => {
       expect(await reportedRuleIds(mustReport)).toContain(ruleId);
     });
+
+    const expectedFile = path.join(fixturesDirectory, folderName, 'expected.json');
+
+    const isCustomRule = folderName.startsWith('code-violation--');
+
+    it.runIf(existsSync(mustReport) && (isCustomRule || existsSync(expectedFile)))(
+      `reports ${ruleId} on the lines and with the message of expected.json`,
+      async () => {
+        expect(existsSync(expectedFile), `${folderName} needs an expected.json file.`).toBe(true);
+        const expected = readExpectedReports(expectedFile);
+        expect(await reportsOfRule(mustReport, ruleId)).toEqual(
+          expected.lines.map((line) => ({ message: expected.message, line })),
+        );
+      },
+    );
 
     it.runIf(existsSync(mustNotReport))(`does not report ${ruleId} on must-not-report.ts`, async () => {
       expect(await reportedRuleIds(mustNotReport)).not.toContain(ruleId);
