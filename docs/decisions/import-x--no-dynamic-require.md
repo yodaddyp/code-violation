@@ -2,6 +2,6 @@
 
 - **Rule:** `import-x/no-dynamic-require`
 - **Source:** [Airbnb `imports.js`](https://github.com/airbnb/javascript/blob/master/packages/eslint-config-airbnb-base/rules/imports.js).
-- **Decision:** accepted
-- **Why:** A `require` with a variable path hides what the module needs. Use a static `import`, or `import()` with a literal.
+- **Decision:** rejected
+- **Why:** The rule `@typescript-eslint/no-require-imports` is in the `strictTypeChecked` preset. It reports each `require()` call, also a dynamic one. Use an `import` statement instead. Two rules would give two errors for one fix, and the advice of the `import-x` rule to use a string literal still leaves a `require()` call. The `typescript-eslint` rule stays on.
 - **Options:** none

@@ -38,10 +38,10 @@ const moduleBoundaries: Linter.Config = {
         optionalDependencies: false,
       },
     ],
-    'import-x/no-dynamic-require': 'error',
     'import-x/no-webpack-loader-syntax': 'error',
     'import-x/no-amd': 'error',
     'import-x/no-import-module-exports': ['error', { exceptions: [] }],
+    'sonarjs/no-internal-api-use': 'off',
   },
 };
 
