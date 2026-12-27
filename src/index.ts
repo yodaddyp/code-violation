@@ -2,6 +2,7 @@ import type { Linter } from 'eslint';
 import { base } from './configs/base.ts';
 import branching from './configs/branching.ts';
 import functionsAndClasses from './configs/functions-and-classes.ts';
+import literals from './configs/literals.ts';
 import loops from './configs/loops.ts';
 import moduleBoundaries from './configs/module-boundaries.ts';
 import operators from './configs/operators.ts';
@@ -14,5 +15,5 @@ const typeAwareLinting: Linter.Config = {
 };
 
 export default function codeViolation(): Linter.Config[] {
-  return [...base, unsafeApis, functionsAndClasses, operators, moduleBoundaries, branching, loops, typeAwareLinting];
+  return [...base, unsafeApis, functionsAndClasses, operators, moduleBoundaries, branching, loops, literals, typeAwareLinting];
 }
