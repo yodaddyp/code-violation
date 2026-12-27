@@ -30,3 +30,6 @@ export const multiLineTag = 3;
 export function otherTag(value: number): number {
   return value;
 }
+
+/** @deprecated Use brokenType instead. @see otherType */
+export const extraTag = 4;

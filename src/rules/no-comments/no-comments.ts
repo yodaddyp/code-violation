@@ -5,7 +5,7 @@ export const noCommentsMessage =
   'Do not write comments. Put the meaning in a name: extract a named function or a named value. Put the reason for a change in the commit message, and prove behaviour with a test.';
 
 const tripleSlashReferencePattern = /^\/\s*<reference\s/;
-const deprecatedOnlyJsDocPattern = /^\*[ \t]*@deprecated[ \t]+\S[^\n]*$/;
+const deprecatedOnlyJsDocPattern = /^\*[ \t]*@deprecated[ \t]+[^@\s][^@\n]*$/;
 
 const declarationSelector = [
   'FunctionDeclaration',

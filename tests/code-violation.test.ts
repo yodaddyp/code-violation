@@ -33,13 +33,16 @@ async function reportedRuleIds(filePath: string): Promise<string[]> {
   return (result?.messages ?? []).flatMap((message) => (message.ruleId === null ? [] : [message.ruleId]));
 }
 
-async function reportedMessages(filePath: string, ruleId: string): Promise<string[]> {
-  const [result] = await createExportedConfigEslint().lintFiles([filePath]);
-  return (result?.messages ?? []).filter((message) => message.ruleId === ruleId).map((message) => message.message);
+interface ExpectedReports {
+  message: string;
+  lines: number[];
 }
 
-function countCommentsInFixture(filePath: string): number {
-  return readFileSync(filePath, 'utf8').match(/\/\/|\/\*/g)?.length ?? 0;
+async function reportsOfRule(filePath: string, ruleId: string): Promise<{ message: string; line: number }[]> {
+  const [result] = await createExportedConfigEslint().lintFiles([filePath]);
+  return (result?.messages ?? [])
+    .filter((message) => message.ruleId === ruleId)
+    .map(({ message, line }) => ({ message, line }));
 }
 
 async function resolvedRulesSortedById(): Promise<string> {
@@ -68,14 +71,15 @@ describe('codeViolation()', () => {
       expect(await reportedRuleIds(mustReport)).toContain(ruleId);
     });
 
-    const messageFile = join(fixturesDirectory, folderName, 'message.txt');
+    const expectedFile = join(fixturesDirectory, folderName, 'expected.json');
 
-    it.runIf(existsSync(mustReport) && existsSync(messageFile))(
-      `reports ${ruleId} once per comment, each with the exact message`,
+    it.runIf(existsSync(mustReport) && existsSync(expectedFile))(
+      `reports ${ruleId} on the lines and with the message of expected.json`,
       async () => {
-        const expectedMessage = readFileSync(messageFile, 'utf8').trim();
-        const messages = await reportedMessages(mustReport, ruleId);
-        expect(messages).toEqual(Array.from({ length: countCommentsInFixture(mustReport) }, () => expectedMessage));
+        const expected = JSON.parse(readFileSync(expectedFile, 'utf8')) as ExpectedReports;
+        expect(await reportsOfRule(mustReport, ruleId)).toEqual(
+          expected.lines.map((line) => ({ message: expected.message, line })),
+        );
       },
     );
 
