@@ -1,4 +1,4 @@
-import { readdirSync, existsSync } from 'node:fs';
+import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createExportedConfigEslint, repoRoot } from './eslint-helpers.ts';
@@ -9,6 +9,7 @@ const snapshotPath = join(repoRoot, 'tests', 'rules.snapshot.json');
 const pluginPrefixes: Record<string, string> = {
   eslint: '',
   'typescript-eslint': '@typescript-eslint/',
+  'code-violation': 'code-violation/',
 };
 
 const snapshotReviewInstruction = [
@@ -30,6 +31,15 @@ function ruleIdFromFolderName(folderName: string): string {
 async function reportedRuleIds(filePath: string): Promise<string[]> {
   const [result] = await createExportedConfigEslint().lintFiles([filePath]);
   return (result?.messages ?? []).flatMap((message) => (message.ruleId === null ? [] : [message.ruleId]));
+}
+
+async function reportedMessages(filePath: string, ruleId: string): Promise<string[]> {
+  const [result] = await createExportedConfigEslint().lintFiles([filePath]);
+  return (result?.messages ?? []).filter((message) => message.ruleId === ruleId).map((message) => message.message);
+}
+
+function countCommentsInFixture(filePath: string): number {
+  return readFileSync(filePath, 'utf8').match(/\/\/|\/\*/g)?.length ?? 0;
 }
 
 async function resolvedRulesSortedById(): Promise<string> {
@@ -57,6 +67,17 @@ describe('codeViolation()', () => {
     it.runIf(existsSync(mustReport))(`reports ${ruleId} on must-report.ts`, async () => {
       expect(await reportedRuleIds(mustReport)).toContain(ruleId);
     });
+
+    const messageFile = join(fixturesDirectory, folderName, 'message.txt');
+
+    it.runIf(existsSync(mustReport) && existsSync(messageFile))(
+      `reports ${ruleId} once per comment, each with the exact message`,
+      async () => {
+        const expectedMessage = readFileSync(messageFile, 'utf8').trim();
+        const messages = await reportedMessages(mustReport, ruleId);
+        expect(messages).toEqual(Array.from({ length: countCommentsInFixture(mustReport) }, () => expectedMessage));
+      },
+    );
 
     it.runIf(existsSync(mustNotReport))(`does not report ${ruleId} on must-not-report.ts`, async () => {
       expect(await reportedRuleIds(mustNotReport)).not.toContain(ruleId);

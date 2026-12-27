@@ -30,7 +30,7 @@ Follow the layout of the existing code. Create a folder only with the first file
 2. Read the format in `docs/decisions/README.md`.
 3. If the record says `rejected`, tell the user the reason from the record. If the user still wants the rule, add it in the same PR. Update the record with the new decision and the new reason.
 4. If the record says `accepted` and the user wants to reject the rule, follow "Reject a rule" below. Update the record with the new decision and the new reason.
-5. If no record exists, continue. You will create one in step 6.
+5. If no record exists, continue. You will create one in step 5.
 
 The owner reviews every PR, so the owner approves each change of decision.
 
@@ -64,15 +64,7 @@ For a third-party rule with a poor message:
 1. Replace the message when the rule has a real message option. Set that option.
 2. If the rule has no message option, write in the decision record that the message is poor. State what the agent sees and what it should do.
 
-### 4. Test a custom rule with RuleTester
-
-Add `RuleTester` tests next to the rule. Follow the test layout that the scaffold gives.
-
-- Add `valid` cases. Include cases that look close to the bad pattern but are fine.
-- Add `invalid` cases. Assert the `messageId` or the message text.
-- Test the message text for at least one invalid case. The message is part of the rule.
-
-### 5. Add a fixture that must fail
+### 4. Add a fixture that must fail
 
 Do this for every rule, third-party or custom.
 
@@ -80,16 +72,18 @@ Do this for every rule, third-party or custom.
 2. Add a test that runs ESLint on the fixture with the package's exported config.
 3. Assert that ESLint reports the rule ID on the fixture.
 
+Test a custom rule the same way. Do not use `RuleTester`. A custom rule fixture folder also holds a `message.txt` file with the exact message. The test asserts that each report of the rule on `must-report.ts` has this message, and that the number of reports equals the number of comments in the fixture.
+
 Do not test with a hand-made config. Use the exported config. This catches a rule that a later config block replaces without notice. For example, two config blocks can set the same rule with different options. The last block wins and removes the earlier options.
 
-### 6. Add or update the decision record
+### 5. Add or update the decision record
 
 1. Create or update `docs/decisions/<plugin>--<rule-name>.md`.
 2. Fill each field that `docs/decisions/README.md` lists.
 3. For a third-party rule with a poor message, note it in the record.
 4. For a rejection, write the reason clearly. Do not add the rule.
 
-### 7. Update the snapshot
+### 6. Update the snapshot
 
 Do this after any rule change.
 

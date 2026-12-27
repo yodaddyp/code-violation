@@ -30,6 +30,10 @@ Every rule runs at `error`, or is `off` when rejected. Never use `warn`. Every e
 
 To add or reject a rule, an agent must use the `adding-a-rule` skill in `.claude/skills/adding-a-rule/`.
 
+## Custom rules
+
+The `code-violation` plugin holds the custom rules. It has one rule so far: `code-violation/no-comments`.
+
 ## The umpire's ladder
 
 In tennis, a code violation goes up a ladder. Each step costs the player more.
