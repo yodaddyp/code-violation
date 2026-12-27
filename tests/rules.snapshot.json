@@ -804,7 +804,7 @@
     2
   ],
   "sonarjs/fixme-tag": [
-    2
+    0
   ],
   "sonarjs/for-in": [
     0
@@ -1473,7 +1473,7 @@
     2
   ],
   "sonarjs/todo-tag": [
-    2
+    0
   ],
   "sonarjs/too-many-break-or-continue-in-loop": [
     0
