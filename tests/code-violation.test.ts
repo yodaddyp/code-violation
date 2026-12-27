@@ -1,4 +1,3 @@
-import type { Linter } from 'eslint';
 import { readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -34,10 +33,8 @@ async function reportedRuleIds(filePath: string): Promise<string[]> {
 }
 
 async function resolvedRulesSortedById(): Promise<string> {
-  const config = (await createExportedConfigEslint().calculateConfigForFile(
-    join(repoRoot, 'src', 'index.ts'),
-  )) as Linter.Config;
-  const rules = Object.entries(config.rules ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  const config = await createExportedConfigEslint().calculateConfigForFile(join(repoRoot, 'src', 'index.ts'));
+  const rules = Object.entries(config?.rules ?? {}).sort(([a], [b]) => a.localeCompare(b));
   return `${JSON.stringify(Object.fromEntries(rules), null, 2)}\n`;
 }
 
