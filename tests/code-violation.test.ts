@@ -39,10 +39,11 @@ interface ExpectedReports {
 }
 
 function isExpectedReports(value: unknown): value is ExpectedReports {
-  if (typeof value !== 'object' || value === null || !('message' in value) || !('lines' in value)) {
-    return false;
-  }
   return (
+    typeof value === 'object' &&
+    value !== null &&
+    'message' in value &&
+    'lines' in value &&
     typeof value.message === 'string' &&
     Array.isArray(value.lines) &&
     value.lines.every((line: unknown) => typeof line === 'number')
