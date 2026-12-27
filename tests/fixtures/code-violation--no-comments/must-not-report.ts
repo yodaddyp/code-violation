@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /// <reference types="node" />
-/// <reference path="../eslint--no-debugger/must-not-report.ts" />
+/// <reference path="../code-violation--no-debugger/must-not-report.ts" />
 /// <reference lib="es2023" />
 
 export const answer = 42;
