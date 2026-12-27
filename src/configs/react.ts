@@ -41,6 +41,12 @@ const eslintReactRulesTurnedOff: Linter.Config = {
   rules: Object.fromEntries(reactHooksRulesThatEslintReactRepeats.map((ruleName) => [`@eslint-react/${ruleName}`, 'off'])),
 };
 
+const sonarjsRulesThatReactPluginsRepeat = ['jsx-no-leaked-render', 'no-hook-setter-in-body'];
+
+const sonarjsRulesTurnedOff: Linter.Config = {
+  rules: Object.fromEntries(sonarjsRulesThatReactPluginsRepeat.map((ruleName) => [`sonarjs/${ruleName}`, 'off'])),
+};
+
 const reactHooksRulesTurnedOn: Linter.Config = {
   rules: { 'react-hooks/void-use-memo': 'error' },
 };
@@ -52,6 +58,7 @@ export const react = defineConfig({
     withWarningsAsErrors(eslintReact.configs['strict-type-checked']),
     withWarningsAsErrors(jsxA11y.configs.strict),
     eslintReactRulesTurnedOff,
+    sonarjsRulesTurnedOff,
     reactHooksRulesTurnedOn,
   ],
 });

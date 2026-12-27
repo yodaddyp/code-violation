@@ -1799,7 +1799,7 @@
     2
   ],
   "sonarjs/jsx-no-leaked-render": [
-    2
+    0
   ],
   "sonarjs/label-position": [
     2
@@ -2011,7 +2011,7 @@
     }
   ],
   "sonarjs/no-hook-setter-in-body": [
-    2
+    0
   ],
   "sonarjs/no-identical-conditions": [
     2
@@ -2642,7 +2642,8 @@
   "unicorn/filename-case": [
     2,
     {
-      "case": "pascalCase"
+      "case": "pascalCase",
+      "checkDirectories": false
     }
   ],
   "unicorn/id-match": [
