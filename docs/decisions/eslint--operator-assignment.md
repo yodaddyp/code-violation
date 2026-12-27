@@ -2,6 +2,6 @@
 
 - **Rule:** `operator-assignment`
 - **Source:** [Airbnb `style.js`](https://github.com/airbnb/javascript/blob/master/packages/eslint-config-airbnb-base/rules/style.js).
-- **Decision:** accepted
-- **Why:** Write `count += 1` and not `count = count + 1`.
-- **Options:** `'always'`
+- **Decision:** rejected
+- **Why:** The rule `unicorn/operator-assignment` is in the `unicorn` recommended preset. It reports the same problem with the same message. Two rules would give two errors for one fix. The `unicorn` rule stays on.
+- **Options:** none
