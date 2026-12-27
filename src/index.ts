@@ -1,6 +1,7 @@
 import type { Linter } from 'eslint';
 import { base } from './configs/base.ts';
 import functionsAndClasses from './configs/functions-and-classes.ts';
+import moduleBoundaries from './configs/module-boundaries.ts';
 import operators from './configs/operators.ts';
 import unsafeApis from './configs/unsafe-apis.ts';
 
@@ -11,5 +12,5 @@ const typeAwareLinting: Linter.Config = {
 };
 
 export default function codeViolation(): Linter.Config[] {
-  return [...base, unsafeApis, functionsAndClasses, operators, typeAwareLinting];
+  return [...base, unsafeApis, functionsAndClasses, operators, moduleBoundaries, typeAwareLinting];
 }
