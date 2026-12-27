@@ -8,9 +8,6 @@ const loops: Linter.Config = {
     'no-await-in-loop': 'error',
     '@typescript-eslint/no-loop-func': 'error',
     'no-continue': 'error',
-    'no-labels': ['error', { allowLoop: false, allowSwitch: false }],
-    'no-extra-label': 'error',
-    'no-label-var': 'error',
     'no-unreachable-loop': 'error',
   },
 };
