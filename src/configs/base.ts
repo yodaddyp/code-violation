@@ -1,5 +1,31 @@
 import eslintJs from '@eslint/js';
 import { defineConfig } from 'eslint/config';
+import sonarjs from 'eslint-plugin-sonarjs';
 import tseslint from 'typescript-eslint';
 
-export const base = defineConfig(eslintJs.configs.recommended, tseslint.configs.strictTypeChecked);
+const rulesWithSonarjsDuplicate = {
+  'no-delete-var': 'off',
+  'no-empty-character-class': 'off',
+  'no-fallthrough': 'off',
+  'no-useless-catch': 'off',
+} as const;
+
+const sonarjsRulesWithEslintDuplicate = {
+  'sonarjs/deprecation': 'off',
+  'sonarjs/for-loop-increment-sign': 'off',
+  'sonarjs/no-array-delete': 'off',
+  'sonarjs/no-control-regex': 'off',
+  'sonarjs/no-duplicate-in-composite': 'off',
+  'sonarjs/no-invalid-regexp': 'off',
+  'sonarjs/no-misleading-character-class': 'off',
+  'sonarjs/no-regex-spaces': 'off',
+  'sonarjs/no-unused-vars': 'off',
+  'sonarjs/unused-import': 'off',
+} as const;
+
+export const base = defineConfig(
+  eslintJs.configs.recommended,
+  tseslint.configs.strictTypeChecked,
+  sonarjs.configs.recommended,
+  { rules: { ...rulesWithSonarjsDuplicate, ...sonarjsRulesWithEslintDuplicate } },
+);
