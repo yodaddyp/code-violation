@@ -1700,7 +1700,10 @@
     "always"
   ],
   "unicorn/filename-case": [
-    2
+    2,
+    {
+      "case": "kebabCase"
+    }
   ],
   "unicorn/id-match": [
     0,
@@ -1765,7 +1768,12 @@
   ],
   "unicorn/name-replacements": [
     2,
-    {}
+    {
+      "allowList": {
+        "props": true,
+        "ref": true
+      }
+    }
   ],
   "unicorn/new-for-builtins": [
     2

@@ -1,3 +1,4 @@
+import type { Linter } from 'eslint';
 import eslintJs from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import sonarjs from 'eslint-plugin-sonarjs';
@@ -31,7 +32,26 @@ const arrayMethodOverrides = {
     'unicorn/no-for-each': 'off',
     'unicorn/no-array-reduce': 'off',
   },
-} as const;
+} satisfies Linter.Config;
+
+const reactApiNames = {
+  rules: {
+    'unicorn/name-replacements': ['error', { allowList: { props: true, ref: true } }],
+  },
+} satisfies Linter.Config;
+
+const kebabCaseFileNames = {
+  rules: {
+    'unicorn/filename-case': ['error', { case: 'kebabCase' }],
+  },
+} satisfies Linter.Config;
+
+const pascalCaseComponentFileNames = {
+  files: ['**/*.tsx'],
+  rules: {
+    'unicorn/filename-case': ['error', { case: 'pascalCase' }],
+  },
+} satisfies Linter.Config;
 
 export const base = defineConfig(
   eslintJs.configs.recommended,
@@ -40,4 +60,7 @@ export const base = defineConfig(
   { rules: { ...rulesWithSonarjsDuplicate, ...sonarjsRulesWithEslintDuplicate } },
   unicorn.configs.recommended,
   arrayMethodOverrides,
+  reactApiNames,
+  kebabCaseFileNames,
+  pascalCaseComponentFileNames,
 );
