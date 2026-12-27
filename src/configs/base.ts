@@ -1,6 +1,8 @@
+import type { Linter } from 'eslint';
 import eslintJs from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import sonarjs from 'eslint-plugin-sonarjs';
+import unicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
 
 const rulesWithSonarjsDuplicate = {
@@ -25,9 +27,41 @@ const sonarjsRulesWithEslintDuplicate = {
   'sonarjs/unused-import': 'off',
 } as const;
 
+const arrayMethodOverrides = {
+  rules: {
+    'unicorn/no-for-each': 'off',
+    'unicorn/no-array-reduce': 'off',
+    'unicorn/require-array-sort-compare': 'off',
+  },
+} satisfies Linter.Config;
+
+const reactApiNames = {
+  rules: {
+    'unicorn/name-replacements': ['error', { allowList: { props: true, ref: true } }],
+  },
+} satisfies Linter.Config;
+
+const kebabCaseFileNames = {
+  rules: {
+    'unicorn/filename-case': ['error', { case: 'kebabCase' }],
+  },
+} satisfies Linter.Config;
+
+const pascalCaseComponentFileNames = {
+  files: ['**/*.tsx'],
+  rules: {
+    'unicorn/filename-case': ['error', { case: 'pascalCase' }],
+  },
+} satisfies Linter.Config;
+
 export const base = defineConfig(
   eslintJs.configs.recommended,
   tseslint.configs.strictTypeChecked,
   sonarjs.configs.recommended,
   { rules: { ...rulesWithSonarjsDuplicate, ...sonarjsRulesWithEslintDuplicate } },
+  unicorn.configs.recommended,
+  arrayMethodOverrides,
+  reactApiNames,
+  kebabCaseFileNames,
+  pascalCaseComponentFileNames,
 );
