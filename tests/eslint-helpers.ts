@@ -1,6 +1,6 @@
-import codeViolation from '../src/index.ts';
 import { ESLint } from 'eslint';
 import { fileURLToPath, URL } from 'node:url';
+import codeViolation from '../src/index.ts';
 
 export const repositoryRoot = fileURLToPath(new URL('..', import.meta.url));
 
