@@ -26,7 +26,7 @@ const variables: Linter.Config = {
         enforceInMethodNames: true,
       },
     ],
-    'camelcase': ['error', { properties: 'never', ignoreDestructuring: false }],
+    'camelcase': ['error', { properties: 'always', ignoreDestructuring: false }],
     'one-var': ['error', 'never'],
     'no-multi-assign': 'error',
     'prefer-destructuring': [
