@@ -2,9 +2,9 @@ import type { Rule } from 'eslint';
 import type { Comment } from 'estree';
 
 export const noCommentsMessage =
-  'Do not write comments. Put the meaning in a name: extract a named function or a named value. Put the reason for a change in the commit message, and prove behaviour with a test.';
+  'Do not write comments. Put the meaning in a name: extract a named function or a named value. Put the reason for a change in the commit message, and prove behaviour with a test. When a directive comment hides an error, fix the error instead.';
 
-const tripleSlashReferencePattern = /^\/\s*<reference\s/;
+const tripleSlashReferencePattern = /^\/\s*<reference\s+(types|path|lib)="[^"]*"\s*\/>\s*$/;
 const deprecatedOnlyJsDocPattern = /^\*[ \t]*@deprecated[ \t]+[^@\s][^@\n]*$/;
 
 const declarationSelector = [

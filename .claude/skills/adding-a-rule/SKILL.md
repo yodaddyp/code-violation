@@ -100,6 +100,8 @@ A base set turns many rules on. Examples are `typescript-eslint` `strictTypeChec
 2. Add a fixture test. Run ESLint on a fixture with the exported config. Assert that ESLint does not report the rule.
 3. Write the record with the decision `rejected`, and give the reason.
 
+A rejected rule that no preset turns on needs only its record. Off and a must-not-report fixture are only for a rule that a preset turns on.
+
 ## Before you finish
 
 - The rule runs at `error`, or is `off` when rejected.

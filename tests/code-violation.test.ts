@@ -73,9 +73,12 @@ describe('codeViolation()', () => {
 
     const expectedFile = join(fixturesDirectory, folderName, 'expected.json');
 
-    it.runIf(existsSync(mustReport) && existsSync(expectedFile))(
+    const isCustomRule = folderName.startsWith('code-violation--');
+
+    it.runIf(existsSync(mustReport) && (isCustomRule || existsSync(expectedFile)))(
       `reports ${ruleId} on the lines and with the message of expected.json`,
       async () => {
+        expect(existsSync(expectedFile), `${folderName} needs an expected.json file.`).toBe(true);
         const expected = JSON.parse(readFileSync(expectedFile, 'utf8')) as ExpectedReports;
         expect(await reportsOfRule(mustReport, ruleId)).toEqual(
           expected.lines.map((line) => ({ message: expected.message, line })),

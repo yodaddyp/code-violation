@@ -1,3 +1,5 @@
+/// <reference types="node" this is free text />
+
 const lineCommentCount = 1; // line comment
 
 /* block comment */
@@ -33,3 +35,6 @@ export function otherTag(value: number): number {
 
 /** @deprecated Use brokenType instead. @see otherType */
 export const extraTag = 4;
+
+/// <reference types="node" />
+export const afterCode = 5;
