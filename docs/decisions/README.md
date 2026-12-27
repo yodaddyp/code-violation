@@ -4,6 +4,12 @@ Each rule has one decision record. The record shows if the rule is on, and why.
 
 Write a record for every rule that someone reviews. Write one for a rejection too. Then nobody reviews the same rule twice, and no agent adds a rejected rule back.
 
+## Presets and their rules
+
+A preset has one record. Name the file after the preset, for example `eslint--recommended.md`.
+
+Each rule that the owner changes or turns off inside a preset has its own record. This record uses the rule ID in its file name.
+
 ## File name
 
 `docs/decisions/<plugin>--<rule-name>.md`
