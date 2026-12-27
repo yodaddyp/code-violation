@@ -258,10 +258,16 @@
     0,
     "always"
   ],
+  "no-alert": [
+    2
+  ],
   "no-array-constructor": [
     0
   ],
   "no-async-promise-executor": [
+    2
+  ],
+  "no-caller": [
     2
   ],
   "no-case-declarations": [
@@ -276,6 +282,10 @@
   "no-cond-assign": [
     2,
     "except-parens"
+  ],
+  "no-console": [
+    2,
+    {}
   ],
   "no-const-assign": [
     0
@@ -334,8 +344,20 @@
   "no-empty-static-block": [
     2
   ],
+  "no-eval": [
+    2,
+    {
+      "allowIndirect": false
+    }
+  ],
   "no-ex-assign": [
     2
+  ],
+  "no-extend-native": [
+    2,
+    {
+      "exceptions": []
+    }
   ],
   "no-extra-boolean-cast": [
     2,
@@ -377,6 +399,9 @@
       "skipTemplates": false
     }
   ],
+  "no-iterator": [
+    2
+  ],
   "no-loss-of-precision": [
     2
   ],
@@ -392,11 +417,20 @@
   "no-nested-ternary": [
     0
   ],
+  "no-new": [
+    2
+  ],
+  "no-new-func": [
+    2
+  ],
   "no-new-native-nonconstructor": [
     0
   ],
   "no-new-symbol": [
     0
+  ],
+  "no-new-wrappers": [
+    2
   ],
   "no-nonoctal-decimal-escape": [
     2
@@ -409,6 +443,9 @@
   ],
   "no-process-exit": [
     0
+  ],
+  "no-proto": [
+    2
   ],
   "no-prototype-builtins": [
     2
@@ -424,6 +461,9 @@
   ],
   "no-return-await": [
     0
+  ],
+  "no-script-url": [
+    2
   ],
   "no-self-assign": [
     2,
@@ -527,6 +567,12 @@
   ],
   "no-var": [
     2
+  ],
+  "no-void": [
+    2,
+    {
+      "allowAsStatement": false
+    }
   ],
   "no-with": [
     0
