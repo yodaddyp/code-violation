@@ -81,6 +81,9 @@
   "@typescript-eslint/no-invalid-void-type": [
     2
   ],
+  "@typescript-eslint/no-loop-func": [
+    2
+  ],
   "@typescript-eslint/no-meaningless-void-operator": [
     2
   ],
@@ -261,6 +264,14 @@
   "@typescript-eslint/use-unknown-in-catch-callback-variable": [
     2
   ],
+  "array-callback-return": [
+    2,
+    {
+      "allowImplicit": false,
+      "checkForEach": true,
+      "allowVoid": false
+    }
+  ],
   "arrow-body-style": [
     2,
     "as-needed",
@@ -315,6 +326,9 @@
     {
       "enforceForTSTypes": false
     }
+  ],
+  "guard-for-in": [
+    2
   ],
   "import-x/no-absolute-path": [
     2
@@ -392,6 +406,9 @@
   "no-async-promise-executor": [
     2
   ],
+  "no-await-in-loop": [
+    2
+  ],
   "no-bitwise": [
     2,
     {
@@ -435,6 +452,9 @@
     }
   ],
   "no-constructor-return": [
+    2
+  ],
+  "no-continue": [
     2
   ],
   "no-control-regex": [
@@ -669,6 +689,12 @@
   ],
   "no-unreachable": [
     2
+  ],
+  "no-unreachable-loop": [
+    2,
+    {
+      "ignore": []
+    }
   ],
   "no-unsafe-finally": [
     2
