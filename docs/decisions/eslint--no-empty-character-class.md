@@ -1,4 +1,4 @@
-# no-empty-character-class
+# eslint/no-empty-character-class
 
 - **Rule:** `no-empty-character-class`
 - **Source:** Duplicate check for the [sonarjs--recommended](sonarjs--recommended.md) preset.

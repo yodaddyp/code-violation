@@ -943,7 +943,7 @@
     0
   ],
   "sonarjs/no-dead-store": [
-    2
+    0
   ],
   "sonarjs/no-debounce-throttle-in-render": [
     2
@@ -1037,7 +1037,7 @@
     2
   ],
   "sonarjs/no-gratuitous-expressions": [
-    2
+    0
   ],
   "sonarjs/no-hardcoded-ip": [
     2

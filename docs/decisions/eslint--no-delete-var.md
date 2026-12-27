@@ -1,4 +1,4 @@
-# no-delete-var
+# eslint/no-delete-var
 
 - **Rule:** `no-delete-var`
 - **Source:** Duplicate check for the [sonarjs--recommended](sonarjs--recommended.md) preset.

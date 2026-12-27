@@ -1,4 +1,4 @@
-# no-useless-catch
+# eslint/no-useless-catch
 
 - **Rule:** `no-useless-catch`
 - **Source:** Duplicate check for the [sonarjs--recommended](sonarjs--recommended.md) preset.

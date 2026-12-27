@@ -1,4 +1,4 @@
-# no-fallthrough
+# eslint/no-fallthrough
 
 - **Rule:** `no-fallthrough`
 - **Source:** Duplicate check for the [sonarjs--recommended](sonarjs--recommended.md) preset.
