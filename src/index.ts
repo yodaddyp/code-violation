@@ -1,5 +1,6 @@
 import type { Linter } from 'eslint';
 import { base } from './configs/base.ts';
+import functionsAndClasses from './configs/functions-and-classes.ts';
 import unsafeApis from './configs/unsafe-apis.ts';
 
 const typeAwareLinting: Linter.Config = {
@@ -9,5 +10,5 @@ const typeAwareLinting: Linter.Config = {
 };
 
 export default function codeViolation(): Linter.Config[] {
-  return [...base, unsafeApis, typeAwareLinting];
+  return [...base, unsafeApis, functionsAndClasses, typeAwareLinting];
 }
