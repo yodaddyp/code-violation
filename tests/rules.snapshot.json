@@ -239,6 +239,9 @@
   "@typescript-eslint/use-unknown-in-catch-callback-variable": [
     2
   ],
+  "code-violation/no-comments": [
+    2
+  ],
   "constructor-super": [
     0
   ],

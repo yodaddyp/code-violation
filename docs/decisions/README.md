@@ -8,7 +8,7 @@ Write a record for every rule that someone reviews. Write one for a rejection to
 
 A preset has one record. Name the file after the preset, for example `eslint--recommended.md`.
 
-Each rule that the owner changes or turns off inside a preset has its own record. This record uses the rule ID in its file name.
+Each rule that this repo changes or turns off inside a preset has its own record. This record uses the rule ID in its file name.
 
 ## File name
 
