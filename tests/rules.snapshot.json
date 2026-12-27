@@ -302,6 +302,55 @@
       "enforceForTSTypes": false
     }
   ],
+  "import-x/no-absolute-path": [
+    2
+  ],
+  "import-x/no-amd": [
+    2
+  ],
+  "import-x/no-cycle": [
+    2,
+    {
+      "maxDepth": null,
+      "ignoreExternal": false,
+      "allowUnsafeDynamicCyclicDependency": false,
+      "includeTypes": false
+    }
+  ],
+  "import-x/no-extraneous-dependencies": [
+    2,
+    {
+      "devDependencies": [
+        "tests/**",
+        "**/__tests__/**",
+        "**/__mocks__/**",
+        "**/*{.,_}{test,spec}.{ts,tsx}",
+        "**/*.config.{ts,mts,cts}"
+      ],
+      "optionalDependencies": false
+    }
+  ],
+  "import-x/no-import-module-exports": [
+    2,
+    {
+      "exceptions": []
+    }
+  ],
+  "import-x/no-relative-packages": [
+    2
+  ],
+  "import-x/no-self-import": [
+    2
+  ],
+  "import-x/no-useless-path-segments": [
+    2,
+    {
+      "commonjs": true
+    }
+  ],
+  "import-x/no-webpack-loader-syntax": [
+    2
+  ],
   "logical-assignment-operators": [
     0,
     "always"
@@ -1257,7 +1306,7 @@
     0
   ],
   "sonarjs/no-internal-api-use": [
-    2
+    0
   ],
   "sonarjs/no-interpolation-in-inline-snapshots": [
     2
