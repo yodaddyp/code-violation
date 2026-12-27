@@ -14,6 +14,16 @@
   "@typescript-eslint/default-param-last": [
     2
   ],
+  "@typescript-eslint/dot-notation": [
+    2,
+    {
+      "allowIndexSignaturePropertyAccess": true,
+      "allowKeywords": true,
+      "allowPattern": "",
+      "allowPrivateClassPropertyAccess": false,
+      "allowProtectedClassPropertyAccess": false
+    }
+  ],
   "@typescript-eslint/no-array-constructor": [
     2
   ],
@@ -264,6 +274,13 @@
   "constructor-super": [
     0
   ],
+  "eqeqeq": [
+    2,
+    "always",
+    {
+      "null": "ignore"
+    }
+  ],
   "for-direction": [
     2
   ],
@@ -311,6 +328,13 @@
   ],
   "no-async-promise-executor": [
     2
+  ],
+  "no-bitwise": [
+    2,
+    {
+      "allow": [],
+      "int32Hint": false
+    }
   ],
   "no-caller": [
     2
@@ -480,6 +504,12 @@
   "no-octal": [
     2
   ],
+  "no-plusplus": [
+    2,
+    {
+      "allowForLoopAfterthoughts": false
+    }
+  ],
   "no-process-exit": [
     0
   ],
@@ -514,6 +544,15 @@
     2,
     {
       "props": true
+    }
+  ],
+  "no-self-compare": [
+    2
+  ],
+  "no-sequences": [
+    2,
+    {
+      "allowInParentheses": true
     }
   ],
   "no-setter-return": [
@@ -561,7 +600,7 @@
   "no-unsafe-optional-chaining": [
     2,
     {
-      "disallowArithmeticOperators": false
+      "disallowArithmeticOperators": true
     }
   ],
   "no-unused-expressions": [
@@ -3178,7 +3217,15 @@
   "valid-typeof": [
     2,
     {
-      "requireStringLiterals": false
+      "requireStringLiterals": true
+    }
+  ],
+  "yoda": [
+    2,
+    "never",
+    {
+      "exceptRange": false,
+      "onlyEquality": false
     }
   ]
 }
