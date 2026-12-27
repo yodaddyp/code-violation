@@ -1,10 +1,10 @@
 import { readdirSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { createExportedConfigEslint, repoRoot } from './eslint-helpers.ts';
+import { createExportedConfigEslint, repositoryRoot } from './eslint-helpers.ts';
 
-const fixturesDirectory = join(repoRoot, 'tests', 'fixtures');
-const snapshotPath = join(repoRoot, 'tests', 'rules.snapshot.json');
+const fixturesDirectory = path.join(repositoryRoot, 'tests', 'fixtures');
+const snapshotPath = path.join(repositoryRoot, 'tests', 'rules.snapshot.json');
 
 const pluginPrefixes: Record<string, string> = {
   eslint: '',
@@ -19,7 +19,7 @@ const snapshotReviewInstruction = [
 ].join(' ');
 
 function ruleIdFromFolderName(folderName: string): string {
-  const [plugin, ruleName] = folderName.split('--');
+  const [plugin, ruleName] = folderName.split('--', 2);
   if (plugin === undefined || ruleName === undefined) {
     throw new Error(`Fixture folder "${folderName}" must be named <plugin>--<rule-name>.`);
   }
@@ -29,13 +29,13 @@ function ruleIdFromFolderName(folderName: string): string {
 
 async function reportedRuleIds(filePath: string): Promise<string[]> {
   const [result] = await createExportedConfigEslint().lintFiles([filePath]);
-  return (result?.messages ?? []).flatMap((message) => (message.ruleId === null ? [] : [message.ruleId]));
+  return (result?.messages ?? []).map((message) => message.ruleId).filter((ruleId) => ruleId !== null);
 }
 
 async function resolvedRulesSortedById(): Promise<string> {
-  const config = await createExportedConfigEslint().calculateConfigForFile(join(repoRoot, 'src', 'index.ts'));
-  const rules = Object.entries(config?.rules ?? {}).sort(([a], [b]) => a.localeCompare(b));
-  return `${JSON.stringify(Object.fromEntries(rules), null, 2)}\n`;
+  const config = await createExportedConfigEslint().calculateConfigForFile(path.join(repositoryRoot, 'src', 'index.ts'));
+  const rules = Object.entries(config?.rules ?? {}).toSorted(([a], [b]) => a.localeCompare(b));
+  return `${JSON.stringify(Object.fromEntries(rules), undefined, 2)}\n`;
 }
 
 describe('codeViolation()', () => {
@@ -51,8 +51,8 @@ describe('codeViolation()', () => {
 
   describe.each(readdirSync(fixturesDirectory))('%s', (folderName) => {
     const ruleId = ruleIdFromFolderName(folderName);
-    const mustReport = join(fixturesDirectory, folderName, 'must-report.ts');
-    const mustNotReport = join(fixturesDirectory, folderName, 'must-not-report.ts');
+    const mustReport = path.join(fixturesDirectory, folderName, 'must-report.ts');
+    const mustNotReport = path.join(fixturesDirectory, folderName, 'must-not-report.ts');
 
     it.runIf(existsSync(mustReport))(`reports ${ruleId} on must-report.ts`, async () => {
       expect(await reportedRuleIds(mustReport)).toContain(ruleId);
