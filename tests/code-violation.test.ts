@@ -100,6 +100,34 @@ async function expectResolvedRulesToMatchSnapshot(
   }
 }
 
+interface PackageManifest {
+  dependencies: string[];
+  devDependencies: string[];
+  peerDependencies: string[];
+  optionalPeerDependencies: string[];
+}
+
+function fieldOf(value: unknown, name: string): unknown {
+  return typeof value === 'object' && value !== null ? Reflect.get(value, name) : undefined;
+}
+
+function dependencyNames(value: unknown): string[] {
+  return typeof value === 'object' && value !== null ? Object.keys(value) : [];
+}
+
+function readPackageManifest(): PackageManifest {
+  const manifest: unknown = JSON.parse(readFileSync(path.join(repositoryRoot, 'package.json'), 'utf8'));
+  const peerDependenciesMeta = fieldOf(manifest, 'peerDependenciesMeta');
+  return {
+    dependencies: dependencyNames(fieldOf(manifest, 'dependencies')),
+    devDependencies: dependencyNames(fieldOf(manifest, 'devDependencies')),
+    peerDependencies: dependencyNames(fieldOf(manifest, 'peerDependencies')),
+    optionalPeerDependencies: dependencyNames(peerDependenciesMeta).filter(
+      (name) => fieldOf(fieldOf(peerDependenciesMeta, name), 'optional') === true,
+    ),
+  };
+}
+
 describe('codeViolation()', () => {
   it('resolves the same rules as the snapshot', async () => {
     await expectResolvedRulesToMatchSnapshot({}, path.join(repositoryRoot, 'src', 'index.ts'), snapshotPath);
@@ -165,5 +193,31 @@ describe('codeViolation()', () => {
     it.runIf(existsSync(mustNotReport))(`does not report ${ruleId} on the must-not-report fixture`, async () => {
       expect(await reportedRuleIds(mustNotReport)).not.toContain(ruleId);
     });
+  });
+});
+
+describe('package.json', () => {
+  const manifest = readPackageManifest();
+  const isOptionalPeer = (name: string): boolean => manifest.optionalPeerDependencies.includes(name);
+
+  it('lists no peer dependency in dependencies', () => {
+    const duplicates = manifest.peerDependencies.filter((name) => manifest.dependencies.includes(name));
+    expect(
+      duplicates.map((name) => `${name} is a peer dependency. Remove it from dependencies: the consumer installs it.`),
+    ).toEqual([]);
+  });
+
+  it('lists no required peer dependency in devDependencies', () => {
+    const duplicates = manifest.peerDependencies.filter((name) => !isOptionalPeer(name) && manifest.devDependencies.includes(name));
+    expect(
+      duplicates.map((name) => `${name} is a required peer dependency. Remove it from devDependencies: npm installs required peers by itself.`),
+    ).toEqual([]);
+  });
+
+  it('lists each optional peer dependency in devDependencies', () => {
+    const missing = manifest.optionalPeerDependencies.filter((name) => !manifest.devDependencies.includes(name));
+    expect(
+      missing.map((name) => `${name} is an optional peer dependency. Add it to devDependencies: npm does not install optional peers, and the tests need it.`),
+    ).toEqual([]);
   });
 });
