@@ -38,7 +38,6 @@ const variables: Linter.Config = {
       { enforceForRenamedProperties: false },
     ],
     'symbol-description': 'error',
-    'strict': ['error', 'never'],
   },
 };
 
