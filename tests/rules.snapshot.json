@@ -271,8 +271,22 @@
   "code-violation/no-comments": [
     2
   ],
+  "consistent-return": [
+    2,
+    {
+      "treatUndefinedAsUnspecified": false
+    }
+  ],
   "constructor-super": [
     0
+  ],
+  "curly": [
+    2,
+    "multi-line"
+  ],
+  "default-case": [
+    2,
+    {}
   ],
   "eqeqeq": [
     2,
@@ -399,7 +413,7 @@
   ],
   "no-cond-assign": [
     2,
-    "except-parens"
+    "always"
   ],
   "no-console": [
     2,
@@ -506,6 +520,13 @@
   "no-import-assign": [
     0
   ],
+  "no-inner-declarations": [
+    2,
+    "functions",
+    {
+      "blockScopedFunctions": "disallow"
+    }
+  ],
   "no-invalid-regexp": [
     2,
     {}
@@ -521,6 +542,12 @@
     }
   ],
   "no-iterator": [
+    2
+  ],
+  "no-lone-blocks": [
+    2
+  ],
+  "no-lonely-if": [
     2
   ],
   "no-loss-of-precision": [
@@ -634,8 +661,14 @@
   "no-unexpected-multiline": [
     2
   ],
+  "no-unneeded-ternary": [
+    2,
+    {
+      "defaultAssignment": false
+    }
+  ],
   "no-unreachable": [
-    0
+    2
   ],
   "no-unsafe-finally": [
     2
@@ -2287,7 +2320,7 @@
     2
   ],
   "unicorn/no-nested-ternary": [
-    2
+    0
   ],
   "unicorn/no-new-array": [
     2
