@@ -7,6 +7,7 @@ import loops from './configs/loops.ts';
 import moduleBoundaries from './configs/module-boundaries.ts';
 import operators from './configs/operators.ts';
 import unsafeApis from './configs/unsafe-apis.ts';
+import variables from './configs/variables.ts';
 
 const typeAwareLinting: Linter.Config = {
   languageOptions: {
@@ -15,5 +16,5 @@ const typeAwareLinting: Linter.Config = {
 };
 
 export default function codeViolation(): Linter.Config[] {
-  return [...base, unsafeApis, functionsAndClasses, operators, moduleBoundaries, branching, loops, literals, typeAwareLinting];
+  return [...base, unsafeApis, functionsAndClasses, operators, moduleBoundaries, branching, loops, literals, variables, typeAwareLinting];
 }
