@@ -1,0 +1,60 @@
+import eslintReact from '@eslint-react/eslint-plugin';
+import { defineConfig } from 'eslint/config';
+import type { Linter } from 'eslint';
+import jsxA11y from 'eslint-plugin-jsx-a11y-x';
+import reactHooks from 'eslint-plugin-react-hooks';
+
+const reactFiles = ['**/*.tsx'];
+
+const reactHooksRulesThatEslintReactRepeats = [
+  'error-boundaries',
+  'exhaustive-deps',
+  'purity',
+  'rules-of-hooks',
+  'set-state-in-effect',
+  'set-state-in-render',
+  'static-components',
+  'unsupported-syntax',
+  'use-memo',
+];
+
+function isWarning(entry: Linter.RuleEntry): boolean {
+  const severity = Array.isArray(entry) ? entry[0] : entry;
+  return severity === 'warn' || severity === 1;
+}
+
+function promoteWarningToError(entry: Linter.RuleEntry): Linter.RuleEntry {
+  if (!Array.isArray(entry)) {
+    return 'error';
+  }
+  const [, ...options]: unknown[] = entry;
+  return ['error', ...options];
+}
+
+function withWarningsAsErrors(config: Linter.Config): Linter.Config {
+  const rules = Object.fromEntries(
+    Object.entries(config.rules ?? {}).flatMap(([ruleId, entry]) =>
+      entry === undefined ? [] : [[ruleId, isWarning(entry) ? promoteWarningToError(entry) : entry]],
+    ),
+  );
+  return { ...config, rules };
+}
+
+const eslintReactRulesTurnedOff: Linter.Config = {
+  rules: Object.fromEntries(reactHooksRulesThatEslintReactRepeats.map((ruleName) => [`@eslint-react/${ruleName}`, 'off'])),
+};
+
+const reactHooksRulesTurnedOn: Linter.Config = {
+  rules: { 'react-hooks/void-use-memo': 'error' },
+};
+
+export const react = defineConfig({
+  files: reactFiles,
+  extends: [
+    withWarningsAsErrors(reactHooks.configs.flat.recommended),
+    withWarningsAsErrors(eslintReact.configs['strict-type-checked']),
+    withWarningsAsErrors(jsxA11y.configs.strict),
+    eslintReactRulesTurnedOff,
+    reactHooksRulesTurnedOn,
+  ],
+});

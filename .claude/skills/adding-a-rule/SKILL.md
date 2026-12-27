@@ -21,6 +21,8 @@ Follow the layout of the existing code. Create a folder only with the first file
 - Custom rules go in `src/rules/<rule-name>/`.
 - Fixtures go in `tests/fixtures/<plugin>--<rule-name>/`.
 - One test file, `tests/code-violation.test.ts`, runs every fixture. It also compares the resolved rules with `tests/rules.snapshot.json`. Never edit the snapshot by hand.
+- A React rule needs `must-report.tsx` and `must-not-report.tsx` fixtures. The test lints `.tsx` fixtures with `codeViolation({ react: true })`.
+- `tests/rules-react.snapshot.json` holds the resolved rules for a `.tsx` file. Update both snapshots with `npx vitest run -u`.
 
 ## Steps
 

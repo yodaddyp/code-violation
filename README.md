@@ -18,6 +18,18 @@ An agent copies the patterns that it sees in a codebase. A comment or a style gu
 
 These rules check the structure of code, not its meaning. A linter can check that a function is short and has a name. It cannot check that the name is true. Human review still owns intent.
 
+## React
+
+Consumers get the React rules with `codeViolation({ react: true })`. The rules apply to `.tsx` files only.
+
+```ts
+import codeViolation from 'code-violation';
+
+export default codeViolation({ react: true });
+```
+
+`codeViolation()` returns a Promise. ESLint accepts it. The three React plugins are optional peer dependencies. Install them only when `react` is `true`.
+
 ## Sources
 
 See [docs/sources.md](docs/sources.md) for the work that this repo builds on.

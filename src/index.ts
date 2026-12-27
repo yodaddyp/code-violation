@@ -11,12 +11,33 @@ import operators from './configs/operators.ts';
 import unsafeApis from './configs/unsafe-apis.ts';
 import variables from './configs/variables.ts';
 
+export interface CodeViolationOptions {
+  react?: boolean;
+}
+
 const typeAwareLinting: Linter.Config = {
   languageOptions: {
     parserOptions: { projectService: true },
   },
 };
 
-export default function codeViolation(): Linter.Config[] {
-  return [...base, unsafeApis, functionsAndClasses, operators, moduleBoundaries, branching, loops, literals, variables, importStyle, conciseSyntax, typeAwareLinting];
+const reactPluginPackages = ['@eslint-react/eslint-plugin', 'eslint-plugin-react-hooks', 'eslint-plugin-jsx-a11y-x'];
+
+async function requireReactPlugin(packageName: string): Promise<void> {
+  try {
+    await import(packageName);
+  } catch (cause) {
+    throw new Error(`Install ${packageName} to use codeViolation({ react: true }).`, { cause });
+  }
+}
+
+async function loadReactConfigs(): Promise<Linter.Config[]> {
+  await Promise.all(reactPluginPackages.map(requireReactPlugin));
+  const { react } = await import('./configs/react.ts');
+  return react;
+}
+
+export default async function codeViolation(options: CodeViolationOptions = {}): Promise<Linter.Config[]> {
+  const reactConfigs = options.react === true ? await loadReactConfigs() : [];
+  return [...base, unsafeApis, functionsAndClasses, operators, moduleBoundaries, branching, loops, literals, variables, importStyle, conciseSyntax, typeAwareLinting, ...reactConfigs];
 }
