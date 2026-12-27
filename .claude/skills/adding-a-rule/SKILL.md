@@ -20,8 +20,7 @@ Follow the layout of the existing code. Create a folder only with the first file
 
 - Custom rules go in `src/rules/<rule-name>/`.
 - Fixtures go in `tests/fixtures/<plugin>--<rule-name>/`.
-- One data-driven test, `tests/exported-config.test.ts`, runs every fixture.
-- `tests/resolved-rules.test.ts` compares the resolved rules with `tests/resolved-rules.snapshot.json`. Never edit the snapshot by hand.
+- One test file, `tests/code-violation.test.ts`, runs every fixture. It also compares the resolved rules with `tests/rules.snapshot.json`. Never edit the snapshot by hand.
 
 ## Steps
 
