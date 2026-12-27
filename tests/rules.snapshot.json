@@ -292,7 +292,7 @@
     2
   ],
   "no-delete-var": [
-    2
+    0
   ],
   "no-dupe-args": [
     0
@@ -316,7 +316,7 @@
     }
   ],
   "no-empty-character-class": [
-    2
+    0
   ],
   "no-empty-pattern": [
     2,
@@ -335,7 +335,7 @@
     {}
   ],
   "no-fallthrough": [
-    2,
+    0,
     {
       "allowEmptyCase": false,
       "reportUnusedFallthroughComment": false
@@ -498,7 +498,7 @@
     2
   ],
   "no-useless-catch": [
-    2
+    0
   ],
   "no-useless-constructor": [
     0
@@ -545,6 +545,975 @@
     0
   ],
   "require-yield": [
+    2
+  ],
+  "sonarjs/anchor-precedence": [
+    2
+  ],
+  "sonarjs/argument-type": [
+    2
+  ],
+  "sonarjs/arguments-order": [
+    2
+  ],
+  "sonarjs/arguments-usage": [
+    0
+  ],
+  "sonarjs/array-callback-without-return": [
+    2
+  ],
+  "sonarjs/array-constructor": [
+    0
+  ],
+  "sonarjs/arrow-function-convention": [
+    0,
+    {
+      "requireParameterParentheses": false,
+      "requireBodyBraces": false
+    }
+  ],
+  "sonarjs/assertions-in-test-cases": [
+    2
+  ],
+  "sonarjs/assertions-in-tests": [
+    2
+  ],
+  "sonarjs/async-test-assertions": [
+    2
+  ],
+  "sonarjs/avoid-mutating-nested-properties-of-shallow-clones": [
+    2
+  ],
+  "sonarjs/aws-apigateway-public-api": [
+    2
+  ],
+  "sonarjs/aws-ec2-rds-dms-public": [
+    2
+  ],
+  "sonarjs/aws-ec2-unencrypted-ebs-volume": [
+    2
+  ],
+  "sonarjs/aws-efs-unencrypted": [
+    2
+  ],
+  "sonarjs/aws-iam-all-privileges": [
+    2
+  ],
+  "sonarjs/aws-iam-all-resources-accessible": [
+    0
+  ],
+  "sonarjs/aws-iam-privilege-escalation": [
+    2
+  ],
+  "sonarjs/aws-iam-public-access": [
+    2
+  ],
+  "sonarjs/aws-opensearchservice-domain": [
+    2
+  ],
+  "sonarjs/aws-rds-unencrypted-databases": [
+    2
+  ],
+  "sonarjs/aws-restricted-ip-admin-access": [
+    2
+  ],
+  "sonarjs/aws-s3-bucket-granted-access": [
+    2
+  ],
+  "sonarjs/aws-s3-bucket-insecure-http": [
+    2
+  ],
+  "sonarjs/aws-s3-bucket-public-access": [
+    2
+  ],
+  "sonarjs/aws-s3-bucket-versioning": [
+    2
+  ],
+  "sonarjs/aws-sagemaker-unencrypted-notebook": [
+    2
+  ],
+  "sonarjs/aws-sns-unencrypted-topics": [
+    2
+  ],
+  "sonarjs/aws-sqs-unencrypted-queue": [
+    2
+  ],
+  "sonarjs/bitwise-operators": [
+    2
+  ],
+  "sonarjs/block-scoped-var": [
+    2
+  ],
+  "sonarjs/bool-param-default": [
+    0
+  ],
+  "sonarjs/call-argument-line": [
+    2
+  ],
+  "sonarjs/chai-determinate-assertion": [
+    2
+  ],
+  "sonarjs/class-name": [
+    2,
+    {
+      "format": "^\\$?[A-Z][a-zA-Z0-9]*$"
+    }
+  ],
+  "sonarjs/class-prototype": [
+    0
+  ],
+  "sonarjs/code-eval": [
+    2
+  ],
+  "sonarjs/cognitive-complexity": [
+    2,
+    15
+  ],
+  "sonarjs/comma-or-logical-or-case": [
+    2
+  ],
+  "sonarjs/comment-regex": [
+    0,
+    {
+      "regularExpression": "",
+      "message": "The regular expression matches this comment.",
+      "flags": ""
+    }
+  ],
+  "sonarjs/composite-assertions": [
+    0
+  ],
+  "sonarjs/concise-regex": [
+    2
+  ],
+  "sonarjs/conditional-indentation": [
+    0
+  ],
+  "sonarjs/confidential-information-logging": [
+    0
+  ],
+  "sonarjs/constructor-for-side-effects": [
+    2
+  ],
+  "sonarjs/content-length": [
+    2,
+    {
+      "fileUploadSizeLimit": 8000000,
+      "standardSizeLimit": 2000000
+    }
+  ],
+  "sonarjs/content-security-policy": [
+    2
+  ],
+  "sonarjs/cookie-no-httponly": [
+    2
+  ],
+  "sonarjs/cors": [
+    2
+  ],
+  "sonarjs/csrf": [
+    2
+  ],
+  "sonarjs/cyclomatic-complexity": [
+    0,
+    {
+      "threshold": 10
+    }
+  ],
+  "sonarjs/declarations-in-global-scope": [
+    0
+  ],
+  "sonarjs/deprecation": [
+    0
+  ],
+  "sonarjs/destructuring-assignment-syntax": [
+    0
+  ],
+  "sonarjs/different-types-comparison": [
+    2
+  ],
+  "sonarjs/disabled-auto-escaping": [
+    2
+  ],
+  "sonarjs/disabled-resource-integrity": [
+    2
+  ],
+  "sonarjs/disabled-timeout": [
+    2
+  ],
+  "sonarjs/dompurify-unsafe-config": [
+    2
+  ],
+  "sonarjs/duplicates-in-character-class": [
+    2
+  ],
+  "sonarjs/dynamically-constructed-templates": [
+    2
+  ],
+  "sonarjs/elseif-without-else": [
+    0
+  ],
+  "sonarjs/empty-string-repetition": [
+    2
+  ],
+  "sonarjs/encryption-secure-mode": [
+    2
+  ],
+  "sonarjs/existing-groups": [
+    2
+  ],
+  "sonarjs/explicit-test-skip": [
+    2
+  ],
+  "sonarjs/expression-complexity": [
+    0,
+    {
+      "max": 3
+    }
+  ],
+  "sonarjs/file-header": [
+    0,
+    {
+      "headerFormat": "",
+      "isRegularExpression": false
+    }
+  ],
+  "sonarjs/file-name-differ-from-class": [
+    0
+  ],
+  "sonarjs/file-permissions": [
+    2
+  ],
+  "sonarjs/file-uploads": [
+    2
+  ],
+  "sonarjs/fixme-tag": [
+    2
+  ],
+  "sonarjs/for-in": [
+    0
+  ],
+  "sonarjs/for-loop-increment-sign": [
+    0
+  ],
+  "sonarjs/frame-ancestors": [
+    0
+  ],
+  "sonarjs/function-inside-loop": [
+    2
+  ],
+  "sonarjs/function-name": [
+    0,
+    {
+      "format": "^[_a-z][a-zA-Z0-9]*$",
+      "ignoreCallArgumentKeys": false
+    }
+  ],
+  "sonarjs/function-return-type": [
+    2
+  ],
+  "sonarjs/future-reserved-words": [
+    2
+  ],
+  "sonarjs/generator-without-yield": [
+    2
+  ],
+  "sonarjs/hardcoded-secret-signatures": [
+    2
+  ],
+  "sonarjs/hashing": [
+    2
+  ],
+  "sonarjs/hidden-files": [
+    0
+  ],
+  "sonarjs/hooks-before-test-cases": [
+    2
+  ],
+  "sonarjs/in-operator-type-error": [
+    2
+  ],
+  "sonarjs/inconsistent-function-call": [
+    2
+  ],
+  "sonarjs/index-of-compare-to-positive-number": [
+    2
+  ],
+  "sonarjs/insecure-cookie": [
+    2
+  ],
+  "sonarjs/insecure-jwt-token": [
+    2
+  ],
+  "sonarjs/inverted-assertion-arguments": [
+    2
+  ],
+  "sonarjs/jsx-no-leaked-render": [
+    2
+  ],
+  "sonarjs/label-position": [
+    2
+  ],
+  "sonarjs/link-with-target-blank": [
+    2
+  ],
+  "sonarjs/links-identical-texts-different-targets": [
+    2
+  ],
+  "sonarjs/max-lines": [
+    0,
+    {
+      "maximum": 1000
+    }
+  ],
+  "sonarjs/max-lines-per-function": [
+    0,
+    {
+      "maximum": 200
+    }
+  ],
+  "sonarjs/max-switch-cases": [
+    2,
+    30
+  ],
+  "sonarjs/max-union-size": [
+    0,
+    {
+      "threshold": 3
+    }
+  ],
+  "sonarjs/memoize-cache-key": [
+    2
+  ],
+  "sonarjs/misplaced-loop-counter": [
+    2
+  ],
+  "sonarjs/nested-control-flow": [
+    0,
+    {
+      "maximumNestingLevel": 3
+    }
+  ],
+  "sonarjs/new-operator-misuse": [
+    2,
+    {
+      "considerJSDoc": false
+    }
+  ],
+  "sonarjs/no-all-duplicated-branches": [
+    2
+  ],
+  "sonarjs/no-alphabetical-sort": [
+    2
+  ],
+  "sonarjs/no-angular-bypass-sanitization": [
+    2
+  ],
+  "sonarjs/no-array-delete": [
+    0
+  ],
+  "sonarjs/no-associative-arrays": [
+    2
+  ],
+  "sonarjs/no-async-constructor": [
+    2
+  ],
+  "sonarjs/no-built-in-override": [
+    0
+  ],
+  "sonarjs/no-case-label-in-switch": [
+    2
+  ],
+  "sonarjs/no-clear-text-protocols": [
+    2
+  ],
+  "sonarjs/no-code-after-done": [
+    2
+  ],
+  "sonarjs/no-collapsible-if": [
+    0
+  ],
+  "sonarjs/no-collection-size-mischeck": [
+    2
+  ],
+  "sonarjs/no-commented-code": [
+    0
+  ],
+  "sonarjs/no-control-regex": [
+    0
+  ],
+  "sonarjs/no-dead-store": [
+    0
+  ],
+  "sonarjs/no-debounce-throttle-in-render": [
+    2
+  ],
+  "sonarjs/no-debug-commands-in-ui-tests": [
+    2
+  ],
+  "sonarjs/no-default-utility-imports": [
+    2
+  ],
+  "sonarjs/no-delete-var": [
+    2
+  ],
+  "sonarjs/no-duplicate-in-composite": [
+    0
+  ],
+  "sonarjs/no-duplicate-parameterized-test-case": [
+    2
+  ],
+  "sonarjs/no-duplicate-string": [
+    0,
+    {
+      "threshold": 3,
+      "ignoreStrings": "application/json"
+    }
+  ],
+  "sonarjs/no-duplicate-test-title": [
+    2
+  ],
+  "sonarjs/no-duplicated-branches": [
+    2
+  ],
+  "sonarjs/no-element-overwrite": [
+    2
+  ],
+  "sonarjs/no-empty-after-reluctant": [
+    2
+  ],
+  "sonarjs/no-empty-alternatives": [
+    2
+  ],
+  "sonarjs/no-empty-character-class": [
+    2
+  ],
+  "sonarjs/no-empty-collection": [
+    2
+  ],
+  "sonarjs/no-empty-group": [
+    2
+  ],
+  "sonarjs/no-empty-parameterized-test-dataset": [
+    2
+  ],
+  "sonarjs/no-empty-test-file": [
+    0
+  ],
+  "sonarjs/no-empty-test-title": [
+    2
+  ],
+  "sonarjs/no-equals-in-for-termination": [
+    2
+  ],
+  "sonarjs/no-exclusive-tests": [
+    2
+  ],
+  "sonarjs/no-extra-arguments": [
+    2
+  ],
+  "sonarjs/no-fallthrough": [
+    2
+  ],
+  "sonarjs/no-fixed-wait-in-tests": [
+    2
+  ],
+  "sonarjs/no-floating-point-equality": [
+    2
+  ],
+  "sonarjs/no-for-in-iterable": [
+    0
+  ],
+  "sonarjs/no-forced-browser-interaction": [
+    2
+  ],
+  "sonarjs/no-function-declaration-in-block": [
+    0
+  ],
+  "sonarjs/no-global-this": [
+    2
+  ],
+  "sonarjs/no-globals-shadowing": [
+    2
+  ],
+  "sonarjs/no-gratuitous-expressions": [
+    0
+  ],
+  "sonarjs/no-hardcoded-ip": [
+    2
+  ],
+  "sonarjs/no-hardcoded-passwords": [
+    2,
+    {
+      "passwordWords": [
+        "password",
+        "pwd",
+        "passwd",
+        "passphrase"
+      ]
+    }
+  ],
+  "sonarjs/no-hardcoded-secrets": [
+    2,
+    {
+      "secretWords": "api[_.-]?key,auth,credential,secret,token",
+      "randomnessSensibility": 5
+    }
+  ],
+  "sonarjs/no-hook-setter-in-body": [
+    2
+  ],
+  "sonarjs/no-identical-conditions": [
+    2
+  ],
+  "sonarjs/no-identical-expressions": [
+    2
+  ],
+  "sonarjs/no-identical-functions": [
+    2,
+    3
+  ],
+  "sonarjs/no-ignored-exceptions": [
+    2
+  ],
+  "sonarjs/no-ignored-return": [
+    2
+  ],
+  "sonarjs/no-implicit-dependencies": [
+    0,
+    {
+      "whitelist": []
+    }
+  ],
+  "sonarjs/no-implicit-global": [
+    2
+  ],
+  "sonarjs/no-in-misuse": [
+    2
+  ],
+  "sonarjs/no-incompatible-assertion-types": [
+    2
+  ],
+  "sonarjs/no-incomplete-assertions": [
+    2
+  ],
+  "sonarjs/no-inconsistent-returns": [
+    0
+  ],
+  "sonarjs/no-incorrect-string-concat": [
+    0
+  ],
+  "sonarjs/no-internal-api-use": [
+    2
+  ],
+  "sonarjs/no-interpolation-in-inline-snapshots": [
+    2
+  ],
+  "sonarjs/no-intrusive-permissions": [
+    0,
+    {
+      "permissions": [
+        "geolocation"
+      ]
+    }
+  ],
+  "sonarjs/no-invalid-regexp": [
+    0
+  ],
+  "sonarjs/no-invariant-returns": [
+    2
+  ],
+  "sonarjs/no-inverted-boolean-check": [
+    2
+  ],
+  "sonarjs/no-ip-forward": [
+    0
+  ],
+  "sonarjs/no-labels": [
+    2
+  ],
+  "sonarjs/no-literal-call": [
+    2
+  ],
+  "sonarjs/no-mime-sniff": [
+    2
+  ],
+  "sonarjs/no-misleading-array-reverse": [
+    2
+  ],
+  "sonarjs/no-misleading-character-class": [
+    0
+  ],
+  "sonarjs/no-mixed-completion-style": [
+    0
+  ],
+  "sonarjs/no-mixed-content": [
+    0
+  ],
+  "sonarjs/no-mutate-reactive-state-in-updated-hook": [
+    2
+  ],
+  "sonarjs/no-nested-assignment": [
+    2
+  ],
+  "sonarjs/no-nested-conditional": [
+    2
+  ],
+  "sonarjs/no-nested-functions": [
+    2,
+    {
+      "threshold": 5
+    }
+  ],
+  "sonarjs/no-nested-incdec": [
+    0
+  ],
+  "sonarjs/no-nested-switch": [
+    0
+  ],
+  "sonarjs/no-nested-template-literals": [
+    2
+  ],
+  "sonarjs/no-networkidle-wait": [
+    0
+  ],
+  "sonarjs/no-os-command-from-path": [
+    2
+  ],
+  "sonarjs/no-parameter-reassignment": [
+    2
+  ],
+  "sonarjs/no-primitive-wrappers": [
+    2
+  ],
+  "sonarjs/no-redundant-assignments": [
+    2
+  ],
+  "sonarjs/no-redundant-boolean": [
+    2
+  ],
+  "sonarjs/no-redundant-jump": [
+    2
+  ],
+  "sonarjs/no-redundant-optional": [
+    2
+  ],
+  "sonarjs/no-redundant-parentheses": [
+    0
+  ],
+  "sonarjs/no-reference-error": [
+    0
+  ],
+  "sonarjs/no-referrer-policy": [
+    2
+  ],
+  "sonarjs/no-regex-spaces": [
+    0
+  ],
+  "sonarjs/no-require-or-define": [
+    0
+  ],
+  "sonarjs/no-return-type-any": [
+    0
+  ],
+  "sonarjs/no-same-argument-assert": [
+    2
+  ],
+  "sonarjs/no-same-line-conditional": [
+    2
+  ],
+  "sonarjs/no-selector-parameter": [
+    2
+  ],
+  "sonarjs/no-session-cookies-on-static-assets": [
+    2
+  ],
+  "sonarjs/no-skipped-tests": [
+    2
+  ],
+  "sonarjs/no-small-switch": [
+    2
+  ],
+  "sonarjs/no-sonar-comments": [
+    0
+  ],
+  "sonarjs/no-tab": [
+    0
+  ],
+  "sonarjs/no-table-as-layout": [
+    2
+  ],
+  "sonarjs/no-trivial-assertions": [
+    2
+  ],
+  "sonarjs/no-try-promise": [
+    2
+  ],
+  "sonarjs/no-undefined-argument": [
+    2
+  ],
+  "sonarjs/no-undefined-assignment": [
+    0
+  ],
+  "sonarjs/no-unenclosed-multiline-block": [
+    2
+  ],
+  "sonarjs/no-uniq-key": [
+    2
+  ],
+  "sonarjs/no-unsafe-unzip": [
+    0
+  ],
+  "sonarjs/no-unthrown-error": [
+    2
+  ],
+  "sonarjs/no-unused-collection": [
+    2
+  ],
+  "sonarjs/no-unused-function-argument": [
+    0
+  ],
+  "sonarjs/no-unused-vars": [
+    0
+  ],
+  "sonarjs/no-use-of-empty-return-value": [
+    2
+  ],
+  "sonarjs/no-useless-catch": [
+    2
+  ],
+  "sonarjs/no-useless-increment": [
+    2
+  ],
+  "sonarjs/no-useless-intersection": [
+    2
+  ],
+  "sonarjs/no-useless-react-setstate": [
+    2
+  ],
+  "sonarjs/no-variable-usage-before-declaration": [
+    0
+  ],
+  "sonarjs/no-vue-class-component": [
+    2
+  ],
+  "sonarjs/no-vue-mixins": [
+    2
+  ],
+  "sonarjs/no-weak-cipher": [
+    2
+  ],
+  "sonarjs/no-weak-keys": [
+    2
+  ],
+  "sonarjs/no-wildcard-import": [
+    0
+  ],
+  "sonarjs/non-existent-operator": [
+    2
+  ],
+  "sonarjs/non-number-in-arithmetic-expression": [
+    0
+  ],
+  "sonarjs/null-dereference": [
+    2
+  ],
+  "sonarjs/object-alt-content": [
+    2
+  ],
+  "sonarjs/operation-returning-nan": [
+    0
+  ],
+  "sonarjs/os-command": [
+    0
+  ],
+  "sonarjs/parameterized-tests": [
+    2
+  ],
+  "sonarjs/post-message": [
+    2
+  ],
+  "sonarjs/prefer-cypress-should": [
+    2
+  ],
+  "sonarjs/prefer-default-last": [
+    2
+  ],
+  "sonarjs/prefer-immediate-return": [
+    0
+  ],
+  "sonarjs/prefer-native-axios-alternative": [
+    2
+  ],
+  "sonarjs/prefer-native-jquery-alternative": [
+    2
+  ],
+  "sonarjs/prefer-native-lodash-alternative": [
+    2
+  ],
+  "sonarjs/prefer-object-literal": [
+    0
+  ],
+  "sonarjs/prefer-promise-shorthand": [
+    2
+  ],
+  "sonarjs/prefer-read-only-props": [
+    2
+  ],
+  "sonarjs/prefer-regexp-exec": [
+    2
+  ],
+  "sonarjs/prefer-single-boolean-return": [
+    2
+  ],
+  "sonarjs/prefer-specific-assertions": [
+    2
+  ],
+  "sonarjs/prefer-type-guard": [
+    2
+  ],
+  "sonarjs/prefer-while": [
+    2
+  ],
+  "sonarjs/production-debug": [
+    2
+  ],
+  "sonarjs/pseudo-random": [
+    2
+  ],
+  "sonarjs/public-static-readonly": [
+    2
+  ],
+  "sonarjs/publicly-writable-directories": [
+    2
+  ],
+  "sonarjs/reduce-initial-value": [
+    2
+  ],
+  "sonarjs/redundant-type-aliases": [
+    2
+  ],
+  "sonarjs/regex-complexity": [
+    2,
+    {
+      "threshold": 20
+    }
+  ],
+  "sonarjs/review-blockchain-mnemonic": [
+    2
+  ],
+  "sonarjs/session-regeneration": [
+    2
+  ],
+  "sonarjs/shorthand-property-grouping": [
+    0
+  ],
+  "sonarjs/single-char-in-character-classes": [
+    2
+  ],
+  "sonarjs/single-character-alternation": [
+    2
+  ],
+  "sonarjs/slow-regex": [
+    2
+  ],
+  "sonarjs/sql-queries": [
+    2
+  ],
+  "sonarjs/stable-tests": [
+    2
+  ],
+  "sonarjs/stateful-regex": [
+    2
+  ],
+  "sonarjs/strict-transport-security": [
+    2
+  ],
+  "sonarjs/strings-comparison": [
+    0
+  ],
+  "sonarjs/super-linear-regex": [
+    2
+  ],
+  "sonarjs/synchronous-exception-assertions": [
+    2
+  ],
+  "sonarjs/synchronous-suite-callback": [
+    2
+  ],
+  "sonarjs/table-header": [
+    2
+  ],
+  "sonarjs/table-header-reference": [
+    2
+  ],
+  "sonarjs/test-check-exception": [
+    2
+  ],
+  "sonarjs/testing-library-prefer-query-by-disappearance": [
+    2
+  ],
+  "sonarjs/testing-library-query-assertion": [
+    2
+  ],
+  "sonarjs/todo-tag": [
+    2
+  ],
+  "sonarjs/too-many-break-or-continue-in-loop": [
+    0
+  ],
+  "sonarjs/unicode-aware-regex": [
+    0
+  ],
+  "sonarjs/unused-import": [
+    0
+  ],
+  "sonarjs/unused-named-groups": [
+    2
+  ],
+  "sonarjs/unverified-certificate": [
+    2
+  ],
+  "sonarjs/unverified-hostname": [
+    2
+  ],
+  "sonarjs/updated-const-var": [
+    2
+  ],
+  "sonarjs/updated-loop-counter": [
+    2
+  ],
+  "sonarjs/use-type-alias": [
+    2
+  ],
+  "sonarjs/useless-string-operation": [
+    0
+  ],
+  "sonarjs/values-not-convertible-to-numbers": [
+    0
+  ],
+  "sonarjs/variable-name": [
+    0,
+    {
+      "format": "^[_$A-Za-z][$A-Za-z0-9]*$|^[_$A-Z][_$A-Z0-9]+$"
+    }
+  ],
+  "sonarjs/vitest-mock-at-module-scope": [
+    2
+  ],
+  "sonarjs/void-use": [
+    2
+  ],
+  "sonarjs/weak-ssl": [
+    2
+  ],
+  "sonarjs/web-sql-database": [
+    0
+  ],
+  "sonarjs/x-powered-by": [
+    2
+  ],
+  "sonarjs/xml-parser-xxe": [
     2
   ],
   "use-isnan": [
