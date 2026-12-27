@@ -24,7 +24,6 @@ const importStyle: Linter.Config = {
     'import-x/newline-after-import': 'error',
     'import-x/order': ['error', { groups: [['builtin', 'external', 'internal']] }],
     'import-x/no-duplicates': 'error',
-    'import-x/no-named-default': 'error',
     'import-x/no-named-as-default': 'error',
     'import-x/no-named-as-default-member': 'error',
     'import-x/no-mutable-exports': 'error',
