@@ -51,7 +51,7 @@ const kebabCaseFileNames = {
 const pascalCaseComponentFileNames = {
   files: ['**/*.tsx'],
   rules: {
-    'unicorn/filename-case': ['error', { case: 'pascalCase' }],
+    'unicorn/filename-case': ['error', { case: 'pascalCase', checkDirectories: false }],
   },
 } satisfies Linter.Config;
 
