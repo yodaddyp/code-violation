@@ -1,0 +1,12 @@
+{
+  "message": "Move this regular expression into a const with a name that says what it matches, for example const isoDatePattern = /^\\d{4}-\\d{2}-\\d{2}$/.",
+  "lines": [
+    1,
+    4,
+    10,
+    12,
+    12,
+    14,
+    16
+  ]
+}
