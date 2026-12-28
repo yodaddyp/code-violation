@@ -74,7 +74,7 @@ Do this for every rule, third-party or custom.
 2. Add a test that runs ESLint on the fixture with the package's exported config.
 3. Assert that ESLint reports the rule ID on the fixture.
 
-Test a custom rule the same way. Do not use `RuleTester`. A custom rule fixture folder also holds an `expected.json` file: `{ "message": "<exact message>", "lines": [<line of each report, in order>] }`. The test asserts that the reports of the rule on `must-report.ts` have exactly these lines and this message.
+Test a custom rule the same way. Do not use `RuleTester`. A custom rule fixture folder also holds an `expected.json` file: `{ "message": "<exact message>", "lines": [<line of each report, in order>] }`. The test asserts that the reports of the rule on `must-report.ts` have exactly these lines and this message. To pin the lines and the message of another fixture, add `expected.<fixture file name>.json` with the same shape, for example `expected.must-report.config.ts.json`.
 
 Do not test with a hand-made config. Use the exported config. This catches a rule that a later config block replaces without notice. For example, two config blocks can set the same rule with different options. The last block wins and removes the earlier options.
 

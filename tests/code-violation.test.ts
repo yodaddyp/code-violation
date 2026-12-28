@@ -47,6 +47,14 @@ function fixtureFilesStartingWith(folder: string, prefix: string): string[] {
   return filesIn(folder).filter((filePath) => path.relative(folder, filePath).startsWith(prefix));
 }
 
+const pinnedExpectedFilePattern = /^expected\.(?<fixtureName>.+)\.json$/;
+
+function pinnedFixtureNames(folder: string): string[] {
+  return readdirSync(folder)
+    .map((fileName) => pinnedExpectedFilePattern.exec(fileName)?.groups?.fixtureName)
+    .filter((fixtureName) => fixtureName !== undefined);
+}
+
 function readRuleOptionOverrides(folder: string, ruleId: string): Linter.Config[] {
   const optionsFile = path.join(folder, 'options.json');
   if (!existsSync(optionsFile)) {
@@ -216,6 +224,13 @@ describe('codeViolation()', () => {
         );
       },
     );
+
+    it.each(pinnedFixtureNames(folder))(`reports ${ruleId} on %s on the lines and with the message of its expected file`, async (fixtureName) => {
+      const expected = readExpectedReports(path.join(folder, `expected.${fixtureName}.json`));
+      expect(await reportsOfRule(path.join(folder, fixtureName), ruleId, ruleOptionOverrides)).toEqual(
+        expected.lines.map((line) => ({ message: expected.message, line })),
+      );
+    });
 
     it.each(mustNotReportFiles)(`does not report ${ruleId} on %s`, async (filePath) => {
       const messages = await lintMessages(filePath, ruleOptionOverrides);

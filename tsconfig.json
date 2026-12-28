@@ -15,5 +15,5 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src", "tests", "tests/fixtures/**/.storybook/**/*", "tests/fixtures/**/.eslintrc.ts", "*.config.ts"]
+  "include": ["src", "tests", "tests/fixtures/**/.storybook/**/*", "tests/fixtures/**/.eslintrc.ts", "tests/fixtures/**/.index.ts", "*.config.ts"]
 }
