@@ -33,4 +33,18 @@
 
 Both styles allow types, interfaces, enums and literal constants next to the one export. Both styles treat `as const` literals, files with only constants, `*.config.*` files and the Storybook override in the same way. An `index` file holds only re-exports in both styles. In `'default'` style, `export { default as Button } from './Button'` is a re-export and is allowed there.
 
+To select `'default'` style, add a block after the preset. Give the block `ignores` with the Storybook globs. A block with no `files` and no `ignores` applies to every file, so it turns the rule on again for stories:
+
+```ts
+import { codeViolation } from 'code-violation';
+
+export default [
+  ...(await codeViolation()),
+  {
+    ignores: ['**/*.stories.{ts,tsx}', '**/.storybook/**'],
+    rules: { 'code-violation/single-export': ['error', { style: 'default' }] },
+  },
+];
+```
+
 Why the option exists: a project that uses default exports still gets one work export for each file.

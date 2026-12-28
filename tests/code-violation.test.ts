@@ -219,7 +219,7 @@ describe('codeViolation()', () => {
 
     it.each(mustNotReportFiles)(`does not report ${ruleId} on %s`, async (filePath) => {
       const messages = await lintMessages(filePath, ruleOptionOverrides);
-      expect(messages.filter((message) => message.fatal)).toEqual([]);
+      expect(messages.filter((message) => message.ruleId === null)).toEqual([]);
       expect(messages.map((message) => message.ruleId)).not.toContain(ruleId);
     });
   });
