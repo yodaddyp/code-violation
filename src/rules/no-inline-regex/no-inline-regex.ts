@@ -20,10 +20,10 @@ export const noInlineRegex: Rule.RuleModule = {
       [wholeConstInitialValueSelector](node: Rule.Node) {
         namedPatterns.add(node);
       },
-      'Literal[regex]'(node: Rule.Node) {
+      'Literal[regex]': (node: Rule.Node) => {
         patterns.push(node);
       },
-      'Program:exit'() {
+      'Program:exit': () => {
         patterns
           .filter((pattern) => !namedPatterns.has(pattern))
           .forEach((pattern) => {
