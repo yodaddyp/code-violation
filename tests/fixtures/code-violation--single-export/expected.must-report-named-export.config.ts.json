@@ -1,0 +1,6 @@
+{
+  "message": "A file has one export that does work, and it is the default export. Use `export default` for that export, not a named export. Move each extra export to its own file. Import from the source file instead of re-exporting it, except in an `index` file that holds only re-exports. Only types, enums and literal constants may sit next to the default export.",
+  "lines": [
+    1
+  ]
+}

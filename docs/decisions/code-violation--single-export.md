@@ -13,13 +13,15 @@
 - Types, interfaces, enums and literal constants may sit next to the one export.
 - A literal constant is a `const` that holds a string, number, boolean, bigint or `null` literal, a template literal with no expression, or an object or array with `as const`.
 - A plain object, an array, a regex, a call result, `let`, `var`, a function, a class and a re-export are work exports.
-- An export of an imported binding counts as a re-export. Outside an `index` file it is an error, and in an `index` file only `export ... from` is allowed.
-- Function overloads count once.
+- An export of an imported binding counts as a re-export. Outside an `index` file it is an error, and in an `index` file only `export ... from` is allowed. `satisfies`, `as` and `!` do not change this, so `export default config satisfies Config` with an imported `config` is a re-export.
+- An export with `from` is a re-export in every file, also in a `*.config.*` file. In `'named'` style, `export { default } from` and `export * as default from` are also default exports, so they are an error in an `index` file too.
+- TypeScript `export =` is an error in both styles. It is not a default export.
+- Function overloads count once, also for `export default function`.
 - `export default interface Foo {}` is a type. It is allowed in both styles, and it does not count as the one export.
 - In `'default'` style, an anonymous default export such as `export default () => {};` is allowed.
-- In a `*.config.*` file, a named work export is an error in both styles. The file may hold only one default export.
+- In a `*.config.*` file, a named work export is an error in both styles. The file may hold only one default export. The message is the `'default'` style message in both styles.
 - A file with no export passes.
-- An `index` file may hold only re-exports.
+- An `index` file may hold only re-exports. Only the exact base name `index` counts, so `.index.ts` is not an `index` file.
 - Files that match `*.config.{ts,mts,cts,js,mjs,cjs}` may hold one default export, because tools load them by name.
 - Declaration files (`.d.ts`) and virtual file names are not checked.
 - The rule has no autofix, because a fix must move code to a new file.

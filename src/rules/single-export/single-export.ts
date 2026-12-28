@@ -19,7 +19,7 @@ interface SyntaxNode {
 
 interface ExportEntry {
   node: Node;
-  kind: 'default' | 'reexport' | 'passthrough' | 'declaration';
+  kind: 'default' | 'reexport' | 'reexportedDefault' | 'passthrough' | 'exportAssignment' | 'declaration';
   name: string | undefined;
 }
 
@@ -77,6 +77,16 @@ function isNumericLiteral(node: SyntaxNode | undefined): boolean {
 function withoutSatisfies(node: SyntaxNode | undefined): SyntaxNode | undefined {
   let current = node;
   while (current?.type === 'TSSatisfiesExpression') {
+    current = childNode(current, 'expression');
+  }
+  return current;
+}
+
+const typeOnlyWrapperTypes = new Set(['TSSatisfiesExpression', 'TSAsExpression', 'TSNonNullExpression']);
+
+function withoutTypeOnlyWrappers(node: SyntaxNode | undefined): SyntaxNode | undefined {
+  let current = node;
+  while (current !== undefined && typeOnlyWrapperTypes.has(current.type)) {
     current = childNode(current, 'expression');
   }
   return current;
@@ -179,16 +189,15 @@ function createEntries(program: Program, moduleScope: Scope.Scope | undefined, i
     return isType || isAllowedEnum || isConstant ? undefined : { node: specifier, kind: 'declaration', name };
   }
 
+  function sourceEntry(node: Node, name: string | undefined): ExportEntry {
+    const isReexportedDefault = !isDefaultStyle && name === 'default';
+    return { node, kind: isReexportedDefault ? 'reexportedDefault' : 'reexport', name };
+  }
+
   function specifierEntry(statement: ExportNamedDeclaration, specifier: ExportSpecifier): ExportEntry | undefined {
     const name = exportedName(specifier);
-    if (isDefaultStyle && statement.source) {
-      return { node: specifier, kind: 'reexport', name };
-    }
-    if (name === 'default' && statement.source) {
-      return { node: specifier, kind: 'default', name };
-    }
     if (statement.source) {
-      return { node: specifier, kind: 'reexport', name };
+      return sourceEntry(specifier, name);
     }
     const local = nameOfIdentifier(childNode(specifier, 'local')) ?? name ?? '';
     if (isImportBinding(local)) {
@@ -229,18 +238,21 @@ function createEntries(program: Program, moduleScope: Scope.Scope | undefined, i
   }
 
   function defaultEntry(statement: Node): ExportEntry {
-    const declaration = childNode(statement, 'declaration');
+    const declaration = withoutTypeOnlyWrappers(childNode(statement, 'declaration'));
     const isPassThrough = isImportBinding(nameOfIdentifier(declaration));
     return { node: statement, kind: isPassThrough ? 'passthrough' : 'default', name: undefined };
   }
 
   return program.body.flatMap((statement): ExportEntry[] => {
     const { type }: { type: string } = statement;
-    if (type === 'TSExportAssignment' || (statement.type === 'ExportDefaultDeclaration' && !isInterfaceDeclaration(statement.declaration))) {
+    if (type === 'TSExportAssignment') {
+      return [{ node: statement, kind: 'exportAssignment', name: undefined }];
+    }
+    if (statement.type === 'ExportDefaultDeclaration' && !isInterfaceDeclaration(statement.declaration)) {
       return [defaultEntry(statement)];
     }
     if (statement.type === 'ExportAllDeclaration') {
-      return isExportedAsType(statement) ? [] : [{ node: statement, kind: 'reexport', name: undefined }];
+      return isExportedAsType(statement) ? [] : [sourceEntry(statement, exportedName(statement))];
     }
     if (statement.type === 'ExportNamedDeclaration' && !isExportedAsType(statement)) {
       return [...specifierEntries(statement), ...declarationEntries(statement)];
@@ -249,17 +261,17 @@ function createEntries(program: Program, moduleScope: Scope.Scope | undefined, i
   });
 }
 
-function dedupeKeyOf(entry: ExportEntry, isDefaultStyle: boolean): string | undefined {
-  if (isDefaultStyle && entry.kind === 'default') {
-    return 'export default';
+function dedupeKeyOf(entry: ExportEntry): string | undefined {
+  if (entry.kind === 'default') {
+    return 'default';
   }
-  return entry.kind === 'declaration' ? entry.name : undefined;
+  return entry.kind === 'declaration' && entry.name !== undefined ? `declaration ${entry.name}` : undefined;
 }
 
-function uniqueByName(entries: ExportEntry[], isDefaultStyle: boolean): ExportEntry[] {
+function uniqueByName(entries: ExportEntry[]): ExportEntry[] {
   const seen = new Set<string>();
   return entries.filter((entry) => {
-    const key = dedupeKeyOf(entry, isDefaultStyle);
+    const key = dedupeKeyOf(entry);
     if (key === undefined) {
       return true;
     }
@@ -311,7 +323,8 @@ export const singleExport: Rule.RuleModule = {
   create(context) {
     const { filename, sourceCode, options } = context;
     const isDefaultStyle = isDefaultStyleOption(options.at(0));
-    const messageId = isDefaultStyle ? 'defaultStyle' : 'namedStyle';
+    const isConfigFile = configFileNamePattern.test(filename);
+    const messageId = isDefaultStyle || isConfigFile ? 'defaultStyle' : 'namedStyle';
     const isCheckedFile = !virtualFileNamePattern.test(filename) && !declarationFileNamePattern.test(filename);
     const fileName = baseNameWithoutExtension(filename);
 
@@ -322,12 +335,12 @@ export const singleExport: Rule.RuleModule = {
         }
         const fileKind: FileKind = {
           fileName,
-          isIndexFile: lettersOf(fileName) === 'index',
-          isConfigFile: configFileNamePattern.test(filename),
+          isIndexFile: fileName === 'index',
+          isConfigFile,
           isDefaultStyle,
         };
         const moduleScope = sourceCode.getScope(program).childScopes.find((scope) => scope.type === 'module');
-        const entries = uniqueByName(createEntries(program, moduleScope, fileKind.isIndexFile, isDefaultStyle), isDefaultStyle);
+        const entries = uniqueByName(createEntries(program, moduleScope, fileKind.isIndexFile, isDefaultStyle));
         entriesToReport(entries, fileKind).forEach((entry) => {
           context.report({ node: entry.node, messageId });
         });
