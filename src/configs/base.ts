@@ -67,6 +67,10 @@ const sonarjsRulesWithCustomDuplicate = {
   },
 } satisfies Linter.Config;
 
+const noInlineConfig = {
+  linterOptions: { noInlineConfig: true },
+} as const;
+
 export const base = defineConfig(
   eslintJs.configs.recommended,
   tseslint.configs.strictTypeChecked,
@@ -79,4 +83,5 @@ export const base = defineConfig(
   pascalCaseComponentFileNames,
   customRules,
   sonarjsRulesWithCustomDuplicate,
+  noInlineConfig,
 );
