@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const loops: Linter.Config = {
+export const loops: Linter.Config = {
   name: 'code-violation/loops',
   rules: {
     'array-callback-return': ['error', { allowImplicit: false, checkForEach: true }],
@@ -11,5 +11,3 @@ const loops: Linter.Config = {
     'no-unreachable-loop': 'error',
   },
 };
-
-export default loops;

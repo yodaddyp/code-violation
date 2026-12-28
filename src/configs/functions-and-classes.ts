@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const functionsAndClasses: Linter.Config = {
+export const functionsAndClasses: Linter.Config = {
   name: 'code-violation/functions-and-classes',
   rules: {
     'arrow-body-style': ['error', 'as-needed', { requireReturnForObjectLiteral: false }],
@@ -19,5 +19,3 @@ const functionsAndClasses: Linter.Config = {
     ],
   },
 };
-
-export default functionsAndClasses;

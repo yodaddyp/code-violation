@@ -23,7 +23,7 @@ These rules check the structure of code, not its meaning. A linter can check tha
 Consumers get the React rules with `codeViolation({ react: true })`. The rules apply to `.tsx` files only.
 
 ```ts
-import codeViolation from 'code-violation';
+import { codeViolation } from 'code-violation';
 
 export default codeViolation({ react: true });
 ```
@@ -44,7 +44,7 @@ To add or reject a rule, an agent must use the `adding-a-rule` skill in `.claude
 
 ## Custom rules
 
-The `code-violation` plugin holds the custom rules. It has one rule so far: `code-violation/no-comments`.
+The `code-violation` plugin holds the custom rules.
 
 ## The umpire's ladder
 

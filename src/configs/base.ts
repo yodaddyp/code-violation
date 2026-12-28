@@ -4,7 +4,7 @@ import { defineConfig } from 'eslint/config';
 import sonarjs from 'eslint-plugin-sonarjs';
 import unicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
-import { codeViolationPlugin } from '../plugin.ts';
+import { codeViolationPlugin } from '../code-violation-plugin.ts';
 
 const rulesWithSonarjsDuplicate = {
   'no-delete-var': 'off',
@@ -57,8 +57,17 @@ const pascalCaseComponentFileNames = {
 
 const customRules = {
   plugins: { 'code-violation': codeViolationPlugin },
-  rules: { 'code-violation/no-comments': 'error', 'code-violation/no-inline-regex': 'error' },
-} as const;
+  rules: {
+    'code-violation/no-comments': 'error',
+    'code-violation/no-inline-regex': 'error',
+    'code-violation/single-export': ['error', { style: 'named' }],
+  },
+} satisfies Linter.Config;
+
+const storybookFileNames = {
+  files: ['**/*.stories.{ts,tsx}', '**/.storybook/**'],
+  rules: { 'code-violation/single-export': 'off' },
+} satisfies Linter.Config;
 
 const sonarjsRulesWithCustomDuplicate = {
   rules: {
@@ -82,6 +91,7 @@ export const base = defineConfig(
   kebabCaseFileNames,
   pascalCaseComponentFileNames,
   customRules,
+  storybookFileNames,
   sonarjsRulesWithCustomDuplicate,
   noInlineConfig,
 );
