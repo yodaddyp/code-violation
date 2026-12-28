@@ -50,6 +50,15 @@ export const noComments: Rule.RuleModule = {
       return isShebang || isTopOfFileReference || isDeprecatedAboveDeclaration;
     }
 
+    function reportDisallowedComments(): void {
+      sourceCode
+        .getAllComments()
+        .filter((comment) => !isAllowed(comment))
+        .forEach((comment) => {
+          context.report({ loc: comment.loc ?? sourceCode.ast.loc, messageId: 'noComments' });
+        });
+    }
+
     return {
       [declarationSelector](node: Rule.Node) {
         const commentAbove = sourceCode.getCommentsBefore(node).at(-1);
@@ -58,14 +67,7 @@ export const noComments: Rule.RuleModule = {
           commentsAboveDeclarations.add(commentAbove);
         }
       },
-      'Program:exit'() {
-        sourceCode
-          .getAllComments()
-          .filter((comment) => !isAllowed(comment))
-          .forEach((comment) => {
-            context.report({ loc: comment.loc ?? sourceCode.ast.loc, messageId: 'noComments' });
-          });
-      },
+      'Program:exit': reportDisallowedComments,
     };
   },
 };
