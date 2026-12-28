@@ -20,7 +20,7 @@ const snapshotReviewInstruction = [
   'The resolved rules changed.',
   'Review each change in the diff below.',
   'Add or update a decision record in docs/decisions/ for each added, removed or changed rule.',
-  'Then update the snapshot with "npx vitest run -u".',
+  'Then update the snapshot with "npm run test -- -u".',
 ].join(' ');
 
 function ruleIdFromFolderName(folderName: string): string {

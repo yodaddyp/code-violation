@@ -28,7 +28,7 @@ import codeViolation from 'code-violation';
 export default codeViolation({ react: true });
 ```
 
-`codeViolation()` returns a Promise. ESLint accepts it. The three React plugins are optional peer dependencies. Install them only when `react` is `true`.
+`codeViolation()` returns a Promise. ESLint accepts it. The React plugins are optional peer dependencies. Install them only when `react` is `true`.
 
 ## Sources
 
