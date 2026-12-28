@@ -21,6 +21,8 @@ Follow the layout of the existing code. Create a folder only with the first file
 - Custom rules go in `src/rules/<rule-name>/`.
 - Fixtures go in `tests/fixtures/<plugin>--<rule-name>/`.
 - One test file, `tests/code-violation.test.ts`, runs every fixture. It also compares the resolved rules with `tests/rules.snapshot.json`. Never edit the snapshot by hand.
+- A React rule needs `must-report.tsx` and `must-not-report.tsx` fixtures. The test lints `.tsx` fixtures with `codeViolation({ react: true })`.
+- `tests/rules-react.snapshot.json` holds the resolved rules for a `.tsx` file. Update both snapshots with `npm run test -- -u`.
 
 ## Steps
 
@@ -90,7 +92,7 @@ Do this after any rule change.
 1. Run the tests. The snapshot test fails when a rule is added, removed, or changes severity or options.
 2. Read the snapshot diff.
 3. Check that each changed rule has a decision record. Add the missing records.
-4. Update the snapshot with `npx vitest run -u`.
+4. Update the snapshot with `npm run test -- -u`.
 
 ## Reject a rule
 
