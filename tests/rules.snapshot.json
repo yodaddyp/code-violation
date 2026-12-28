@@ -308,6 +308,9 @@
   "code-violation/no-comments": [
     2
   ],
+  "code-violation/no-inline-regex": [
+    2
+  ],
   "consistent-return": [
     2,
     {

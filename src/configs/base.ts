@@ -57,7 +57,7 @@ const pascalCaseComponentFileNames = {
 
 const customRules = {
   plugins: { 'code-violation': codeViolationPlugin },
-  rules: { 'code-violation/no-comments': 'error' },
+  rules: { 'code-violation/no-comments': 'error', 'code-violation/no-inline-regex': 'error' },
 } as const;
 
 const sonarjsRulesWithCustomDuplicate = {
