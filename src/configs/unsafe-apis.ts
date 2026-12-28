@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const unsafeApis: Linter.Config = {
+export const unsafeApis: Linter.Config = {
   name: 'code-violation/unsafe-apis',
   rules: {
     'no-eval': 'error',
@@ -14,5 +14,3 @@ const unsafeApis: Linter.Config = {
     'no-void': 'error',
   },
 };
-
-export default unsafeApis;

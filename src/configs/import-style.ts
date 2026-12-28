@@ -1,7 +1,7 @@
 import type { Linter } from 'eslint';
 import { createNodeResolver, importX } from 'eslint-plugin-import-x';
 
-const importStyle: Linter.Config = {
+export const importStyle: Linter.Config = {
   name: 'code-violation/import-style',
   plugins: { 'import-x': importX },
   settings: {
@@ -29,5 +29,3 @@ const importStyle: Linter.Config = {
     'import-x/no-mutable-exports': 'error',
   },
 };
-
-export default importStyle;

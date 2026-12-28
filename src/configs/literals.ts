@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const literals: Linter.Config = {
+export const literals: Linter.Config = {
   name: 'code-violation/literals',
   rules: {
     'radix': 'error',
@@ -11,5 +11,3 @@ const literals: Linter.Config = {
     'prefer-template': 'error',
   },
 };
-
-export default literals;

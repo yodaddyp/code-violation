@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const branching: Linter.Config = {
+export const branching: Linter.Config = {
   name: 'code-violation/branching',
   rules: {
     'curly': ['error', 'multi-line'],
@@ -15,5 +15,3 @@ const branching: Linter.Config = {
     'unicorn/no-nested-ternary': 'off',
   },
 };
-
-export default branching;

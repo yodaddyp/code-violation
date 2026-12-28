@@ -1,9 +1,10 @@
 import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { ESLint } from 'eslint';
+import type { ESLint, Linter } from 'eslint';
 import { describe, expect, it, vi } from 'vitest';
 import type { CodeViolationOptions } from '../src/index.ts';
-import { createExportedConfigEslint, repositoryRoot } from './eslint-helpers.ts';
+import { createExportedConfigEslint } from './create-exported-config-eslint.ts';
+import { repositoryRoot } from './repository-root.ts';
 
 const fixturesDirectory = path.join(repositoryRoot, 'tests', 'fixtures');
 const snapshotPath = path.join(repositoryRoot, 'tests', 'rules.snapshot.json');
@@ -32,18 +33,38 @@ function ruleIdFromFolderName(folderName: string): string {
   return `${prefix}${ruleName}`;
 }
 
-function createEslintForFixture(filePath: string): Promise<ESLint> {
-  return createExportedConfigEslint({ react: filePath.endsWith('.tsx') });
+function createEslintForFixture(filePath: string, ruleOptionOverrides: Linter.Config[]): Promise<ESLint> {
+  return createExportedConfigEslint({ react: filePath.endsWith('.tsx') }, ruleOptionOverrides);
 }
 
-function fixturePath(folderName: string, baseName: string): string | undefined {
-  return ['.ts', '.tsx'].map((extension) => path.join(fixturesDirectory, folderName, `${baseName}${extension}`)).find(existsSync);
+function filesIn(directory: string): string[] {
+  return readdirSync(directory, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.join(entry.parentPath, entry.name));
 }
 
-async function reportedRuleIds(filePath: string): Promise<string[]> {
-  const eslint = await createEslintForFixture(filePath);
+function fixtureFilesStartingWith(folder: string, prefix: string): string[] {
+  return filesIn(folder).filter((filePath) => path.relative(folder, filePath).startsWith(prefix));
+}
+
+function readRuleOptionOverrides(folder: string, ruleId: string): Linter.Config[] {
+  const optionsFile = path.join(folder, 'options.json');
+  if (!existsSync(optionsFile)) {
+    return [];
+  }
+  const options: unknown = JSON.parse(readFileSync(optionsFile, 'utf8'));
+  return [{ rules: { [ruleId]: ['error', options] } }];
+}
+
+async function lintMessages(filePath: string, ruleOptionOverrides: Linter.Config[]): Promise<Linter.LintMessage[]> {
+  const eslint = await createEslintForFixture(filePath, ruleOptionOverrides);
   const [result] = await eslint.lintFiles([filePath]);
-  return (result?.messages ?? []).map((message) => message.ruleId).filter((ruleId) => ruleId !== null);
+  return result?.messages ?? [];
+}
+
+async function reportedRuleIds(filePath: string, ruleOptionOverrides: Linter.Config[]): Promise<string[]> {
+  const messages = await lintMessages(filePath, ruleOptionOverrides);
+  return messages.map((message) => message.ruleId).filter((ruleId) => ruleId !== null);
 }
 
 interface ExpectedReports {
@@ -71,10 +92,13 @@ function readExpectedReports(filePath: string): ExpectedReports {
   return parsed;
 }
 
-async function reportsOfRule(filePath: string, ruleId: string): Promise<{ message: string; line: number }[]> {
-  const eslint = await createEslintForFixture(filePath);
-  const [result] = await eslint.lintFiles([filePath]);
-  return (result?.messages ?? [])
+async function reportsOfRule(
+  filePath: string,
+  ruleId: string,
+  ruleOptionOverrides: Linter.Config[],
+): Promise<{ message: string; line: number }[]> {
+  const messages = await lintMessages(filePath, ruleOptionOverrides);
+  return messages
     .filter((message) => message.ruleId === ruleId)
     .map(({ message, line }) => ({ message, line }));
 }
@@ -148,7 +172,7 @@ describe('codeViolation()', () => {
       throw new Error('Cannot find package');
     });
     try {
-      const { default: codeViolationWithMissingPlugin } = await import('../src/index.ts');
+      const { codeViolation: codeViolationWithMissingPlugin } = await import('../src/index.ts');
       await expect(codeViolationWithMissingPlugin({ react: true })).rejects.toThrow(
         'Install eslint-plugin-react-hooks to use codeViolation({ react: true }).',
       );
@@ -168,11 +192,14 @@ describe('codeViolation()', () => {
 
   describe.each(readdirSync(fixturesDirectory))('%s', (folderName) => {
     const ruleId = ruleIdFromFolderName(folderName);
-    const mustReport = fixturePath(folderName, 'must-report') ?? '';
-    const mustNotReport = fixturePath(folderName, 'must-not-report') ?? '';
+    const folder = path.join(fixturesDirectory, folderName);
+    const ruleOptionOverrides = readRuleOptionOverrides(folder, ruleId);
+    const mustReport = path.join(folder, 'must-report.ts');
+    const mustReportFiles = fixtureFilesStartingWith(folder, 'must-report');
+    const mustNotReportFiles = fixtureFilesStartingWith(folder, 'must-not-report');
 
-    it.runIf(existsSync(mustReport))(`reports ${ruleId} on the must-report fixture`, async () => {
-      expect(await reportedRuleIds(mustReport)).toContain(ruleId);
+    it.each(mustReportFiles)(`reports ${ruleId} on %s`, async (filePath) => {
+      expect(await reportedRuleIds(filePath, ruleOptionOverrides)).toContain(ruleId);
     });
 
     const expectedFile = path.join(fixturesDirectory, folderName, 'expected.json');
@@ -184,14 +211,16 @@ describe('codeViolation()', () => {
       async () => {
         expect(existsSync(expectedFile), `${folderName} needs an expected.json file.`).toBe(true);
         const expected = readExpectedReports(expectedFile);
-        expect(await reportsOfRule(mustReport, ruleId)).toEqual(
+        expect(await reportsOfRule(mustReport, ruleId, ruleOptionOverrides)).toEqual(
           expected.lines.map((line) => ({ message: expected.message, line })),
         );
       },
     );
 
-    it.runIf(existsSync(mustNotReport))(`does not report ${ruleId} on the must-not-report fixture`, async () => {
-      expect(await reportedRuleIds(mustNotReport)).not.toContain(ruleId);
+    it.each(mustNotReportFiles)(`does not report ${ruleId} on %s`, async (filePath) => {
+      const messages = await lintMessages(filePath, ruleOptionOverrides);
+      expect(messages.filter((message) => message.fatal)).toEqual([]);
+      expect(messages.map((message) => message.ruleId)).not.toContain(ruleId);
     });
   });
 });

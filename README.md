@@ -44,7 +44,7 @@ To add or reject a rule, an agent must use the `adding-a-rule` skill in `.claude
 
 ## Custom rules
 
-The `code-violation` plugin holds the custom rules. It has one rule so far: `code-violation/no-comments`.
+The `code-violation` plugin holds the custom rules.
 
 ## The umpire's ladder
 

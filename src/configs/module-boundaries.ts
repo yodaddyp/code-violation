@@ -1,7 +1,7 @@
 import type { Linter } from 'eslint';
 import { createNodeResolver, importX } from 'eslint-plugin-import-x';
 
-const moduleBoundaries: Linter.Config = {
+export const moduleBoundaries: Linter.Config = {
   name: 'code-violation/module-boundaries',
   plugins: { 'import-x': importX },
   settings: {
@@ -44,5 +44,3 @@ const moduleBoundaries: Linter.Config = {
     'sonarjs/no-internal-api-use': 'off',
   },
 };
-
-export default moduleBoundaries;

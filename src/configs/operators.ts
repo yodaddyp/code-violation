@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const operators: Linter.Config = {
+export const operators: Linter.Config = {
   name: 'code-violation/operators',
   rules: {
     '@typescript-eslint/dot-notation': [
@@ -17,5 +17,3 @@ const operators: Linter.Config = {
     'valid-typeof': ['error', { requireStringLiterals: true }],
   },
 };
-
-export default operators;

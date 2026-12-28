@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const conciseSyntax: Linter.Config = {
+export const conciseSyntax: Linter.Config = {
   name: 'code-violation/concise-syntax',
   rules: {
     'prefer-object-spread': 'error',
@@ -18,5 +18,3 @@ const conciseSyntax: Linter.Config = {
     'no-object-constructor': 'error',
   },
 };
-
-export default conciseSyntax;

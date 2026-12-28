@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 
-const variables: Linter.Config = {
+export const variables: Linter.Config = {
   name: 'code-violation/variables',
   rules: {
     '@typescript-eslint/no-shadow': 'error',
@@ -40,5 +40,3 @@ const variables: Linter.Config = {
     'symbol-description': 'error',
   },
 };
-
-export default variables;

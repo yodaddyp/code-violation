@@ -547,6 +547,12 @@
   "code-violation/no-inline-regex": [
     2
   ],
+  "code-violation/single-export": [
+    2,
+    {
+      "style": "named"
+    }
+  ],
   "consistent-return": [
     2,
     {
