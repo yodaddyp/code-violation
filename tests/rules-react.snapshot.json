@@ -29,6 +29,13 @@
   "@eslint-react/dom-no-script-url": [
     2
   ],
+  "@eslint-react/dom-no-string-style-prop": [
+    2
+  ],
+  "@eslint-react/dom-no-unknown-property": [
+    2,
+    {}
+  ],
   "@eslint-react/dom-no-unsafe-iframe-sandbox": [
     2
   ],
@@ -730,9 +737,11 @@
     2
   ],
   "jsx-a11y-x/control-has-associated-label": [
-    0,
+    2,
     {
-      "labelAttributes": [],
+      "labelAttributes": [
+        "label"
+      ],
       "controlComponents": [],
       "ignoreElements": [
         "audio",
@@ -754,7 +763,8 @@
         "toolbar",
         "tree",
         "treegrid"
-      ]
+      ],
+      "depth": 5
     }
   ],
   "jsx-a11y-x/heading-has-content": [
@@ -801,6 +811,9 @@
       "assert": "either",
       "depth": 2
     }
+  ],
+  "jsx-a11y-x/lang": [
+    2
   ],
   "jsx-a11y-x/media-has-caption": [
     2,
