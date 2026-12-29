@@ -31,3 +31,4 @@ Work that this repo builds on, and other projects with the same aim. Read these 
 ## Plugin choices
 
 - `eslint-plugin-import-x` for the import rules. It supports flat config and TypeScript, it is maintained, and it supports the ESLint major version of this repo. `eslint-plugin-import` does not support that version.
+- `eslint-plugin-functional` for the immutability rules. It supports flat config and the ESLint major version of this repo. `eslint-plugin-immutable` does not load on that version. This repo takes only the `noMutations` rules, and leaves out the rules that ban classes, loops, conditionals and `try`.

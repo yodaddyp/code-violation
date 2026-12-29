@@ -33,7 +33,7 @@ function ruleIdFromFolderName(folderName: string): string {
   return `${prefix}${ruleName}`;
 }
 
-function createEslintForFixture(filePath: string, ruleOptionOverrides: Linter.Config[]): Promise<ESLint> {
+function createEslintForFixture(filePath: string, ruleOptionOverrides: readonly Linter.Config[]): Promise<ESLint> {
   return createExportedConfigEslint({ react: filePath.endsWith('.tsx') }, ruleOptionOverrides);
 }
 
@@ -64,13 +64,13 @@ function readRuleOptionOverrides(folder: string, ruleId: string): Linter.Config[
   return [{ rules: { [ruleId]: ['error', options] } }];
 }
 
-async function lintMessages(filePath: string, ruleOptionOverrides: Linter.Config[]): Promise<Linter.LintMessage[]> {
+async function lintMessages(filePath: string, ruleOptionOverrides: readonly Linter.Config[]): Promise<Linter.LintMessage[]> {
   const eslint = await createEslintForFixture(filePath, ruleOptionOverrides);
   const [result] = await eslint.lintFiles([filePath]);
   return result?.messages ?? [];
 }
 
-async function reportedRuleIds(filePath: string, ruleOptionOverrides: Linter.Config[]): Promise<string[]> {
+async function reportedRuleIds(filePath: string, ruleOptionOverrides: readonly Linter.Config[]): Promise<string[]> {
   const messages = await lintMessages(filePath, ruleOptionOverrides);
   return messages.map((message) => message.ruleId).filter((ruleId) => ruleId !== null);
 }
@@ -103,7 +103,7 @@ function readExpectedReports(filePath: string): ExpectedReports {
 async function reportsOfRule(
   filePath: string,
   ruleId: string,
-  ruleOptionOverrides: Linter.Config[],
+  ruleOptionOverrides: readonly Linter.Config[],
 ): Promise<{ message: string; line: number }[]> {
   const messages = await lintMessages(filePath, ruleOptionOverrides);
   return messages
@@ -111,7 +111,7 @@ async function reportsOfRule(
     .map(({ message, line }) => ({ message, line }));
 }
 
-async function resolvedRulesSortedById(options: CodeViolationOptions, filePath: string): Promise<string> {
+async function resolvedRulesSortedById(options: Readonly<CodeViolationOptions>, filePath: string): Promise<string> {
   const eslint = await createExportedConfigEslint(options);
   const config = await eslint.calculateConfigForFile(filePath);
   const rules = Object.entries(config?.rules ?? {}).toSorted(([a], [b]) => a.localeCompare(b));
@@ -119,7 +119,7 @@ async function resolvedRulesSortedById(options: CodeViolationOptions, filePath: 
 }
 
 async function expectResolvedRulesToMatchSnapshot(
-  options: CodeViolationOptions,
+  options: Readonly<CodeViolationOptions>,
   filePath: string,
   expectedPath: string,
 ): Promise<void> {

@@ -26,6 +26,5 @@ export const importStyle: Linter.Config = {
     'import-x/no-duplicates': 'error',
     'import-x/no-named-as-default': 'error',
     'import-x/no-named-as-default-member': 'error',
-    'import-x/no-mutable-exports': 'error',
   },
 };

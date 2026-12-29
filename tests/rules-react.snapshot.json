@@ -585,6 +585,86 @@
     "always",
     {}
   ],
+  "functional/immutable-data": [
+    2
+  ],
+  "functional/no-let": [
+    2,
+    {
+      "allowInForLoopInit": false,
+      "allowInFunctions": false
+    }
+  ],
+  "functional/prefer-immutable-types": [
+    2,
+    {
+      "enforcement": "None",
+      "overrides": [
+        {
+          "specifiers": [
+            {
+              "from": "lib"
+            },
+            {
+              "from": "package"
+            }
+          ],
+          "options": {
+            "ignoreInferredTypes": true,
+            "parameters": {
+              "enforcement": "ReadonlyShallow"
+            }
+          }
+        },
+        {
+          "specifiers": {
+            "from": "file"
+          },
+          "options": {
+            "ignoreInferredTypes": true,
+            "parameters": {
+              "enforcement": "ReadonlyDeep"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "functional/type-declaration-immutability": [
+    2,
+    {
+      "rules": [
+        {
+          "identifiers": [
+            "^I?Immutable.+"
+          ],
+          "immutability": "Immutable",
+          "comparator": "AtLeast"
+        },
+        {
+          "identifiers": [
+            "^I?ReadonlyDeep.+"
+          ],
+          "immutability": "ReadonlyDeep",
+          "comparator": "AtLeast"
+        },
+        {
+          "identifiers": [
+            "^I?Readonly.+"
+          ],
+          "immutability": "ReadonlyShallow",
+          "comparator": "AtLeast"
+        },
+        {
+          "identifiers": [
+            "^I?Mutable.+"
+          ],
+          "immutability": "Mutable",
+          "comparator": "AtMost"
+        }
+      ]
+    }
+  ],
   "getter-return": [
     0,
     {
@@ -643,9 +723,6 @@
     {
       "exceptions": []
     }
-  ],
-  "import-x/no-mutable-exports": [
-    2
   ],
   "import-x/no-named-as-default": [
     2

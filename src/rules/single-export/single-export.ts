@@ -75,21 +75,15 @@ function isNumericLiteral(node: SyntaxNode | undefined): boolean {
 }
 
 function withoutSatisfies(node: SyntaxNode | undefined): SyntaxNode | undefined {
-  let current = node;
-  while (current?.type === 'TSSatisfiesExpression') {
-    current = childNode(current, 'expression');
-  }
-  return current;
+  return node?.type === 'TSSatisfiesExpression' ? withoutSatisfies(childNode(node, 'expression')) : node;
 }
 
 const typeOnlyWrapperTypes = new Set(['TSSatisfiesExpression', 'TSAsExpression', 'TSNonNullExpression']);
 
 function withoutTypeOnlyWrappers(node: SyntaxNode | undefined): SyntaxNode | undefined {
-  let current = node;
-  while (current !== undefined && typeOnlyWrapperTypes.has(current.type)) {
-    current = childNode(current, 'expression');
-  }
-  return current;
+  return node !== undefined && typeOnlyWrapperTypes.has(node.type)
+    ? withoutTypeOnlyWrappers(childNode(node, 'expression'))
+    : node;
 }
 
 function isLiteralConstant(candidate: SyntaxNode | undefined, isInsideConstAssertion: boolean): boolean {
@@ -125,12 +119,23 @@ function isLiteralConstant(candidate: SyntaxNode | undefined, isInsideConstAsser
   }
 }
 
-function withoutDefaultAndRest(pattern: Pattern | undefined): Pattern | undefined {
-  let current = pattern;
-  while (current?.type === 'RestElement' || current?.type === 'AssignmentPattern') {
-    current = current.type === 'RestElement' ? current.argument : current.left;
+function patternInsideDefaultOrRest(pattern: Pattern | undefined): Pattern | undefined {
+  switch (pattern?.type) {
+    case 'RestElement': {
+      return pattern.argument;
+    }
+    case 'AssignmentPattern': {
+      return pattern.left;
+    }
+    default: {
+      return undefined;
+    }
   }
-  return current;
+}
+
+function withoutDefaultAndRest(pattern: Pattern | undefined): Pattern | undefined {
+  const inner = patternInsideDefaultOrRest(pattern);
+  return inner === undefined ? pattern : withoutDefaultAndRest(inner);
 }
 
 function boundIdentifiers(candidate: Pattern | undefined): Node[] {
