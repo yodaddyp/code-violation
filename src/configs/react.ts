@@ -18,17 +18,17 @@ const reactHooksRulesThatEslintReactRepeats = [
   'use-memo',
 ];
 
-function isWarning(entry: Linter.RuleEntry): boolean {
-  const severity = Array.isArray(entry) ? entry[0] : entry;
+function isWarning(entry: Readonly<Linter.RuleEntry>): boolean {
+  const severity = typeof entry === 'object' ? entry[0] : entry;
   return severity === 'warn' || severity === 1;
 }
 
-function promoteWarningToError(entry: Linter.RuleEntry): Linter.RuleEntry {
-  const options: unknown[] = Array.isArray(entry) ? entry.slice(1) : [];
+function promoteWarningToError(entry: Readonly<Linter.RuleEntry>): Linter.RuleEntry {
+  const options: unknown[] = typeof entry === 'object' ? entry.slice(1) : [];
   return ['error', ...options];
 }
 
-function withWarningsAsErrors(config: Linter.Config): Linter.Config {
+function withWarningsAsErrors(config: Readonly<Linter.Config>): Linter.Config {
   const rules = Object.fromEntries(
     Object.entries(config.rules ?? {}).flatMap(([ruleId, entry]) =>
       entry === undefined ? [] : [[ruleId, isWarning(entry) ? promoteWarningToError(entry) : entry]],

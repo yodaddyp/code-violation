@@ -3,6 +3,7 @@ import { base } from './configs/base.ts';
 import { branching } from './configs/branching.ts';
 import { conciseSyntax } from './configs/concise-syntax.ts';
 import { functionsAndClasses } from './configs/functions-and-classes.ts';
+import { immutability } from './configs/immutability.ts';
 import { importStyle } from './configs/import-style.ts';
 import { literals } from './configs/literals.ts';
 import { loops } from './configs/loops.ts';
@@ -12,7 +13,7 @@ import { unsafeApis } from './configs/unsafe-apis.ts';
 import { variables } from './configs/variables.ts';
 
 export interface CodeViolationOptions {
-  react?: boolean;
+  readonly react?: boolean;
 }
 
 const typeAwareLinting: Linter.Config = {
@@ -42,5 +43,5 @@ async function loadReactConfigs(): Promise<Linter.Config[]> {
 
 export async function codeViolation(options: CodeViolationOptions = {}): Promise<Linter.Config[]> {
   const reactConfigs = options.react === true ? await loadReactConfigs() : [];
-  return [...base, unsafeApis, functionsAndClasses, operators, moduleBoundaries, branching, loops, literals, variables, importStyle, conciseSyntax, typeAwareLinting, ...reactConfigs];
+  return [...base, unsafeApis, functionsAndClasses, operators, moduleBoundaries, branching, loops, literals, variables, immutability, importStyle, conciseSyntax, typeAwareLinting, ...reactConfigs];
 }

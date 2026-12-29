@@ -1,0 +1,7 @@
+{
+  "message": "A file has one export that does work, and its name matches the file name. Move each extra export to its own file, named after it. Rename the export or the file when the names differ. Use a named export, not `export default`. Import from the source file instead of re-exporting it, except in an `index` file that holds only re-exports. Only types, enums and literal constants may sit next to the one export.",
+  "lines": [
+    3,
+    3
+  ]
+}

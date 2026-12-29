@@ -74,26 +74,15 @@ function isNumericLiteral(node: SyntaxNode | undefined): boolean {
   return typeof value === 'number' || typeof value === 'bigint';
 }
 
-function withoutSatisfies(node: SyntaxNode | undefined): SyntaxNode | undefined {
-  let current = node;
-  while (current?.type === 'TSSatisfiesExpression') {
-    current = childNode(current, 'expression');
-  }
-  return current;
-}
+const satisfiesOnlyWrapperTypes: ReadonlySet<string> = new Set(['TSSatisfiesExpression']);
+const typeOnlyWrapperTypes: ReadonlySet<string> = new Set(['TSSatisfiesExpression', 'TSAsExpression', 'TSNonNullExpression']);
 
-const typeOnlyWrapperTypes = new Set(['TSSatisfiesExpression', 'TSAsExpression', 'TSNonNullExpression']);
-
-function withoutTypeOnlyWrappers(node: SyntaxNode | undefined): SyntaxNode | undefined {
-  let current = node;
-  while (current !== undefined && typeOnlyWrapperTypes.has(current.type)) {
-    current = childNode(current, 'expression');
-  }
-  return current;
+function withoutWrappers(node: SyntaxNode | undefined, wrapperTypes: ReadonlySet<string>): SyntaxNode | undefined {
+  return node !== undefined && wrapperTypes.has(node.type) ? withoutWrappers(childNode(node, 'expression'), wrapperTypes) : node;
 }
 
 function isLiteralConstant(candidate: SyntaxNode | undefined, isInsideConstAssertion: boolean): boolean {
-  const node = withoutSatisfies(candidate);
+  const node = withoutWrappers(candidate, satisfiesOnlyWrapperTypes);
   const isLiteralProperty = (property: SyntaxNode | undefined): boolean =>
     property?.type === 'Property' &&
     Reflect.get(property, 'computed') === false &&
@@ -126,11 +115,17 @@ function isLiteralConstant(candidate: SyntaxNode | undefined, isInsideConstAsser
 }
 
 function withoutDefaultAndRest(pattern: Pattern | undefined): Pattern | undefined {
-  let current = pattern;
-  while (current?.type === 'RestElement' || current?.type === 'AssignmentPattern') {
-    current = current.type === 'RestElement' ? current.argument : current.left;
+  switch (pattern?.type) {
+    case 'RestElement': {
+      return withoutDefaultAndRest(pattern.argument);
+    }
+    case 'AssignmentPattern': {
+      return withoutDefaultAndRest(pattern.left);
+    }
+    default: {
+      return pattern;
+    }
   }
-  return current;
 }
 
 function boundIdentifiers(candidate: Pattern | undefined): Node[] {
@@ -238,7 +233,7 @@ function createEntries(program: Program, moduleScope: Scope.Scope | undefined, i
   }
 
   function defaultEntry(statement: Node): ExportEntry {
-    const declaration = withoutTypeOnlyWrappers(childNode(statement, 'declaration'));
+    const declaration = withoutWrappers(childNode(statement, 'declaration'), typeOnlyWrapperTypes);
     const isPassThrough = isImportBinding(nameOfIdentifier(declaration));
     return { node: statement, kind: isPassThrough ? 'passthrough' : 'default', name: undefined };
   }

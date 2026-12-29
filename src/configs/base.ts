@@ -38,7 +38,7 @@ const arrayMethodOverrides = {
 
 const reactApiNames = {
   rules: {
-    'unicorn/name-replacements': ['error', { allowList: { props: true, ref: true } }],
+    'unicorn/name-replacements': ['error', { allowList: { props: true }, replacements: { ref: false } }],
   },
 } satisfies Linter.Config;
 

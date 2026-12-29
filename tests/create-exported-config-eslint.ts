@@ -5,7 +5,7 @@ import { repositoryRoot } from './repository-root.ts';
 
 export async function createExportedConfigEslint(
   options: CodeViolationOptions = {},
-  ruleOptionOverrides: Linter.Config[] = [],
+  ruleOptionOverrides: readonly Linter.Config[] = [],
 ): Promise<ESLint> {
   return new ESLint({
     cwd: repositoryRoot,
