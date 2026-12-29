@@ -1,7 +1,7 @@
 # functional/immutable-data
 
 - **Rule:** `functional/immutable-data`
-- **Source:** [`eslint-plugin-functional`](https://github.com/eslint-functional/eslint-plugin-functional). The `noMutations` rules, with the options of its `recommended` preset where noted.
+- **Source:** [`eslint-plugin-functional`](https://github.com/eslint-functional/eslint-plugin-functional), the `noMutations` rules.
 - **Decision:** accepted
-- **Why:** A changed object or array hides the change from every other reader. Make a new object or array with a spread, `toSorted`, `toSpliced` or `with`. The message is poor. It says only "Modifying an existing object/array is not allowed", and it does not name the replacement. The agent must copy the value and change the copy.
-- **Options:** none
+- **Why:** A changed object or array changes under every other reader. Make a new one with a spread, `toSorted`, `toSpliced` or `with`.
+- **Options:** `{ ignoreAccessorPattern: ['**.current'] }`. A write to `ref.current` is how React refs work, and it has no other way to be written. `react-hooks/refs` still bans a write during render in `.tsx` files. The eslint config of this repo turns the rule off in `src/rules`, because the ESTree node types are mutable and rule visitors collect state.

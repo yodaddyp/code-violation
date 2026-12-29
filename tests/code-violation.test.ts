@@ -111,7 +111,7 @@ async function reportsOfRule(
     .map(({ message, line }) => ({ message, line }));
 }
 
-async function resolvedRulesSortedById(options: Readonly<CodeViolationOptions>, filePath: string): Promise<string> {
+async function resolvedRulesSortedById(options: CodeViolationOptions, filePath: string): Promise<string> {
   const eslint = await createExportedConfigEslint(options);
   const config = await eslint.calculateConfigForFile(filePath);
   const rules = Object.entries(config?.rules ?? {}).toSorted(([a], [b]) => a.localeCompare(b));
@@ -119,7 +119,7 @@ async function resolvedRulesSortedById(options: Readonly<CodeViolationOptions>, 
 }
 
 async function expectResolvedRulesToMatchSnapshot(
-  options: Readonly<CodeViolationOptions>,
+  options: CodeViolationOptions,
   filePath: string,
   expectedPath: string,
 ): Promise<void> {

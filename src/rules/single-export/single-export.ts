@@ -74,20 +74,15 @@ function isNumericLiteral(node: SyntaxNode | undefined): boolean {
   return typeof value === 'number' || typeof value === 'bigint';
 }
 
-function withoutSatisfies(node: SyntaxNode | undefined): SyntaxNode | undefined {
-  return node?.type === 'TSSatisfiesExpression' ? withoutSatisfies(childNode(node, 'expression')) : node;
-}
+const satisfiesOnlyWrapperTypes: ReadonlySet<string> = new Set(['TSSatisfiesExpression']);
+const typeOnlyWrapperTypes: ReadonlySet<string> = new Set(['TSSatisfiesExpression', 'TSAsExpression', 'TSNonNullExpression']);
 
-const typeOnlyWrapperTypes = new Set(['TSSatisfiesExpression', 'TSAsExpression', 'TSNonNullExpression']);
-
-function withoutTypeOnlyWrappers(node: SyntaxNode | undefined): SyntaxNode | undefined {
-  return node !== undefined && typeOnlyWrapperTypes.has(node.type)
-    ? withoutTypeOnlyWrappers(childNode(node, 'expression'))
-    : node;
+function withoutWrappers(node: SyntaxNode | undefined, wrapperTypes: ReadonlySet<string>): SyntaxNode | undefined {
+  return node !== undefined && wrapperTypes.has(node.type) ? withoutWrappers(childNode(node, 'expression'), wrapperTypes) : node;
 }
 
 function isLiteralConstant(candidate: SyntaxNode | undefined, isInsideConstAssertion: boolean): boolean {
-  const node = withoutSatisfies(candidate);
+  const node = withoutWrappers(candidate, satisfiesOnlyWrapperTypes);
   const isLiteralProperty = (property: SyntaxNode | undefined): boolean =>
     property?.type === 'Property' &&
     Reflect.get(property, 'computed') === false &&
@@ -119,23 +114,18 @@ function isLiteralConstant(candidate: SyntaxNode | undefined, isInsideConstAsser
   }
 }
 
-function patternInsideDefaultOrRest(pattern: Pattern | undefined): Pattern | undefined {
+function withoutDefaultAndRest(pattern: Pattern | undefined): Pattern | undefined {
   switch (pattern?.type) {
     case 'RestElement': {
-      return pattern.argument;
+      return withoutDefaultAndRest(pattern.argument);
     }
     case 'AssignmentPattern': {
-      return pattern.left;
+      return withoutDefaultAndRest(pattern.left);
     }
     default: {
-      return undefined;
+      return pattern;
     }
   }
-}
-
-function withoutDefaultAndRest(pattern: Pattern | undefined): Pattern | undefined {
-  const inner = patternInsideDefaultOrRest(pattern);
-  return inner === undefined ? pattern : withoutDefaultAndRest(inner);
 }
 
 function boundIdentifiers(candidate: Pattern | undefined): Node[] {
@@ -243,7 +233,7 @@ function createEntries(program: Program, moduleScope: Scope.Scope | undefined, i
   }
 
   function defaultEntry(statement: Node): ExportEntry {
-    const declaration = withoutTypeOnlyWrappers(childNode(statement, 'declaration'));
+    const declaration = withoutWrappers(childNode(statement, 'declaration'), typeOnlyWrapperTypes);
     const isPassThrough = isImportBinding(nameOfIdentifier(declaration));
     return { node: statement, kind: isPassThrough ? 'passthrough' : 'default', name: undefined };
   }

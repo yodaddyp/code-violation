@@ -13,7 +13,7 @@ import { unsafeApis } from './configs/unsafe-apis.ts';
 import { variables } from './configs/variables.ts';
 
 export interface CodeViolationOptions {
-  react?: boolean;
+  readonly react?: boolean;
 }
 
 const typeAwareLinting: Linter.Config = {

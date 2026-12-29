@@ -1,7 +1,5 @@
-export function sumFirstThree(values: readonly number[]): number {
-  const sum = { total: 0 };
+export function visitFirstThree(values: readonly number[], visit: (value: number | undefined) => void): void {
   for (let index = 0; index < 3; index += 1) {
-    sum.total += values[index] ?? 0;
+    visit(values[index]);
   }
-  return sum.total;
 }

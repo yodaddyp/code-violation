@@ -350,7 +350,12 @@
     {}
   ],
   "functional/immutable-data": [
-    2
+    2,
+    {
+      "ignoreAccessorPattern": [
+        "**.current"
+      ]
+    }
   ],
   "functional/no-let": [
     2,
@@ -2857,7 +2862,7 @@
     2
   ],
   "unicorn/no-useless-recursion": [
-    2
+    0
   ],
   "unicorn/no-useless-set-construction": [
     2

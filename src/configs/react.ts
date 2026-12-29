@@ -18,15 +18,13 @@ const reactHooksRulesThatEslintReactRepeats = [
   'use-memo',
 ];
 
-type ReadonlyRuleEntry = Linter.RuleSeverity | readonly [Linter.RuleSeverity, ...unknown[]];
-
-function isWarning(entry: ReadonlyRuleEntry): boolean {
+function isWarning(entry: Readonly<Linter.RuleEntry>): boolean {
   const severity = typeof entry === 'object' ? entry[0] : entry;
   return severity === 'warn' || severity === 1;
 }
 
-function promoteWarningToError(entry: ReadonlyRuleEntry): Linter.RuleEntry {
-  const options = typeof entry === 'object' ? entry.slice(1) : [];
+function promoteWarningToError(entry: Readonly<Linter.RuleEntry>): Linter.RuleEntry {
+  const options: unknown[] = typeof entry === 'object' ? entry.slice(1) : [];
   return ['error', ...options];
 }
 
