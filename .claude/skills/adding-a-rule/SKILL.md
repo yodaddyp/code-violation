@@ -61,10 +61,11 @@ Rules for the message:
 - Use short sentences and the active voice.
 - Never end with a question or a hint. Give a direct instruction.
 
-For a third-party rule with a poor message:
+For a third-party rule, keep the upstream message:
 
-1. Replace the message when the rule has a real message option. Set that option.
-2. If the rule has no message option, write in the decision record that the message is poor. State what the agent sees and what it should do.
+1. If the rule has a message option, for example `no-restricted-syntax`, set that option.
+2. If the message is misleading, turn the rule off, or write a custom rule with its own message.
+3. Do not write about the message in the decision record.
 
 ### 4. Add a fixture that must fail
 
@@ -82,8 +83,7 @@ Do not test with a hand-made config. Use the exported config. This catches a rul
 
 1. Create or update `docs/decisions/<plugin>--<rule-name>.md`.
 2. Fill each field that `docs/decisions/README.md` lists.
-3. For a third-party rule with a poor message, note it in the record.
-4. For a rejection, write the reason clearly. Do not add the rule.
+3. For a rejection, write the reason clearly. Do not add the rule.
 
 ### 6. Update the snapshot
 
