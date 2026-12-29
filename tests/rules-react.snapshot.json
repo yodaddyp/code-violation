@@ -589,7 +589,8 @@
     2,
     {
       "ignoreAccessorPattern": [
-        "**.current"
+        "ref.current",
+        "*Ref.current"
       ]
     }
   ],

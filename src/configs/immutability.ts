@@ -29,7 +29,7 @@ export const immutability: Linter.Config = {
   plugins: { functional },
   rules: {
     'functional/no-let': ['error', { allowInForLoopInit: false, allowInFunctions: false }],
-    'functional/immutable-data': ['error', { ignoreAccessorPattern: ['**.current'] }],
+    'functional/immutable-data': ['error', { ignoreAccessorPattern: ['ref.current', '*Ref.current'] }],
     'functional/prefer-immutable-types': ['error', immutableParameters],
     'functional/type-declaration-immutability': ['error', typeNamesThatPromiseImmutability],
     'unicorn/no-useless-recursion': 'off',
