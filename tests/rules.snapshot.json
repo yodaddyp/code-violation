@@ -2279,8 +2279,10 @@
     2,
     {
       "allowList": {
-        "props": true,
-        "ref": true
+        "props": true
+      },
+      "replacements": {
+        "ref": false
       }
     }
   ],
