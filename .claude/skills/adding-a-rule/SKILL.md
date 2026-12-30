@@ -9,7 +9,7 @@ Follow this skill each time you enable an ESLint rule or write a custom rule in 
 
 ## Principles
 
-- A lint error reaches an agent when the agent breaks a rule. The message must tell the agent what to do instead.
+- A lint error reaches an agent when the agent breaks a rule. A custom rule's message must tell the agent what to do instead. A third-party rule keeps its upstream message, which must not be misleading.
 - Set every accepted rule to `error`. Set every rejected rule to `off`. Never use `warn`. Agents ignore warnings.
 - Do not allow inline `eslint-disable` comments.
 - Record every decision, including rejections. Then nobody reviews the same rule twice, and no agent adds a rejected rule back.
@@ -61,11 +61,12 @@ Rules for the message:
 - Use short sentences and the active voice.
 - Never end with a question or a hint. Give a direct instruction.
 
-For a third-party rule, keep the upstream message:
+The rules above are for a custom rule. For a third-party rule, keep the upstream message:
 
-1. If the rule has a message option, for example `no-restricted-syntax`, set that option.
-2. If the message is misleading, turn the rule off, or write a custom rule with its own message.
-3. Do not write about the message in the decision record.
+1. If an existing config entry of the rule already sets a message option, keep that option and follow the rules above.
+2. A message is misleading when it tells the agent to do something that another rule of this package bans. For example, a message that says "explain in a comment" is misleading, because `code-violation/no-comments` reports every comment.
+3. If the message is misleading, turn the rule off and follow "Reject a rule" below. Or write a custom rule with its own message.
+4. Do not write about the message in the decision record.
 
 ### 4. Add a fixture that must fail
 
@@ -107,7 +108,8 @@ A rejected rule that no preset turns on needs only its record. Off and a must-no
 ## Before you finish
 
 - The rule runs at `error`, or is `off` when rejected.
-- The message says what to do instead.
+- A custom rule's message says what to do instead.
+- A third-party rule keeps its upstream message, and the message is not misleading.
 - The fixture test fails if the config changes the rule outcome.
 - The decision record exists.
 - The snapshot is up to date, and each change in it has a record.
