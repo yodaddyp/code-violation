@@ -1,0 +1,31 @@
+interface User {
+  id: string;
+  name: string;
+  address: { city: string };
+}
+
+declare const users: User[];
+declare const entries: { code: string; label: string }[];
+declare const prices: number[];
+declare const values: number[];
+declare const scores: number[];
+declare const groups: { items: number[] }[];
+declare const targetId: string;
+
+export const labels = users.map((user) => user.name.trim());
+export const hasLabel = labels.some(function hasLabel(label) {
+  return label !== '';
+});
+export const tuples = entries.map((entry) => [entry.code, entry.label]);
+export const total = prices.reduce((sum, price) => sum + price, 0);
+export const sorted = values.toSorted((left, right) => left - right);
+export const city = users.map((user) => user.address.city);
+export const names = users.map(({ id, name }) => id);
+export const blockNames = users.map((user) => {
+  return user.name;
+});
+export const found = users.find((user) => user.id === targetId);
+export const ranked = scores.sort((left, right) => right - left);
+export const flat = groups.flatMap((group) => group.items.slice());
+export const everyPositive = values.every((value) => value > 0);
+export const logged = values.forEach((value) => console.log(value));

@@ -32,6 +32,7 @@ const arrayMethodOverrides = {
   rules: {
     'unicorn/no-for-each': 'off',
     'unicorn/no-array-reduce': 'off',
+    'unicorn/no-array-callback-reference': 'off',
     'unicorn/require-array-sort-compare': 'off',
   },
 } satisfies Linter.Config;
@@ -59,6 +60,7 @@ const customRules = {
   plugins: { 'code-violation': codeViolationPlugin },
   rules: {
     'code-violation/no-comments': 'error',
+    'code-violation/no-inline-array-callback': 'error',
     'code-violation/no-inline-regex': 'error',
     'code-violation/single-export': ['error', { style: 'named' }],
   },

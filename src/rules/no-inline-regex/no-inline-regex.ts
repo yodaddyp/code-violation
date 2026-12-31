@@ -16,6 +16,14 @@ export const noInlineRegex: Rule.RuleModule = {
     const namedPatterns = new Set<Rule.Node>();
     const patterns: Rule.Node[] = [];
 
+    function isUnnamedPattern(pattern: Rule.Node): boolean {
+      return !namedPatterns.has(pattern);
+    }
+
+    function reportInlinePattern(pattern: Rule.Node): void {
+      context.report({ node: pattern, messageId: 'noInlineRegex' });
+    }
+
     return {
       [wholeConstInitialValueSelector](node: Rule.Node) {
         namedPatterns.add(node);
@@ -24,11 +32,7 @@ export const noInlineRegex: Rule.RuleModule = {
         patterns.push(node);
       },
       'Program:exit': () => {
-        patterns
-          .filter((pattern) => !namedPatterns.has(pattern))
-          .forEach((pattern) => {
-            context.report({ node: pattern, messageId: 'noInlineRegex' });
-          });
+        patterns.filter(isUnnamedPattern).forEach(reportInlinePattern);
       },
     };
   },
