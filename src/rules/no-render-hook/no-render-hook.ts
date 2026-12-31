@@ -1,5 +1,5 @@
 import type { Rule, Scope, SourceCode } from 'eslint';
-import type { AssignmentProperty, CallExpression, ExportSpecifier, Identifier, ImportSpecifier, Literal, MemberExpression, Node, RestElement, VariableDeclarator } from 'estree';
+import type { AssignmentProperty, CallExpression, ExportSpecifier, Identifier, ImportDeclaration, ImportSpecifier, Literal, MemberExpression, Node, RestElement, VariableDeclarator } from 'estree';
 
 const noRenderHookMessage =
   "Do not test a hook on its own with renderHook. Render the component that uses the hook, then assert what the user sees, for example setupTest() then iSeeTheAlertMessage('Saved').";
@@ -17,6 +17,16 @@ function moduleExportName(name: Identifier | Literal): unknown {
 
 function importedName(specifier: ImportSpecifier): unknown {
   return moduleExportName(specifier.imported);
+}
+
+function isDefaultImportNamedHook(specifier: ImportDeclaration['specifiers'][number]): boolean {
+  const isDefaultExport = specifier.type === 'ImportDefaultSpecifier' || (specifier.type === 'ImportSpecifier' && importedName(specifier) === 'default');
+  return isDefaultExport && specifier.local.name === hookName;
+}
+
+function isHookImport(specifier: ImportDeclaration['specifiers'][number]): boolean {
+  const isNamedHook = specifier.type === 'ImportSpecifier' && importedName(specifier) === hookName;
+  return isNamedHook || isDefaultImportNamedHook(specifier);
 }
 
 function packageExportName(specifier: ExportSpecifier): unknown {
@@ -61,7 +71,7 @@ function collectHookImports(node: Rule.Node, context: Rule.RuleContext, bindings
   }
   node.specifiers.forEach((specifier) => {
     const variables = context.sourceCode.getDeclaredVariables(specifier);
-    if (specifier.type === 'ImportSpecifier' && importedName(specifier) === hookName) {
+    if (isHookImport(specifier)) {
       context.report({ node: specifier, messageId: 'noRenderHook' });
       bindings.hookVariables.push(...variables);
       return;

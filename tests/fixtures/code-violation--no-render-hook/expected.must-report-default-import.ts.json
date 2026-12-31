@@ -1,0 +1,4 @@
+{
+  "message": "Do not test a hook on its own with renderHook. Render the component that uses the hook, then assert what the user sees, for example setupTest() then iSeeTheAlertMessage('Saved').",
+  "lines": [1, 3]
+}
