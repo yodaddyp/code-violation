@@ -6,24 +6,9 @@ const noRenderHookMessage =
 
 const hookName = 'renderHook';
 
-const testingLibraryPackages: ReadonlySet<unknown> = new Set([
-  '@testing-library/react',
-  '@testing-library/react-hooks',
-  '@testing-library/preact',
-  'vitest-browser-react',
-]);
-
 interface HookBindings {
   readonly hookVariables: Scope.Variable[];
-  readonly namespaceVariables: Scope.Variable[];
-}
-
-function isRelativePath(source: unknown): boolean {
-  return typeof source === 'string' && (source.startsWith('.') || source.startsWith('/'));
-}
-
-function isHookImportSource(source: unknown): boolean {
-  return testingLibraryPackages.has(source) || isRelativePath(source);
+  readonly importedObjectVariables: Scope.Variable[];
 }
 
 function moduleExportName(name: Identifier | Literal): unknown {
@@ -34,7 +19,7 @@ function importedName(specifier: ImportSpecifier): unknown {
   return moduleExportName(specifier.imported);
 }
 
-function exportedName(specifier: ExportSpecifier): unknown {
+function packageExportName(specifier: ExportSpecifier): unknown {
   return moduleExportName(specifier.local);
 }
 
@@ -71,7 +56,7 @@ function variablesNamed(sourceCode: SourceCode, declarator: VariableDeclarator, 
 }
 
 function collectHookImports(node: Rule.Node, context: Rule.RuleContext, bindings: HookBindings): void {
-  if (node.type !== 'ImportDeclaration' || !isHookImportSource(node.source.value)) {
+  if (node.type !== 'ImportDeclaration') {
     return;
   }
   node.specifiers.forEach((specifier) => {
@@ -79,59 +64,88 @@ function collectHookImports(node: Rule.Node, context: Rule.RuleContext, bindings
     if (specifier.type === 'ImportSpecifier' && importedName(specifier) === hookName) {
       context.report({ node: specifier, messageId: 'noRenderHook' });
       bindings.hookVariables.push(...variables);
+      return;
     }
-    if (specifier.type === 'ImportNamespaceSpecifier') {
-      bindings.namespaceVariables.push(...variables);
-    }
+    bindings.importedObjectVariables.push(...variables);
   });
 }
 
 function reportHookReExports(node: Rule.Node, context: Rule.RuleContext): void {
-  if (node.type !== 'ExportNamedDeclaration' || !testingLibraryPackages.has(node.source?.value)) {
+  if (node.type !== 'ExportNamedDeclaration' || !node.source) {
     return;
   }
   node.specifiers
-    .filter((specifier) => exportedName(specifier) === hookName)
+    .filter((specifier) => packageExportName(specifier) === hookName)
     .forEach((specifier) => {
       context.report({ node: specifier, messageId: 'noRenderHook' });
     });
 }
 
-function reportNamespaceMember(member: MemberExpression, context: Rule.RuleContext): Scope.Variable[] {
-  const parent = parentOf(member);
-  const call = callWithCallee(member, parent);
-  if (call) {
-    context.report({ node: call, messageId: 'noRenderHook' });
-    return [];
-  }
-  context.report({ node: member, messageId: 'noRenderHook' });
-  const isAliasDeclarator = parent?.type === 'VariableDeclarator' && parent.init === member && parent.id.type === 'Identifier';
-  return isAliasDeclarator ? context.sourceCode.getDeclaredVariables(parent) : [];
+function hookMemberRead(identifier: Identifier): MemberExpression | undefined {
+  const parent = parentOf(identifier);
+  return parent?.type === 'MemberExpression' && parent.object === identifier && isHookProperty(parent) ? parent : undefined;
 }
 
-function reportNamespaceDestructuring(declarator: VariableDeclarator, context: Rule.RuleContext): Scope.Variable[] {
-  if (declarator.id.type !== 'ObjectPattern') {
-    return [];
-  }
-  return declarator.id.properties.filter(isHookPatternProperty).flatMap((property) => {
+function hookDestructuring(identifier: Identifier): VariableDeclarator | undefined {
+  const parent = parentOf(identifier);
+  return parent?.type === 'VariableDeclarator' && parent.init === identifier && parent.id.type === 'ObjectPattern' ? parent : undefined;
+}
+
+function hookPatternProperties(declarator: VariableDeclarator): AssignmentProperty[] {
+  return declarator.id.type === 'ObjectPattern' ? declarator.id.properties.filter(isHookPatternProperty) : [];
+}
+
+function reportHookMemberRead(member: MemberExpression, context: Rule.RuleContext): void {
+  const call = callWithCallee(member, parentOf(member));
+  context.report({ node: call ?? member, messageId: 'noRenderHook' });
+}
+
+function reportHookDestructuring(declarator: VariableDeclarator, context: Rule.RuleContext): void {
+  hookPatternProperties(declarator).forEach((property) => {
     context.report({ node: property, messageId: 'noRenderHook' });
-    return variablesNamed(context.sourceCode, declarator, boundIdentifier(property));
   });
 }
 
-function reportNamespaceReference(reference: Scope.Reference, context: Rule.RuleContext): Scope.Variable[] {
-  const { identifier } = reference;
-  if (identifier.type !== 'Identifier') {
+function aliasesOfHookMember(member: MemberExpression, sourceCode: SourceCode): Scope.Variable[] {
+  const parent = parentOf(member);
+  const isAliasDeclarator = parent?.type === 'VariableDeclarator' && parent.init === member && parent.id.type === 'Identifier';
+  return isAliasDeclarator ? sourceCode.getDeclaredVariables(parent) : [];
+}
+
+function aliasesOfHookDestructuring(declarator: VariableDeclarator, sourceCode: SourceCode): Scope.Variable[] {
+  return hookPatternProperties(declarator).flatMap((property) => variablesNamed(sourceCode, declarator, boundIdentifier(property)));
+}
+
+function referencedIdentifier({ identifier }: Scope.Reference): Identifier | undefined {
+  return identifier.type === 'Identifier' ? identifier : undefined;
+}
+
+function reportHookRead(reference: Scope.Reference, context: Rule.RuleContext): void {
+  const identifier = referencedIdentifier(reference);
+  if (!identifier) {
+    return;
+  }
+  const member = hookMemberRead(identifier);
+  if (member) {
+    reportHookMemberRead(member, context);
+  }
+  const declarator = hookDestructuring(identifier);
+  if (declarator) {
+    reportHookDestructuring(declarator, context);
+  }
+}
+
+function aliasesOfHookRead(reference: Scope.Reference, sourceCode: SourceCode): Scope.Variable[] {
+  const identifier = referencedIdentifier(reference);
+  if (!identifier) {
     return [];
   }
-  const parent = parentOf(identifier);
-  if (parent?.type === 'MemberExpression' && parent.object === identifier && isHookProperty(parent)) {
-    return reportNamespaceMember(parent, context);
-  }
-  if (parent?.type === 'VariableDeclarator' && parent.init === identifier) {
-    return reportNamespaceDestructuring(parent, context);
-  }
-  return [];
+  const member = hookMemberRead(identifier);
+  const declarator = hookDestructuring(identifier);
+  return [
+    ...(member ? aliasesOfHookMember(member, sourceCode) : []),
+    ...(declarator ? aliasesOfHookDestructuring(declarator, sourceCode) : []),
+  ];
 }
 
 function reportHookCalls(variables: readonly Scope.Variable[], context: Rule.RuleContext): void {
@@ -146,12 +160,11 @@ function reportHookCalls(variables: readonly Scope.Variable[], context: Rule.Rul
 }
 
 function reportHookUsages(context: Rule.RuleContext, bindings: HookBindings): void {
-  if (bindings.hookVariables.length === 0 && bindings.namespaceVariables.length === 0) {
-    return;
-  }
-  const aliasVariables = bindings.namespaceVariables
-    .flatMap((variable) => variable.references)
-    .flatMap((reference) => reportNamespaceReference(reference, context));
+  const objectReferences = bindings.importedObjectVariables.flatMap((variable) => variable.references);
+  objectReferences.forEach((reference) => {
+    reportHookRead(reference, context);
+  });
+  const aliasVariables = objectReferences.flatMap((reference) => aliasesOfHookRead(reference, context.sourceCode));
   reportHookCalls([...bindings.hookVariables, ...aliasVariables], context);
 }
 
@@ -162,7 +175,7 @@ export const noRenderHook: Rule.RuleModule = {
     messages: { noRenderHook: noRenderHookMessage },
   },
   create(context) {
-    const bindings: HookBindings = { hookVariables: [], namespaceVariables: [] };
+    const bindings: HookBindings = { hookVariables: [], importedObjectVariables: [] };
     return {
       ImportDeclaration: (node: Rule.Node) => {
         collectHookImports(node, context, bindings);
