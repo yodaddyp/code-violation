@@ -1,0 +1,7 @@
+# typescript-eslint/require-await
+
+- **Rule:** `@typescript-eslint/require-await`
+- **Source:** The `strict-type-checked` preset of `typescript-eslint`. See [typescript-eslint--strict-type-checked.md](typescript-eslint--strict-type-checked.md).
+- **Decision:** rejected for test files. It stays accepted for all other files.
+- **Why:** `testing-library/await-async-events` changes an async function in the AST when it reports a missing `await`. This rule then throws an internal error, and ESLint stops for that file. The repo turns this rule off for `**/*.test.tsx` and `**/*.spec.tsx`. Test files then lose the check for an `async` function without `await`. The Testing Library rules still report unawaited test calls.
+- **Options:** none

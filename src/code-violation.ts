@@ -22,7 +22,12 @@ const typeAwareLinting: Linter.Config = {
   },
 };
 
-const reactPluginPackages = ['@eslint-react/eslint-plugin', 'eslint-plugin-react-hooks', 'eslint-plugin-jsx-a11y-x'];
+const reactPluginPackages = [
+  '@eslint-react/eslint-plugin',
+  'eslint-plugin-react-hooks',
+  'eslint-plugin-jsx-a11y-x',
+  'eslint-plugin-testing-library',
+];
 
 async function requireReactPlugin(packageName: string): Promise<void> {
   try {
@@ -34,11 +39,12 @@ async function requireReactPlugin(packageName: string): Promise<void> {
 
 async function loadReactConfigs(): Promise<Linter.Config[]> {
   await Promise.all(reactPluginPackages.map((packageName) => requireReactPlugin(packageName)));
-  const [{ react }, { reactMarkup }] = await Promise.all([
+  const [{ react }, { reactMarkup }, { testingLibrary }] = await Promise.all([
     import('./configs/react.ts'),
     import('./configs/react-markup.ts'),
+    import('./configs/testing-library.ts'),
   ]);
-  return [...react, ...reactMarkup];
+  return [...react, ...reactMarkup, ...testingLibrary];
 }
 
 export async function codeViolation(options: CodeViolationOptions = {}): Promise<Linter.Config[]> {
