@@ -2,7 +2,7 @@ import type { Rule, Scope, SourceCode } from 'eslint';
 import type { AssignmentProperty, CallExpression, ExportSpecifier, Identifier, ImportDeclaration, ImportSpecifier, Literal, MemberExpression, Node, RestElement, VariableDeclarator } from 'estree';
 
 const noRenderHookMessage =
-  "Do not test a hook on its own with renderHook. Render the component that uses the hook, then assert what the user sees, for example setupTest() then iSeeTheAlertMessage('Saved').";
+  "Do not test a hook on its own with renderHook. Render the component that uses the hook, then assert what the user sees.";
 
 const hookName = 'renderHook';
 
@@ -29,8 +29,10 @@ function isHookImport(specifier: ImportDeclaration['specifiers'][number]): boole
   return isNamedHook || isDefaultImportNamedHook(specifier);
 }
 
-function packageExportName(specifier: ExportSpecifier): unknown {
-  return moduleExportName(specifier.local);
+function isHookReExport(specifier: ExportSpecifier): boolean {
+  const sourceName = moduleExportName(specifier.local);
+  const isDefaultReExportNamedHook = sourceName === 'default' && moduleExportName(specifier.exported) === hookName;
+  return sourceName === hookName || isDefaultReExportNamedHook;
 }
 
 function isHookKey(key: Node, isComputed: boolean): boolean {
@@ -85,7 +87,7 @@ function reportHookReExports(node: Rule.Node, context: Rule.RuleContext): void {
     return;
   }
   node.specifiers
-    .filter((specifier) => packageExportName(specifier) === hookName)
+    .filter((specifier) => isHookReExport(specifier))
     .forEach((specifier) => {
       context.report({ node: specifier, messageId: 'noRenderHook' });
     });
@@ -130,28 +132,29 @@ function referencedIdentifier({ identifier }: Scope.Reference): Identifier | und
   return identifier.type === 'Identifier' ? identifier : undefined;
 }
 
-function reportHookRead(reference: Scope.Reference, context: Rule.RuleContext): void {
+interface HookRead {
+  readonly member: MemberExpression | undefined;
+  readonly declarator: VariableDeclarator | undefined;
+}
+
+function classifyHookRead(reference: Scope.Reference): HookRead {
   const identifier = referencedIdentifier(reference);
-  if (!identifier) {
-    return;
-  }
-  const member = hookMemberRead(identifier);
+  return {
+    member: identifier && hookMemberRead(identifier),
+    declarator: identifier && hookDestructuring(identifier),
+  };
+}
+
+function reportHookRead({ member, declarator }: HookRead, context: Rule.RuleContext): void {
   if (member) {
     reportHookMemberRead(member, context);
   }
-  const declarator = hookDestructuring(identifier);
   if (declarator) {
     reportHookDestructuring(declarator, context);
   }
 }
 
-function aliasesOfHookRead(reference: Scope.Reference, sourceCode: SourceCode): Scope.Variable[] {
-  const identifier = referencedIdentifier(reference);
-  if (!identifier) {
-    return [];
-  }
-  const member = hookMemberRead(identifier);
-  const declarator = hookDestructuring(identifier);
+function aliasesOfHookRead({ member, declarator }: HookRead, sourceCode: SourceCode): Scope.Variable[] {
   return [
     ...(member ? aliasesOfHookMember(member, sourceCode) : []),
     ...(declarator ? aliasesOfHookDestructuring(declarator, sourceCode) : []),
@@ -170,11 +173,11 @@ function reportHookCalls(variables: readonly Scope.Variable[], context: Rule.Rul
 }
 
 function reportHookUsages(context: Rule.RuleContext, bindings: HookBindings): void {
-  const objectReferences = bindings.importedObjectVariables.flatMap((variable) => variable.references);
-  objectReferences.forEach((reference) => {
-    reportHookRead(reference, context);
+  const hookReads = bindings.importedObjectVariables.flatMap((variable) => variable.references).map((reference) => classifyHookRead(reference));
+  hookReads.forEach((hookRead) => {
+    reportHookRead(hookRead, context);
   });
-  const aliasVariables = objectReferences.flatMap((reference) => aliasesOfHookRead(reference, context.sourceCode));
+  const aliasVariables = hookReads.flatMap((hookRead) => aliasesOfHookRead(hookRead, context.sourceCode));
   reportHookCalls([...bindings.hookVariables, ...aliasVariables], context);
 }
 
