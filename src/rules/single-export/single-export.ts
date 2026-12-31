@@ -205,103 +205,116 @@ function isDefinedEntry(entry: ExportEntry | undefined): entry is ExportEntry {
   return entry !== undefined;
 }
 
-function createEntries(program: Program, moduleScope: Scope.Scope | undefined, isIndexFile: boolean, isDefaultStyle: boolean): ExportEntry[] {
-  function isAllowedConstant(declarator: VariableDeclarator, kind: string): boolean {
-    return !isIndexFile && kind === 'const' && declarator.id.type === 'Identifier' && isLiteralConstant(declarator.init ?? undefined, false);
-  }
+interface ScanContext {
+  moduleScope: Scope.Scope | undefined;
+  isIndexFile: boolean;
+  isDefaultStyle: boolean;
+}
 
-  function reportableDeclaratorFilter(kind: string): (declarator: VariableDeclarator) => boolean {
-    return (declarator) => !isAllowedConstant(declarator, kind);
-  }
+function isAllowedConstant(scan: ScanContext, declarator: VariableDeclarator, kind: string): boolean {
+  return !scan.isIndexFile && kind === 'const' && declarator.id.type === 'Identifier' && isLiteralConstant(declarator.init ?? undefined, false);
+}
 
-  function definitionsOf(local: string): Scope.Definition[] {
-    return moduleScope?.set.get(local)?.defs ?? [];
-  }
+function reportableDeclaratorFilter(scan: ScanContext, kind: string): (declarator: VariableDeclarator) => boolean {
+  return (declarator) => !isAllowedConstant(scan, declarator, kind);
+}
 
-  function isImportBinding(local: string | undefined): boolean {
-    return local !== undefined && definitionsOf(local).some(isImportBindingDefinition);
-  }
+function definitionsOf(scan: ScanContext, local: string): Scope.Definition[] {
+  return scan.moduleScope?.set.get(local)?.defs ?? [];
+}
 
-  function localEntry(specifier: Node, local: string, name: string): ExportEntry | undefined {
-    const definitions = definitionsOf(local);
-    const definitionTypes = definitions.map(definitionTypeOf);
-    const isType = definitionTypes.length > 0 && definitionTypes.every(isTypeDefinitionKind);
-    const isAllowedEnum = !isIndexFile && definitionTypes.includes('TSEnumName');
-    const [definition] = definitions;
-    const isConstant = definition?.type === 'Variable' && isAllowedConstant(definition.node, definition.parent.kind);
-    return isType || isAllowedEnum || isConstant ? undefined : { node: specifier, kind: 'declaration', name };
-  }
+function isImportBinding(scan: ScanContext, local: string | undefined): boolean {
+  return local !== undefined && definitionsOf(scan, local).some(isImportBindingDefinition);
+}
 
-  function sourceEntry(node: Node, name: string | undefined): ExportEntry {
-    const isReexportedDefault = !isDefaultStyle && name === 'default';
-    return { node, kind: isReexportedDefault ? 'reexportedDefault' : 'reexport', name };
-  }
+function localEntry(scan: ScanContext, specifier: Node, local: string, name: string): ExportEntry | undefined {
+  const definitions = definitionsOf(scan, local);
+  const definitionTypes = definitions.map(definitionTypeOf);
+  const isType = definitionTypes.length > 0 && definitionTypes.every(isTypeDefinitionKind);
+  const isAllowedEnum = !scan.isIndexFile && definitionTypes.includes('TSEnumName');
+  const [definition] = definitions;
+  const isConstant = definition?.type === 'Variable' && isAllowedConstant(scan, definition.node, definition.parent.kind);
+  return isType || isAllowedEnum || isConstant ? undefined : { node: specifier, kind: 'declaration', name };
+}
 
-  function specifierEntry(statement: ExportNamedDeclaration, specifier: ExportSpecifier): ExportEntry | undefined {
-    const name = exportedName(specifier);
-    if (statement.source) {
-      return sourceEntry(specifier, name);
-    }
-    const local = nameOfIdentifier(childNode(specifier, 'local')) ?? name ?? '';
-    if (isImportBinding(local)) {
-      return { node: specifier, kind: 'passthrough', name };
-    }
-    if (name === 'default') {
-      return { node: specifier, kind: 'default', name };
-    }
-    return localEntry(specifier, local, name ?? local);
-  }
+function sourceEntry(scan: ScanContext, node: Node, name: string | undefined): ExportEntry {
+  const isReexportedDefault = !scan.isDefaultStyle && name === 'default';
+  return { node, kind: isReexportedDefault ? 'reexportedDefault' : 'reexport', name };
+}
 
-  function specifierEntries(statement: ExportNamedDeclaration): ExportEntry[] {
-    const entryOfSpecifier = (specifier: ExportSpecifier): ExportEntry | undefined => specifierEntry(statement, specifier);
-    return statement.specifiers.filter(isNotExportedAsType).map(entryOfSpecifier).filter(isDefinedEntry);
+function specifierEntry(scan: ScanContext, statement: ExportNamedDeclaration, specifier: ExportSpecifier): ExportEntry | undefined {
+  const name = exportedName(specifier);
+  if (statement.source) {
+    return sourceEntry(scan, specifier, name);
   }
-
-  function declarationEntries(statement: ExportNamedDeclaration): ExportEntry[] {
-    const { declaration } = statement;
-    if (!declaration) {
-      return [];
-    }
-    const { type }: { type: string } = declaration;
-    if (type === 'TSInterfaceDeclaration' || type === 'TSTypeAliasDeclaration') {
-      return [];
-    }
-    if (type === 'TSEnumDeclaration' && !isIndexFile) {
-      return [];
-    }
-    if (declaration.type === 'VariableDeclaration') {
-      return declaration.declarations
-        .filter(reportableDeclaratorFilter(declaration.kind))
-        .flatMap(boundIdentifiersOfDeclarator)
-        .map(declarationEntryOfIdentifier);
-    }
-    return [{ node: statement, kind: 'declaration', name: nameOfDeclaration(declaration) }];
+  const local = nameOfIdentifier(childNode(specifier, 'local')) ?? name ?? '';
+  if (isImportBinding(scan, local)) {
+    return { node: specifier, kind: 'passthrough', name };
   }
-
-  function defaultEntry(statement: Node): ExportEntry {
-    const declaration = withoutWrappers(childNode(statement, 'declaration'), typeOnlyWrapperTypes);
-    const isPassThrough = isImportBinding(nameOfIdentifier(declaration));
-    return { node: statement, kind: isPassThrough ? 'passthrough' : 'default', name: undefined };
+  if (name === 'default') {
+    return { node: specifier, kind: 'default', name };
   }
+  return localEntry(scan, specifier, local, name ?? local);
+}
 
-  function entriesOfStatement(statement: Program['body'][number]): ExportEntry[] {
-    const { type }: { type: string } = statement;
-    if (type === 'TSExportAssignment') {
-      return [{ node: statement, kind: 'exportAssignment', name: undefined }];
-    }
-    if (statement.type === 'ExportDefaultDeclaration' && !isInterfaceDeclaration(statement.declaration)) {
-      return [defaultEntry(statement)];
-    }
-    if (statement.type === 'ExportAllDeclaration') {
-      return isExportedAsType(statement) ? [] : [sourceEntry(statement, exportedName(statement))];
-    }
-    if (statement.type === 'ExportNamedDeclaration' && !isExportedAsType(statement)) {
-      return [...specifierEntries(statement), ...declarationEntries(statement)];
-    }
+function specifierEntryIn(scan: ScanContext, statement: ExportNamedDeclaration): (specifier: ExportSpecifier) => ExportEntry | undefined {
+  return (specifier) => specifierEntry(scan, statement, specifier);
+}
+
+function specifierEntries(scan: ScanContext, statement: ExportNamedDeclaration): ExportEntry[] {
+  return statement.specifiers.filter(isNotExportedAsType).map(specifierEntryIn(scan, statement)).filter(isDefinedEntry);
+}
+
+function declarationEntries(scan: ScanContext, statement: ExportNamedDeclaration): ExportEntry[] {
+  const { declaration } = statement;
+  if (!declaration) {
     return [];
   }
+  const { type }: { type: string } = declaration;
+  if (type === 'TSInterfaceDeclaration' || type === 'TSTypeAliasDeclaration') {
+    return [];
+  }
+  if (type === 'TSEnumDeclaration' && !scan.isIndexFile) {
+    return [];
+  }
+  if (declaration.type === 'VariableDeclaration') {
+    return declaration.declarations
+      .filter(reportableDeclaratorFilter(scan, declaration.kind))
+      .flatMap(boundIdentifiersOfDeclarator)
+      .map(declarationEntryOfIdentifier);
+  }
+  return [{ node: statement, kind: 'declaration', name: nameOfDeclaration(declaration) }];
+}
 
-  return program.body.flatMap(entriesOfStatement);
+function defaultEntry(scan: ScanContext, statement: Node): ExportEntry {
+  const declaration = withoutWrappers(childNode(statement, 'declaration'), typeOnlyWrapperTypes);
+  const isPassThrough = isImportBinding(scan, nameOfIdentifier(declaration));
+  return { node: statement, kind: isPassThrough ? 'passthrough' : 'default', name: undefined };
+}
+
+function entriesOfStatement(scan: ScanContext, statement: Program['body'][number]): ExportEntry[] {
+  const { type }: { type: string } = statement;
+  if (type === 'TSExportAssignment') {
+    return [{ node: statement, kind: 'exportAssignment', name: undefined }];
+  }
+  if (statement.type === 'ExportDefaultDeclaration' && !isInterfaceDeclaration(statement.declaration)) {
+    return [defaultEntry(scan, statement)];
+  }
+  if (statement.type === 'ExportAllDeclaration') {
+    return isExportedAsType(statement) ? [] : [sourceEntry(scan, statement, exportedName(statement))];
+  }
+  if (statement.type === 'ExportNamedDeclaration' && !isExportedAsType(statement)) {
+    return [...specifierEntries(scan, statement), ...declarationEntries(scan, statement)];
+  }
+  return [];
+}
+
+function entriesOfStatementIn(scan: ScanContext): (statement: Program['body'][number]) => ExportEntry[] {
+  return (statement) => entriesOfStatement(scan, statement);
+}
+
+function createEntries(program: Program, scan: ScanContext): ExportEntry[] {
+  return program.body.flatMap(entriesOfStatementIn(scan));
 }
 
 function dedupeKeyOf(entry: ExportEntry): string | undefined {
@@ -408,7 +421,8 @@ export const singleExport: Rule.RuleModule = {
           isDefaultStyle,
         };
         const moduleScope = sourceCode.getScope(program).childScopes.find(isModuleScope);
-        const entries = uniqueByName(createEntries(program, moduleScope, fileKind.isIndexFile, isDefaultStyle));
+        const scan: ScanContext = { moduleScope, isIndexFile: fileKind.isIndexFile, isDefaultStyle };
+        const entries = uniqueByName(createEntries(program, scan));
         entriesToReport(entries, fileKind).forEach(reportEntry);
       },
     };
