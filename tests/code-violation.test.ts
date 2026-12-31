@@ -207,6 +207,14 @@ describe('codeViolation()', () => {
     );
   });
 
+  it('applies the Testing Library rules to a spec tsx file', async () => {
+    await expectResolvedRulesToMatchSnapshot(
+      { react: true },
+      path.join(repositoryRoot, 'src', 'component.spec.tsx'),
+      reactTestFileSnapshotPath,
+    );
+  });
+
   describe.each(readdirSync(fixturesDirectory))('%s', (folderName) => {
     const ruleId = ruleIdFromFolderName(folderName);
     const folder = path.join(fixturesDirectory, folderName);

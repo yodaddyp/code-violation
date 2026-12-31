@@ -30,7 +30,7 @@ export default codeViolation({ react: true });
 
 `codeViolation()` returns a Promise. ESLint accepts it. The React plugins are optional peer dependencies. Install them only when `react` is `true`.
 
-With `react: true`, the Testing Library rules apply to `*.test.tsx` and `*.spec.tsx` files. The `eslint-plugin-testing-library` package is an optional peer dependency too.
+With `react: true`, install `eslint-plugin-testing-library` (`^7.16.4`). The Testing Library rules apply to `*.test.tsx` and `*.spec.tsx` files only. This package is a new requirement for `react: true`. Without it, `codeViolation({ react: true })` throws an error.
 
 ## Sources
 
