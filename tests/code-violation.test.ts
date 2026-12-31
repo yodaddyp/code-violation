@@ -63,12 +63,12 @@ function fixtureNameOfPinnedFile(fileName: string): string | undefined {
   return pinnedExpectedFilePattern.exec(fileName)?.groups?.fixtureName;
 }
 
-function isDefinedFixtureName(fixtureName: string | undefined): fixtureName is string {
-  return fixtureName !== undefined;
+function isDefined<T>(value: T | undefined): value is T {
+  return value !== undefined;
 }
 
 function pinnedFixtureNames(folder: string): string[] {
-  return readdirSync(folder).map(fixtureNameOfPinnedFile).filter(isDefinedFixtureName);
+  return readdirSync(folder).map(fixtureNameOfPinnedFile).filter(isDefined);
 }
 
 function readRuleOptionOverrides(folder: string, ruleId: string): Linter.Config[] {
@@ -90,17 +90,13 @@ function ruleIdOf(message: Readonly<Linter.LintMessage>): string | undefined {
   return message.ruleId ?? undefined;
 }
 
-function isRuleId(ruleId: string | undefined): ruleId is string {
-  return ruleId !== undefined;
-}
-
 function isFatalMessage(message: Readonly<Linter.LintMessage>): boolean {
   return message.ruleId === null;
 }
 
 async function reportedRuleIds(filePath: string, ruleOptionOverrides: readonly Linter.Config[]): Promise<string[]> {
   const messages = await lintMessages(filePath, ruleOptionOverrides);
-  return messages.map(ruleIdOf).filter(isRuleId);
+  return messages.map(ruleIdOf).filter(isDefined);
 }
 
 interface ExpectedReports {
