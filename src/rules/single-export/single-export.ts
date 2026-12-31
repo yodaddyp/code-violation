@@ -205,10 +205,15 @@ function isDefinedEntry(entry: ExportEntry | undefined): entry is ExportEntry {
   return entry !== undefined;
 }
 
-interface ScanContext {
-  moduleScope: Scope.Scope | undefined;
+interface FileKind {
+  fileName: string;
   isIndexFile: boolean;
+  isConfigFile: boolean;
   isDefaultStyle: boolean;
+}
+
+interface ScanContext extends FileKind {
+  moduleScope: Scope.Scope | undefined;
 }
 
 function isAllowedConstant(scan: ScanContext, declarator: VariableDeclarator, kind: string): boolean {
@@ -342,13 +347,6 @@ function uniqueByName(entries: ExportEntry[]): ExportEntry[] {
   return entries.filter(firstOccurrencesIn(new Set<string>()));
 }
 
-interface FileKind {
-  fileName: string;
-  isIndexFile: boolean;
-  isConfigFile: boolean;
-  isDefaultStyle: boolean;
-}
-
 function isKeeper(entry: ExportEntry, { fileName, isConfigFile, isDefaultStyle }: FileKind): boolean {
   const isDefaultKeeper = (isConfigFile || isDefaultStyle) && entry.kind === 'default';
   const isNamedKeeper =
@@ -414,16 +412,15 @@ export const singleExport: Rule.RuleModule = {
         if (!isCheckedFile) {
           return;
         }
-        const fileKind: FileKind = {
+        const scan: ScanContext = {
           fileName,
           isIndexFile: fileName === 'index',
           isConfigFile,
           isDefaultStyle,
+          moduleScope: sourceCode.getScope(program).childScopes.find(isModuleScope),
         };
-        const moduleScope = sourceCode.getScope(program).childScopes.find(isModuleScope);
-        const scan: ScanContext = { moduleScope, isIndexFile: fileKind.isIndexFile, isDefaultStyle };
         const entries = uniqueByName(createEntries(program, scan));
-        entriesToReport(entries, fileKind).forEach(reportEntry);
+        entriesToReport(entries, scan).forEach(reportEntry);
       },
     };
   },
