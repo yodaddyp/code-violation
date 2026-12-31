@@ -60,6 +60,7 @@ const customRules = {
   rules: {
     'code-violation/no-comments': 'error',
     'code-violation/no-inline-regex': 'error',
+    'code-violation/no-render-hook': 'error',
     'code-violation/single-export': ['error', { style: 'named' }],
   },
 } satisfies Linter.Config;
