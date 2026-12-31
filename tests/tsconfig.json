@@ -1,0 +1,7 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"]
+  },
+  "include": ["**/*", "fixtures/**/.storybook/**/*", "fixtures/**/.eslintrc.ts", "fixtures/**/.index.ts"]
+}

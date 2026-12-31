@@ -16,7 +16,7 @@
   "scripts": {
     "build": "tsdown",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit --project tests",
     "test": "vitest run --passWithNoTests"
   },
   "peerDependencies": {
