@@ -1,7 +1,7 @@
 # code-violation/no-inline-array-callback
 
 - **Rule:** `code-violation/no-inline-array-callback`
-- **Source:** A custom rule of this repo. The idea came from a readability study of the `prod-a` and `prod-b` code sets.
+- **Source:** A custom rule of this repo.
 - **Decision:** accepted
 - **Why:** An inline function hides its name in the array call. A named function gives the step a name that the reader can see and reuse.
 - **Options:** none
@@ -48,9 +48,3 @@ A block body, or any logic before the JSX, is still reported. When an item needs
 An arrow that reads one property is allowed. Examples are `(user) => user.id` and `({ id }) => id`. A named function for this step only repeats the property name.
 
 A tuple such as `(entry) => [entry.code, entry.label]` is not a pluck. It builds a new value, so the rule reports it.
-
-## Measured reports
-
-- In `prod-a`, the rule reports 578 times. That is 14.9 reports for each 1,000 non-blank lines.
-- In `prod-b`, the rule reports 19 times. That is 3.9 reports for each 1,000 non-blank lines.
-- In a sample of 10 reports, 8 were real. The real reports were predicates and mappers with real logic.
