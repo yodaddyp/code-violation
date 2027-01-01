@@ -11,6 +11,7 @@ declare function labelOf(field: keyof User): (user: User) => string;
 declare function tolabel(user: User): string;
 declare function itemsOf(user: User): string[];
 declare function labelOfValue<T>(value: T): string;
+declare function encodeURIComponent(user: User): string;
 type Mapper = (user: User) => string;
 
 export const names = users.map(userLabel);
@@ -22,3 +23,4 @@ export const arrayFromIdentifier = Array.from(users, userLabel);
 export const arrayFromFactory = Array.from(users, labelOf('name'));
 export const namesByAssertion = users.map(<Mapper>userLabel);
 export const namesByInstantiation = users.map(labelOfValue<User>);
+export const shadowedGlobal = users.map(encodeURIComponent);

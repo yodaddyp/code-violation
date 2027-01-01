@@ -58,3 +58,4 @@ export const nonNullInline = users.filter(((user) => user.id !== targetId)!);
 export const branchInline = users.map(useTrim ? (user) => user.name.trim() : toName);
 export const fallbackInline = users.map(custom ?? ((user) => user.name.trim()));
 export const stringKeyAccess = users['map']((user) => user.name.trim());
+export const fallbackOrInline = users.map(custom || ((user) => user.name.trim()));

@@ -1,8 +1,6 @@
 import type { CallExpression, MemberExpression, Node } from 'estree';
 import type { ArrayReceiverCheck } from './array-receiver-check-of.ts';
 import { propertyNameOf } from './property-name-of.ts';
-import { transparentWrapperTypes } from './transparent-wrapper-types.ts';
-import { withoutWrappers } from './without-wrappers.ts';
 
 export type ArrayCallbackRole = 'by' | 'where' | 'to' | 'into' | 'none';
 
@@ -80,7 +78,7 @@ function callbackSiteOf(callee: Readonly<Node>, isArrayReceiver: ArrayReceiverCh
 
 function callbackAt(call: Readonly<CallExpression>, { role, argumentIndex }: CallbackSite): ArrayCallbackCall | undefined {
   const argument = call.arguments.at(argumentIndex);
-  return argument && { callback: withoutWrappers(argument, transparentWrapperTypes), role };
+  return argument && { callback: argument, role };
 }
 
 export function arrayCallbackCall(call: Readonly<CallExpression>, isArrayReceiver: ArrayReceiverCheck): ArrayCallbackCall | undefined {

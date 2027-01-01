@@ -2,6 +2,7 @@ import path from 'node:path';
 import type { Rule, Scope } from 'eslint';
 import type {
   ArrayPattern,
+  ExportDefaultDeclaration,
   ExportNamedDeclaration,
   ExportSpecifier,
   Node,
@@ -10,6 +11,7 @@ import type {
   Program,
   VariableDeclarator,
 } from 'estree';
+import { withoutWrappers } from '../../without-wrappers.ts';
 
 const namedStyleMessage =
   'A file has one export that does work, and its name matches the file name. Move each extra export to its own file, named after it. Rename the export or the file when the names differ. Use a named export, not `export default`. Import from the source file instead of re-exporting it, except in an `index` file that holds only re-exports. Only types, enums and literal constants may sit next to the one export.';
@@ -95,15 +97,9 @@ function isNumericLiteral(node: SyntaxNode | undefined): boolean {
   return typeof value === 'number' || typeof value === 'bigint';
 }
 
-const satisfiesOnlyWrapperTypes: ReadonlySet<string> = new Set(['TSSatisfiesExpression']);
 const typeOnlyWrapperTypes: ReadonlySet<string> = new Set(['TSSatisfiesExpression', 'TSAsExpression', 'TSNonNullExpression']);
 
-function withoutWrappers(node: SyntaxNode | undefined, wrapperTypes: ReadonlySet<string>): SyntaxNode | undefined {
-  return node !== undefined && wrapperTypes.has(node.type) ? withoutWrappers(childNode(node, 'expression'), wrapperTypes) : node;
-}
-
-function isLiteralConstant(candidate: SyntaxNode | undefined, isInsideConstAssertion: boolean): boolean {
-  const node = withoutWrappers(candidate, satisfiesOnlyWrapperTypes);
+function isLiteralConstant(node: SyntaxNode | undefined, isInsideConstAssertion: boolean): boolean {
   const isLiteralElement = (element: SyntaxNode | undefined): boolean => isLiteralConstant(element, true);
   const isLiteralProperty = (property: SyntaxNode | undefined): boolean =>
     property?.type === 'Property' &&
@@ -120,6 +116,9 @@ function isLiteralConstant(candidate: SyntaxNode | undefined, isInsideConstAsser
     }
     case 'UnaryExpression': {
       return Reflect.get(node, 'operator') === '-' && isNumericLiteral(childNode(node, 'argument'));
+    }
+    case 'TSSatisfiesExpression': {
+      return isLiteralConstant(childNode(node, 'expression'), isInsideConstAssertion);
     }
     case 'TSAsExpression': {
       return isConstAssertion(node) && isLiteralConstant(childNode(node, 'expression'), true);
@@ -291,8 +290,8 @@ function declarationEntries(scan: ScanContext, statement: ExportNamedDeclaration
   return [{ node: statement, kind: 'declaration', name: nameOfDeclaration(declaration) }];
 }
 
-function defaultEntry(scan: ScanContext, statement: Node): ExportEntry {
-  const declaration = withoutWrappers(childNode(statement, 'declaration'), typeOnlyWrapperTypes);
+function defaultEntry(scan: ScanContext, statement: ExportDefaultDeclaration): ExportEntry {
+  const declaration = withoutWrappers(statement.declaration, typeOnlyWrapperTypes);
   const isPassThrough = isImportBinding(scan, nameOfIdentifier(declaration));
   return { node: statement, kind: isPassThrough ? 'passthrough' : 'default', name: undefined };
 }

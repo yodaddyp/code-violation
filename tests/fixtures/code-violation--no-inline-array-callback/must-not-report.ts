@@ -22,6 +22,8 @@ declare const Object: { groupBy<T, K extends PropertyKey>(items: readonly T[], k
 declare const Option: { map<T, U>(callback: (value: T) => U): (value: T) => U };
 declare const lodash: { filter<T>(items: readonly T[], predicate: (item: T) => boolean): T[] };
 type Mapper = (user: User) => string;
+declare const usersOrSet: User[] | Set<User>;
+declare const untyped: any;
 declare const Map: { groupBy<T, K>(items: readonly T[], keyOf: (item: T) => K): Map<K, T[]> };
 
 export const activeNames = users.filter(isActive).map(toName);
@@ -44,3 +46,5 @@ export const lodashFiltered = lodash.filter(users, (user) => user.name !== '');
 export const wrappedPluck = users.map(((user) => user.id) as Mapper);
 export const nonNullPluck = users.map((user) => user.id!);
 export const assertedPluck = users.map((user) => user.id as string);
+export const mixedForEach = usersOrSet.forEach((user) => user.name.trim());
+export const anyForEach = untyped.forEach((user: User) => user.name.trim());
