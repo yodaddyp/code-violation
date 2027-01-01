@@ -1,8 +1,9 @@
-import type { Rule } from 'eslint';
-import type { CallExpression, LogicalExpression, Node } from 'estree';
+import type { Rule, Scope } from 'eslint';
+import type { CallExpression, Identifier, Node } from 'estree';
 import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
 import { arrayCallbackCall, type ArrayCallbackRole } from '../../array-callback-call.ts';
 import { propertyNameOf } from '../../property-name-of.ts';
+import { toCandidateCallbacks } from '../../to-candidate-callbacks.ts';
 import { transparentWrapperTypes } from '../../transparent-wrapper-types.ts';
 import { withoutWrappers } from '../../without-wrappers.ts';
 
@@ -26,8 +27,6 @@ const namingRuleByRole: Readonly<Record<NamedRole, NamingRule>> = {
   to: { pattern: toPrefixPattern, messageId: 'nameMappingCallback' },
   into: { pattern: intoPrefixPattern, messageId: 'nameReducerCallback' },
 };
-
-const builtInNamesAllowedAsCallback: ReadonlySet<string> = new Set(['Boolean', 'String', 'Number']);
 
 function withoutTransparentWrappers(node: Node): Node {
   return withoutWrappers(node, transparentWrapperTypes);
@@ -61,25 +60,35 @@ function prefixPatternOf(role: NamedRole, callback: Node): RegExp {
   return role === 'where' && isFactoryCall(callback) ? factoryConditionPrefixPattern : namingRuleByRole[role].pattern;
 }
 
-function isFallbackOperator(operator: LogicalExpression['operator']): boolean {
-  return operator === '??' || operator === '||';
+function rootIdentifierOf(node: Node): Identifier | undefined {
+  const unwrapped = withoutTransparentWrappers(node);
+  if (unwrapped.type === 'Identifier') {
+    return unwrapped;
+  }
+  if (unwrapped.type === 'MemberExpression') {
+    return rootIdentifierOf(unwrapped.object);
+  }
+  return unwrapped.type === 'CallExpression' ? rootIdentifierOf(unwrapped.callee) : undefined;
 }
 
-function toCandidateCallbacks(callback: Node): Node[] {
-  const unwrapped = withoutTransparentWrappers(callback);
-  if (unwrapped.type === 'ConditionalExpression') {
-    return [unwrapped.consequent, unwrapped.alternate].flatMap(toCandidateCallbacks);
-  }
-  if (unwrapped.type === 'LogicalExpression' && isFallbackOperator(unwrapped.operator)) {
-    return [unwrapped.left, unwrapped.right].flatMap(toCandidateCallbacks);
-  }
-  return [unwrapped];
+function declarationCountOf(identifier: Readonly<Identifier>, context: Readonly<Rule.RuleContext>): number {
+  const isReferenceToIdentifier = (reference: Readonly<Scope.Reference>): boolean => reference.identifier === identifier;
+  const reference = context.sourceCode.getScope(identifier).references.find(isReferenceToIdentifier);
+  return reference?.resolved?.defs.length ?? 0;
 }
 
-function whereMisnamedAs(role: NamedRole): (callback: Node) => boolean {
+function whereUndeclaredInFile(context: Readonly<Rule.RuleContext>): (callback: Node) => boolean {
+  return function isUndeclaredInFile(callback) {
+    const root = rootIdentifierOf(callback);
+    return root !== undefined && declarationCountOf(root, context) === 0;
+  };
+}
+
+function whereMisnamedAs(role: NamedRole, context: Readonly<Rule.RuleContext>): (callback: Node) => boolean {
+  const isUndeclaredInFile = whereUndeclaredInFile(context);
   return function isMisnamed(callback) {
     const name = checkedNameOf(callback);
-    return name !== undefined && !builtInNamesAllowedAsCallback.has(name) && !prefixPatternOf(role, callback).test(name);
+    return name !== undefined && !isUndeclaredInFile(callback) && !prefixPatternOf(role, callback).test(name);
   };
 }
 
@@ -108,7 +117,7 @@ export const arrayCallbackName: Rule.RuleModule = {
           return;
         }
         const { messageId } = namingRuleByRole[arrayCall.role];
-        const isMisnamed = whereMisnamedAs(arrayCall.role);
+        const isMisnamed = whereMisnamedAs(arrayCall.role, context);
         for (const callback of toCandidateCallbacks(arrayCall.callback)) {
           if (isMisnamed(callback)) {
             context.report({ node: callback, messageId });

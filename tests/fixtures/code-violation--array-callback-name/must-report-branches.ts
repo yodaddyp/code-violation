@@ -11,3 +11,4 @@ declare function inactive(user: User): boolean;
 
 export const elseBranchHasNoConditionPrefix = users.filter(showActive ? isActive : inactive);
 export const fallbackHasNoConditionPrefix = users.filter(isCustomMatch ?? inactive);
+export const fallbackOrHasNoConditionPrefix = users.filter(isCustomMatch || inactive);

@@ -11,3 +11,4 @@ declare function isInactive(user: User): boolean;
 
 export const bothTernaryBranchesHaveConditionPrefix = users.filter(showActive ? isActive : isInactive);
 export const bothNullishBranchesHaveConditionPrefix = users.filter(isCustomMatch ?? isActive);
+export const bothOrBranchesHaveConditionPrefix = users.filter(isCustomMatch || isActive);

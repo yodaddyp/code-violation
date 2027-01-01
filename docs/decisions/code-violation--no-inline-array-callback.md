@@ -14,6 +14,10 @@ The rule also reports an arrow function or a function expression in the second a
 
 The rule removes the wrappers `as`, `!`, `satisfies`, `<Type>`, type arguments and optional chaining before it checks the callback. So `users.map(((user) => user.name.trim()) as Mapper)` is reported, and `users.map(((user) => user.id) as Mapper)` is a pluck and is allowed. The rule `code-violation/array-callback-name` removes the same wrappers.
 
+The rule checks each branch of a choice between functions. `users.map(useTrim ? (user) => user.name.trim() : toName)` and `users.map(custom ?? ((user) => user.name.trim()))` are reported. The same form with `||` is also checked. `code-violation/array-callback-name` splits the branches with the same helper.
+
+The rule reads a string key as a method name. `users['map']((user) => user.name.trim())` is reported, as `users.map(...)` is.
+
 A name is allowed, for example `users.filter(isActive)`. A call that returns a function is allowed, for example `users.filter(whereNotIn(selectedIds))`.
 
 The rule uses type information for the instance methods. It reports an inline callback only when the type checker says the receiver is an array, a readonly array or a tuple, or a union of only these. The rule removes `null` and `undefined` before this check, so `maybeUsers?.map((user) => user.name.trim())` with `maybeUsers: User[] | undefined` is reported. So `Option.map((value) => value.trim())` and `_.filter(users, (user) => user.active)` are not reported. The rule needs type information. When the parser gives no TypeScript program, the rule throws an error that says so, as the type-aware typescript-eslint rules do. `codeViolation()` turns on `parserOptions.projectService`, so a consumer of the exported config has type information. The rule has no autofix, because only the author can choose the name.

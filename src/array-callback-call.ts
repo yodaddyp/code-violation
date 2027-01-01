@@ -1,5 +1,6 @@
-import type { CallExpression, Node } from 'estree';
+import type { CallExpression, MemberExpression, Node } from 'estree';
 import type { ArrayReceiverCheck } from './array-receiver-check-of.ts';
+import { propertyNameOf } from './property-name-of.ts';
 import { transparentWrapperTypes } from './transparent-wrapper-types.ts';
 import { withoutWrappers } from './without-wrappers.ts';
 
@@ -54,9 +55,13 @@ const staticMethodSites: ReadonlyMap<string, CallbackSite> = new Map([
   ['Array.from', staticSite('to')],
 ]);
 
+function memberMethodReferenceOf(member: Readonly<MemberExpression>): MethodReference | undefined {
+  const methodName = propertyNameOf(member);
+  return methodName === undefined ? undefined : { receiver: member.object, methodName };
+}
+
 function methodReferenceOf(callee: Readonly<Node>): MethodReference | undefined {
-  const isNamedMethod = callee.type === 'MemberExpression' && !callee.computed && callee.property.type === 'Identifier';
-  return isNamedMethod ? { receiver: callee.object, methodName: callee.property.name } : undefined;
+  return callee.type === 'MemberExpression' ? memberMethodReferenceOf(callee) : undefined;
 }
 
 function staticCallbackSiteOf({ receiver, methodName }: MethodReference): CallbackSite | undefined {

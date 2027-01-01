@@ -2,6 +2,7 @@
   "message": "Name a condition callback with a boolean prefix such as is or has, or name a factory with the where prefix, for example users.filter(isActive) or users.filter(whereStatus('active')).",
   "lines": [
     12,
-    13
+    13,
+    14
   ]
 }

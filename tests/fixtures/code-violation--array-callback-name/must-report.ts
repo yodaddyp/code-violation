@@ -19,3 +19,4 @@ export const sortedByFactory = users.toSorted(orderOf('name'));
 export const sortedInPlace = users.sort(compareName);
 export const groupedByIdentifier = Object.groupBy(users, roleOf);
 export const groupedByMember = Map.groupBy(users, roleKeys.role);
+export const sortedByStringKey = users.toSorted(comparators['name']);

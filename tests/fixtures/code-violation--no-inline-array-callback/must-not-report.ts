@@ -33,7 +33,6 @@ export const sorted = users.toSorted(byName);
 export const total = prices.reduce(sumPrices, 0);
 export const renamedIds = users.map(({ id: userId }) => userId);
 export const next = promise.then((value) => value + 1);
-export const computedAccess = users['map']((user) => user.name.trim());
 export const bareCall = map((user) => user.name.trim());
 export const secondArgument = store.reduce(named, () => 0);
 export const arrayFromNamed = Array.from(entries, toLabel);

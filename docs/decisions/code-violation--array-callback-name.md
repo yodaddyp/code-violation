@@ -25,7 +25,7 @@ The prefix must be followed by an upper-case letter. Examples: `byName`, `isActi
 The rule checks these forms:
 
 - An identifier. `users.toSorted(byName)` checks `byName`.
-- A member. `users.toSorted(comparators.byName)` checks `byName`.
+- A member. `users.toSorted(comparators.byName)` checks `byName`. A string key is a static name, so `users.toSorted(comparators['byName'])` also checks `byName`.
 - A factory call. `users.find(whereId(userId))` checks `whereId`.
 - A bound function. `users.map(toName.bind(null))` checks `toName`, not `bind`.
 - A TypeScript wrapper. The rule removes `as`, `!`, `satisfies`, an angle-bracket type assertion and type arguments before the check. `users.filter(activeUser as Predicate)`, `users.map(<Mapper>userName)` and `users.map(userName<User>)` check `activeUser` and `userName`.
@@ -37,7 +37,7 @@ The rule ignores a callback that has no static name:
 - An inline function. `code-violation/no-inline-array-callback` covers inline functions.
 - A member with a dynamic key. `users.toSorted(comparatorsByField[selectedField])` has no name that the rule can read.
 
-A built-in passes for every role. The allow list holds `Boolean`, `String` and `Number`. For example, `values.filter(Boolean)` and `values.map(Number)` pass.
+The rule ignores a callback whose root name has no declaration in the file. The author cannot rename a built-in. So `values.filter(Boolean)`, `values.map(Math.abs)`, `urls.map(encodeURIComponent)` and `items.toSorted(descending ? byName : undefined)` pass. The rule finds the declaration through the scope manager, not by a list of names. The root name is the first name in a member chain or a call, for example `Math` in `Math.abs`.
 
 The rule uses type information for the instance methods. It checks `users.map(...)` only when the type checker says the receiver is an array, a readonly array or a tuple. A generic receiver counts when its constraint is one of these. A union counts when every member is one of these. The rule removes `null` and `undefined` before this check, so `maybeUsers?.map(userName)` with `maybeUsers: User[] | undefined` is checked. So `React.Children.map(children, renderChild)`, `_.filter(users, isActive)` and `Option.map(trimmed)` are not checked.
 
@@ -85,9 +85,11 @@ The callback of `forEach` does an action. The actions vary, for example log, sav
 
 When a condition needs an outer value, use a `where` factory. Name the field and pass the value. Example: `users.filter(whereStatus(status))`.
 
-## Known limit
+## Known limits
 
 The rule checks the name at the call. It does not check where the function is defined. A function that has a `by` name can still do something else. The author must keep each name true.
+
+The rule does not check a function that is declared only in another file with `declare`, for example an ambient `declare function userName(user: User): string` in a `.d.ts` file. The scope manager sees no declaration in the current file, so the rule reads the name as a built-in. An imported function has a declaration in the file, so the rule checks it. This false negative is accepted. A list of built-in names would need an update for each new global, and it would still miss globals from other environments.
 
 ## Before and after
 

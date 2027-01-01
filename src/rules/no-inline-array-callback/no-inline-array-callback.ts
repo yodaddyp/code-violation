@@ -2,6 +2,7 @@ import type { Rule } from 'eslint';
 import type { ArrowFunctionExpression, FunctionExpression, Node, Pattern, Property, RestElement } from 'estree';
 import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
 import { arrayCallbackCall } from '../../array-callback-call.ts';
+import { toCandidateCallbacks } from '../../to-candidate-callbacks.ts';
 import { transparentWrapperTypes } from '../../transparent-wrapper-types.ts';
 import { withoutWrappers } from '../../without-wrappers.ts';
 
@@ -12,8 +13,8 @@ const jsxBodyTypes: ReadonlySet<string> = new Set(['JSXElement', 'JSXFragment'])
 
 type InlineFunction = ArrowFunctionExpression | FunctionExpression;
 
-function isInlineFunction(node: Node | undefined): node is InlineFunction {
-  return node?.type === 'ArrowFunctionExpression' || node?.type === 'FunctionExpression';
+function isInlineFunction(node: Node): node is InlineFunction {
+  return node.type === 'ArrowFunctionExpression' || node.type === 'FunctionExpression';
 }
 
 function hasJsxBody(arrow: ArrowFunctionExpression): boolean {
@@ -71,9 +72,14 @@ export const noInlineArrayCallback: Rule.RuleModule = {
     const isArrayReceiver = arrayReceiverCheckOf(context);
     return {
       CallExpression(node) {
-        const callback = arrayCallbackCall(node, isArrayReceiver)?.callback;
-        if (isInlineFunction(callback) && !isAllowedCallback(callback)) {
-          context.report({ node: callback, messageId: 'noInlineArrayCallback' });
+        const arrayCall = arrayCallbackCall(node, isArrayReceiver);
+        if (arrayCall === undefined) {
+          return;
+        }
+        for (const callback of toCandidateCallbacks(arrayCall.callback)) {
+          if (isInlineFunction(callback) && !isAllowedCallback(callback)) {
+            context.report({ node: callback, messageId: 'noInlineArrayCallback' });
+          }
         }
       },
     };
