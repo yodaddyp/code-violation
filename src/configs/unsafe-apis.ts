@@ -12,6 +12,5 @@ export const unsafeApis: Linter.Config = {
     'no-alert': 'error',
     'no-console': 'error',
     'no-void': 'error',
-    '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
   },
 };
