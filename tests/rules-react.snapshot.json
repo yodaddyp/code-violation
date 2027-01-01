@@ -247,6 +247,12 @@
   "@typescript-eslint/class-methods-use-this": [
     2
   ],
+  "@typescript-eslint/consistent-type-assertions": [
+    2,
+    {
+      "assertionStyle": "never"
+    }
+  ],
   "@typescript-eslint/default-param-last": [
     2
   ],
