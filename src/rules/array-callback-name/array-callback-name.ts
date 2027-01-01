@@ -2,6 +2,8 @@ import type { Rule, Scope } from 'eslint';
 import type { CallExpression, Identifier, Node } from 'estree';
 import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
 import { arrayCallbackCall, type ArrayCallbackRole } from '../../array-callback-call.ts';
+import { isNodeOfType } from '../../is-node-of-type.ts';
+import type { SyntaxNode } from '../../is-syntax-node.ts';
 import { propertyNameOf } from '../../property-name-of.ts';
 import { toCandidateCallbacks } from '../../to-candidate-callbacks.ts';
 import { transparentWrapperTypes } from '../../transparent-wrapper-types.ts';
@@ -28,15 +30,15 @@ const namingRuleByRole: Readonly<Record<NamedRole, NamingRule>> = {
   into: { pattern: intoPrefixPattern, messageId: 'nameReducerCallback' },
 };
 
-function withoutTransparentWrappers(node: Node): Node {
+function withoutTransparentWrappers(node: Node): SyntaxNode {
   return withoutWrappers(node, transparentWrapperTypes);
 }
 
-function referenceNameOf(node: Node): string | undefined {
-  if (node.type === 'Identifier') {
+function referenceNameOf(node: SyntaxNode): string | undefined {
+  if (isNodeOfType(node, 'Identifier')) {
     return node.name;
   }
-  return node.type === 'MemberExpression' ? propertyNameOf(node) : undefined;
+  return isNodeOfType(node, 'MemberExpression') ? propertyNameOf(node) : undefined;
 }
 
 function boundFunctionOf(call: Readonly<CallExpression>): Node | undefined {
@@ -62,13 +64,13 @@ function prefixPatternOf(role: NamedRole, callback: Node): RegExp {
 
 function rootIdentifierOf(node: Node): Identifier | undefined {
   const unwrapped = withoutTransparentWrappers(node);
-  if (unwrapped.type === 'Identifier') {
+  if (isNodeOfType(unwrapped, 'Identifier')) {
     return unwrapped;
   }
-  if (unwrapped.type === 'MemberExpression') {
+  if (isNodeOfType(unwrapped, 'MemberExpression')) {
     return rootIdentifierOf(unwrapped.object);
   }
-  return unwrapped.type === 'CallExpression' ? rootIdentifierOf(unwrapped.callee) : undefined;
+  return isNodeOfType(unwrapped, 'CallExpression') ? rootIdentifierOf(unwrapped.callee) : undefined;
 }
 
 function declarationCountOf(identifier: Readonly<Identifier>, context: Readonly<Rule.RuleContext>): number {

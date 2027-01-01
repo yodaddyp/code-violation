@@ -11,6 +11,7 @@ import type {
   Program,
   VariableDeclarator,
 } from 'estree';
+import { isSyntaxNode, type SyntaxNode } from '../../is-syntax-node.ts';
 import { withoutWrappers } from '../../without-wrappers.ts';
 
 const namedStyleMessage =
@@ -24,18 +25,10 @@ const declarationFileNamePattern = /\.d\.[cm]?ts$/;
 const configFileNamePattern = /\.config\.[cm]?[jt]s$/;
 const separatorPattern = /[^\p{L}\p{N}]+/gu;
 
-interface SyntaxNode {
-  type: string;
-}
-
 interface ExportEntry {
   node: Node;
   kind: 'default' | 'reexport' | 'reexportedDefault' | 'passthrough' | 'exportAssignment' | 'declaration';
   name: string | undefined;
-}
-
-function isSyntaxNode(value: unknown): value is SyntaxNode {
-  return typeof value === 'object' && value !== null && 'type' in value && typeof value.type === 'string';
 }
 
 function childNode(node: object, key: string): SyntaxNode | undefined {

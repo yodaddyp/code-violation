@@ -2,6 +2,8 @@ import type { Rule } from 'eslint';
 import type { ArrowFunctionExpression, FunctionExpression, Node, Pattern, Property, RestElement } from 'estree';
 import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
 import { arrayCallbackCall } from '../../array-callback-call.ts';
+import { isNodeOfType } from '../../is-node-of-type.ts';
+import type { SyntaxNode } from '../../is-syntax-node.ts';
 import { toCandidateCallbacks } from '../../to-candidate-callbacks.ts';
 import { transparentWrapperTypes } from '../../transparent-wrapper-types.ts';
 import { withoutWrappers } from '../../without-wrappers.ts';
@@ -21,9 +23,9 @@ function hasJsxBody(arrow: ArrowFunctionExpression): boolean {
   return jsxBodyTypes.has(arrow.body.type);
 }
 
-function isPropertyOf(node: Node, objectName: string): boolean {
+function isPropertyOf(node: SyntaxNode, objectName: string): boolean {
   return (
-    node.type === 'MemberExpression' &&
+    isNodeOfType(node, 'MemberExpression') &&
     !node.computed &&
     node.property.type === 'Identifier' &&
     node.object.type === 'Identifier' &&
@@ -55,7 +57,7 @@ function isOneStepPluck(arrow: ArrowFunctionExpression): boolean {
     return isPropertyOf(body, parameter.name);
   }
   const valueName = valueNameOfSingleProperty(parameter);
-  return valueName !== undefined && body.type === 'Identifier' && body.name === valueName;
+  return valueName !== undefined && isNodeOfType(body, 'Identifier') && body.name === valueName;
 }
 
 function isAllowedCallback(callback: InlineFunction): boolean {
