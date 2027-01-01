@@ -1,0 +1,13 @@
+interface User {
+  id: string;
+  active: boolean;
+}
+
+declare const users: User[];
+declare const showActive: boolean;
+declare const isCustomMatch: ((user: User) => boolean) | undefined;
+declare function isActive(user: User): boolean;
+declare function inactive(user: User): boolean;
+
+export const elseBranchHasNoConditionPrefix = users.filter(showActive ? isActive : inactive);
+export const fallbackHasNoConditionPrefix = users.filter(isCustomMatch ?? inactive);

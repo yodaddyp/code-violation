@@ -30,8 +30,12 @@ The rule checks these forms:
 - A bound function. `users.map(toName.bind(null))` checks `toName`, not `bind`.
 - A TypeScript wrapper. The rule removes `as`, `!`, `satisfies`, an angle-bracket type assertion and type arguments before the check. `users.filter(activeUser as Predicate)`, `users.map(<Mapper>userName)` and `users.map(userName<User>)` check `activeUser` and `userName`.
 - An optional member. `users.filter(rules?.isActive)` checks `isActive`.
+- A choice between functions. `users.filter(showActive ? isActive : isInactive)` checks `isActive` and `isInactive`. `users.filter(isCustomMatch ?? isActive)` and the same form with `||` check both names. The rule reports each branch that has the wrong prefix.
 
-The rule ignores any other form, for example a conditional. `code-violation/no-inline-array-callback` covers inline functions.
+The rule ignores a callback that has no static name:
+
+- An inline function. `code-violation/no-inline-array-callback` covers inline functions.
+- A member with a dynamic key. `users.toSorted(comparatorsByField[selectedField])` has no name that the rule can read.
 
 A built-in passes for every role. The allow list holds `Boolean`, `String` and `Number`. For example, `values.filter(Boolean)` and `values.map(Number)` pass.
 

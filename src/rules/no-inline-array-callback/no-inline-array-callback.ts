@@ -61,10 +61,6 @@ function isAllowedCallback(callback: InlineFunction): boolean {
   return callback.type === 'ArrowFunctionExpression' && (hasJsxBody(callback) || isOneStepPluck(callback));
 }
 
-function unwrappedCallbackOf(callback: Node | undefined): Node | undefined {
-  return callback === undefined ? undefined : withoutWrappers(callback, transparentWrapperTypes);
-}
-
 export const noInlineArrayCallback: Rule.RuleModule = {
   meta: {
     type: 'suggestion',
@@ -75,7 +71,7 @@ export const noInlineArrayCallback: Rule.RuleModule = {
     const isArrayReceiver = arrayReceiverCheckOf(context);
     return {
       CallExpression(node) {
-        const callback = unwrappedCallbackOf(arrayCallbackCall(node, isArrayReceiver)?.callback);
+        const callback = arrayCallbackCall(node, isArrayReceiver)?.callback;
         if (isInlineFunction(callback) && !isAllowedCallback(callback)) {
           context.report({ node: callback, messageId: 'noInlineArrayCallback' });
         }

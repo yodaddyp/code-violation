@@ -1,6 +1,7 @@
 import type { CallExpression, Node } from 'estree';
 import type { ArrayReceiverCheck } from './array-receiver-check-of.ts';
-import { propertyNameOf } from './property-name-of.ts';
+import { transparentWrapperTypes } from './transparent-wrapper-types.ts';
+import { withoutWrappers } from './without-wrappers.ts';
 
 export type ArrayCallbackRole = 'by' | 'where' | 'to' | 'into' | 'none';
 
@@ -14,55 +15,70 @@ interface CallbackSite {
   readonly argumentIndex: number;
 }
 
-const instanceMethodRoles: ReadonlyMap<string, ArrayCallbackRole> = new Map([
-  ['sort', 'by'],
-  ['toSorted', 'by'],
-  ['filter', 'where'],
-  ['find', 'where'],
-  ['findIndex', 'where'],
-  ['findLast', 'where'],
-  ['findLastIndex', 'where'],
-  ['some', 'where'],
-  ['every', 'where'],
-  ['map', 'to'],
-  ['flatMap', 'to'],
-  ['reduce', 'into'],
-  ['reduceRight', 'into'],
-  ['forEach', 'none'],
-]);
-
-const staticMethodRoles: ReadonlyMap<string, ArrayCallbackRole> = new Map([
-  ['Object.groupBy', 'by'],
-  ['Map.groupBy', 'by'],
-  ['Array.from', 'to'],
-]);
+interface MethodReference {
+  readonly receiver: Node;
+  readonly methodName: string;
+}
 
 const firstArgumentIndex = 0;
 const secondArgumentIndex = 1;
 
-function staticCallbackSiteOf(objectName: string, methodName: string): CallbackSite | undefined {
-  const role = staticMethodRoles.get(`${objectName}.${methodName}`);
-  return role === undefined ? undefined : { role, argumentIndex: secondArgumentIndex };
+function instanceSite(role: ArrayCallbackRole): CallbackSite {
+  return { role, argumentIndex: firstArgumentIndex };
+}
+
+function staticSite(role: ArrayCallbackRole): CallbackSite {
+  return { role, argumentIndex: secondArgumentIndex };
+}
+
+const instanceMethodSites: ReadonlyMap<string, CallbackSite> = new Map([
+  ['sort', instanceSite('by')],
+  ['toSorted', instanceSite('by')],
+  ['filter', instanceSite('where')],
+  ['find', instanceSite('where')],
+  ['findIndex', instanceSite('where')],
+  ['findLast', instanceSite('where')],
+  ['findLastIndex', instanceSite('where')],
+  ['some', instanceSite('where')],
+  ['every', instanceSite('where')],
+  ['map', instanceSite('to')],
+  ['flatMap', instanceSite('to')],
+  ['reduce', instanceSite('into')],
+  ['reduceRight', instanceSite('into')],
+  ['forEach', instanceSite('none')],
+]);
+
+const staticMethodSites: ReadonlyMap<string, CallbackSite> = new Map([
+  ['Object.groupBy', staticSite('by')],
+  ['Map.groupBy', staticSite('by')],
+  ['Array.from', staticSite('to')],
+]);
+
+function methodReferenceOf(callee: Readonly<Node>): MethodReference | undefined {
+  const isNamedMethod = callee.type === 'MemberExpression' && !callee.computed && callee.property.type === 'Identifier';
+  return isNamedMethod ? { receiver: callee.object, methodName: callee.property.name } : undefined;
+}
+
+function staticCallbackSiteOf({ receiver, methodName }: MethodReference): CallbackSite | undefined {
+  return receiver.type === 'Identifier' ? staticMethodSites.get(`${receiver.name}.${methodName}`) : undefined;
+}
+
+function instanceCallbackSiteOf({ receiver, methodName }: MethodReference, isArrayReceiver: ArrayReceiverCheck): CallbackSite | undefined {
+  const isArrayMethodCall = instanceMethodSites.has(methodName) && isArrayReceiver(receiver);
+  return isArrayMethodCall ? instanceMethodSites.get(methodName) : undefined;
 }
 
 function callbackSiteOf(callee: Readonly<Node>, isArrayReceiver: ArrayReceiverCheck): CallbackSite | undefined {
-  if (callee.type !== 'MemberExpression') {
-    return undefined;
-  }
-  const methodName = propertyNameOf(callee);
-  if (methodName === undefined) {
-    return undefined;
-  }
-  const staticSite = callee.object.type === 'Identifier' ? staticCallbackSiteOf(callee.object.name, methodName) : undefined;
-  if (staticSite !== undefined) {
-    return staticSite;
-  }
-  const role = instanceMethodRoles.get(methodName);
-  return role === undefined || !isArrayReceiver(callee.object) ? undefined : { role, argumentIndex: firstArgumentIndex };
+  const method = methodReferenceOf(callee);
+  return method && (staticCallbackSiteOf(method) ?? instanceCallbackSiteOf(method, isArrayReceiver));
+}
+
+function callbackAt(call: Readonly<CallExpression>, { role, argumentIndex }: CallbackSite): ArrayCallbackCall | undefined {
+  const argument = call.arguments.at(argumentIndex);
+  return argument && { callback: withoutWrappers(argument, transparentWrapperTypes), role };
 }
 
 export function arrayCallbackCall(call: Readonly<CallExpression>, isArrayReceiver: ArrayReceiverCheck): ArrayCallbackCall | undefined {
   const site = callbackSiteOf(call.callee, isArrayReceiver);
-  const callback = site === undefined ? undefined : call.arguments.at(site.argumentIndex);
-  return site === undefined || callback === undefined ? undefined : { callback, role: site.role };
+  return site && callbackAt(call, site);
 }
