@@ -11,6 +11,7 @@
 - The rule compares the letters and digits of the export name and the file name without case. It ignores `-`, `_` and `.`. It does not check the casing style. `OAuthClient` matches `oauth-client.ts`, and `GraphQLClient` matches `graphql-client.ts`.
 - The file name is the base name without the last extension. All parts before the extension count. `user.service.ts` needs the name `userService`. A leading dot does not count, so `.eslintrc.ts` needs the name `eslintrc`.
 - Types, interfaces, enums and literal constants may sit next to the one export.
+- A `declare` export gets the same result as the same export without `declare`.
 - A literal constant is a `const` that holds a string, number, boolean, bigint or `null` literal, a template literal with no expression, or an object or array with `as const`.
 - A plain object, an array, a regex, a call result, `let`, `var`, a function, a class and a re-export are work exports.
 - An export of an imported binding counts as a re-export. Outside an `index` file it is an error, and in an `index` file only `export ... from` is allowed. `satisfies`, `as` and `!` do not change this, so `export default config satisfies Config` with an imported `config` is a re-export.
