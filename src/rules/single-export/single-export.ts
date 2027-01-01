@@ -97,17 +97,19 @@ function isNumericLiteral(node: SyntaxNode | undefined): boolean {
   return typeof value === 'number' || typeof value === 'bigint';
 }
 
+const satisfiesOnlyWrapperTypes: ReadonlySet<string> = new Set(['TSSatisfiesExpression']);
 const typeOnlyWrapperTypes: ReadonlySet<string> = new Set(['TSSatisfiesExpression', 'TSAsExpression', 'TSNonNullExpression']);
 
-function isLiteralConstant(node: SyntaxNode | undefined, isInsideConstAssertion: boolean): boolean {
-  const isLiteralElement = (element: SyntaxNode | undefined): boolean => isLiteralConstant(element, true);
+function isLiteralConstant(candidate: SyntaxNode, isInsideConstAssertion: boolean): boolean {
+  const node = withoutWrappers(candidate, satisfiesOnlyWrapperTypes);
+  const isLiteralElement = (element: SyntaxNode | undefined): boolean => element !== undefined && isLiteralConstant(element, true);
   const isLiteralProperty = (property: SyntaxNode | undefined): boolean =>
     property?.type === 'Property' &&
     Reflect.get(property, 'computed') === false &&
     Reflect.get(property, 'kind') === 'init' &&
     Reflect.get(property, 'method') === false &&
-    isLiteralConstant(childNode(property, 'value'), true);
-  switch (node?.type) {
+    isLiteralElement(childNode(property, 'value'));
+  switch (node.type) {
     case 'Literal': {
       return !('regex' in node);
     }
@@ -117,11 +119,8 @@ function isLiteralConstant(node: SyntaxNode | undefined, isInsideConstAssertion:
     case 'UnaryExpression': {
       return Reflect.get(node, 'operator') === '-' && isNumericLiteral(childNode(node, 'argument'));
     }
-    case 'TSSatisfiesExpression': {
-      return isLiteralConstant(childNode(node, 'expression'), isInsideConstAssertion);
-    }
     case 'TSAsExpression': {
-      return isConstAssertion(node) && isLiteralConstant(childNode(node, 'expression'), true);
+      return isConstAssertion(node) && isLiteralElement(childNode(node, 'expression'));
     }
     case 'ArrayExpression': {
       return isInsideConstAssertion && childNodes(node, 'elements').every(isLiteralElement);
@@ -215,8 +214,12 @@ interface ScanContext extends FileKind {
   moduleScope: Scope.Scope | undefined;
 }
 
+function hasLiteralInit(declarator: VariableDeclarator): boolean {
+  return isSyntaxNode(declarator.init) && isLiteralConstant(declarator.init, false);
+}
+
 function isAllowedConstant(scan: ScanContext, declarator: VariableDeclarator, kind: string): boolean {
-  return !scan.isIndexFile && kind === 'const' && declarator.id.type === 'Identifier' && isLiteralConstant(declarator.init ?? undefined, false);
+  return !scan.isIndexFile && kind === 'const' && declarator.id.type === 'Identifier' && hasLiteralInit(declarator);
 }
 
 function whereReportableDeclarator(scan: ScanContext, kind: string): (declarator: VariableDeclarator) => boolean {

@@ -1,13 +1,15 @@
-import type { ExportDefaultDeclaration, Node } from 'estree';
-
-type WrappableNode = Node | ExportDefaultDeclaration['declaration'];
-
-function wrappedExpressionOf(node: Readonly<WrappableNode>, wrapperTypes: ReadonlySet<string>): Node | undefined {
-  const isWrapper = wrapperTypes.has(node.type) && 'expression' in node && typeof node.expression === 'object';
-  return isWrapper ? node.expression : undefined;
+interface SyntaxNode {
+  readonly type: string;
 }
 
-export function withoutWrappers<T extends Readonly<WrappableNode>>(node: T, wrapperTypes: ReadonlySet<string>): T | Node {
-  const wrappedExpression = wrappedExpressionOf(node, wrapperTypes);
-  return wrappedExpression ? withoutWrappers(wrappedExpression, wrapperTypes) : node;
+function isSyntaxNode(value: unknown): value is SyntaxNode {
+  return typeof value === 'object' && value !== null && 'type' in value && typeof value.type === 'string';
+}
+
+function isWrapperInFamily<T extends SyntaxNode>(node: T, wrapperTypes: ReadonlySet<string>): node is T & { readonly expression: T } {
+  return wrapperTypes.has(node.type) && 'expression' in node && isSyntaxNode(node.expression);
+}
+
+export function withoutWrappers<T extends SyntaxNode>(node: T, wrapperTypes: ReadonlySet<string>): T {
+  return isWrapperInFamily(node, wrapperTypes) ? withoutWrappers(node.expression, wrapperTypes) : node;
 }
