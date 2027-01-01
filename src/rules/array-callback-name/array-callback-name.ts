@@ -27,14 +27,14 @@ const namingRuleByRole: Readonly<Record<NamedRole, NamingRule>> = {
 
 const builtInNamesAllowedAsCallback: ReadonlySet<string> = new Set(['Boolean', 'String', 'Number']);
 
-const typeScriptWrapperTypes: ReadonlySet<string> = new Set(['TSAsExpression', 'TSNonNullExpression', 'TSSatisfiesExpression']);
+const transparentWrapperTypes: ReadonlySet<string> = new Set(['ChainExpression', 'TSAsExpression', 'TSNonNullExpression', 'TSSatisfiesExpression']);
 
-interface TypeScriptWrapper {
+interface TransparentWrapper {
   readonly expression: Node;
 }
 
-function withoutTypeScriptWrappers(node: Node): Node {
-  return typeScriptWrapperTypes.has(node.type) ? withoutTypeScriptWrappers((node as unknown as TypeScriptWrapper).expression) : node;
+function withoutTransparentWrappers(node: Node): Node {
+  return transparentWrapperTypes.has(node.type) ? withoutTransparentWrappers((node as unknown as TransparentWrapper).expression) : node;
 }
 
 function referenceNameOf(node: Node): string | undefined {
@@ -50,16 +50,16 @@ function boundFunctionOf(call: Readonly<CallExpression>): Node | undefined {
 
 function calleeNameOf(call: Readonly<CallExpression>): string | undefined {
   const boundFunction = boundFunctionOf(call);
-  return referenceNameOf(boundFunction === undefined ? call.callee : withoutTypeScriptWrappers(boundFunction));
+  return referenceNameOf(boundFunction === undefined ? call.callee : withoutTransparentWrappers(boundFunction));
 }
 
 function checkedNameOf(callback: Node): string | undefined {
-  const unwrapped = withoutTypeScriptWrappers(callback);
+  const unwrapped = withoutTransparentWrappers(callback);
   return unwrapped.type === 'CallExpression' ? calleeNameOf(unwrapped) : referenceNameOf(unwrapped);
 }
 
 function isFactoryCall(callback: Node): boolean {
-  const unwrapped = withoutTypeScriptWrappers(callback);
+  const unwrapped = withoutTransparentWrappers(callback);
   return unwrapped.type === 'CallExpression' && boundFunctionOf(unwrapped) === undefined;
 }
 

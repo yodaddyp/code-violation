@@ -1,15 +1,14 @@
 {
   "message": "Do not write a function inside an array method call. Pass a named function, for example users.filter(isActive).map(toName). If the function needs an outer value, name a function that returns it, for example users.filter(whereNotIn(selectedIds)). To render a list, an arrow that returns one JSX element is allowed.",
   "lines": [
-    19,
     20,
-    23,
+    21,
     24,
     25,
     26,
     27,
     28,
-    31,
+    29,
     32,
     33,
     34,
@@ -23,8 +22,10 @@
     42,
     43,
     44,
-    47,
+    45,
     48,
-    49
+    49,
+    50,
+    51
   ]
 }

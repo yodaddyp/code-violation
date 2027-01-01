@@ -6,6 +6,7 @@ interface User {
 
 declare const users: User[];
 declare const statuses: { active(user: User): boolean };
+declare const rules: { active(user: User): boolean };
 declare function activeUser(user: User): boolean;
 declare function userById(id: string): (user: User) => boolean;
 declare function statusIs(status: string): (user: User) => boolean;
@@ -28,3 +29,4 @@ export const wrappedInNonNull = users.filter(activeUser!);
 export const wrappedInSatisfies = users.filter(activeUser satisfies (user: User) => boolean);
 export const boundPredicate = users.filter(activeUser.bind(null));
 export const factoryWithBooleanPrefix = users.filter(isStatus('active'));
+export const optionalMember = users.filter(rules?.active);

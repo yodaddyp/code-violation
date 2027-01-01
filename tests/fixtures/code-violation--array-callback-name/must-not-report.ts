@@ -24,6 +24,7 @@ declare function intoTotal(sum: number, item: { price: number }): number;
 declare function intoLookupById(lookup: Record<string, User>, user: User): Record<string, User>;
 declare function toItems(user: User): string[];
 declare const userId: string;
+declare const rules: { isActive(user: User): boolean };
 declare const Object: { groupBy<T, K extends PropertyKey>(items: readonly T[], keyOf: (item: T) => K): Partial<Record<K, T[]>> };
 declare const Map: { groupBy<T, K>(items: readonly T[], keyOf: (item: T) => K): Map<K, T[]> };
 
@@ -59,3 +60,4 @@ export const namesByAssertion = users.map(toName as (user: User) => string);
 export const namesByNonNull = users.map(toName!);
 export const namesBySatisfies = users.map(toName satisfies (user: User) => string);
 export const sortedByBoundMember = users.toSorted(comparators.byName.bind(comparators));
+export const activeByOptionalMember = users.filter(rules?.isActive);

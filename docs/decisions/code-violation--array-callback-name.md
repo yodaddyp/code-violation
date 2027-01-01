@@ -29,12 +29,13 @@ The rule checks these forms:
 - A factory call. `users.find(whereId(userId))` checks `whereId`.
 - A bound function. `users.map(toName.bind(null))` checks `toName`, not `bind`.
 - A TypeScript wrapper. The rule removes `as`, `!` and `satisfies` before the check. `users.filter(activeUser as Predicate)` checks `activeUser`.
+- An optional member. `users.filter(rules?.isActive)` checks `isActive`.
 
 The rule ignores any other form, for example a conditional. `code-violation/no-inline-array-callback` covers inline functions.
 
 A built-in passes for every role. The allow list holds `Boolean`, `String` and `Number`. For example, `values.filter(Boolean)` and `values.map(Number)` pass.
 
-The rule uses type information for the instance methods. It checks `users.map(...)` only when the type checker says the receiver is an array, a readonly array or a tuple. A generic receiver counts when its constraint is one of these. A union counts when every member is one of these. So `React.Children.map(children, renderChild)`, `_.filter(users, isActive)` and `Option.map(trimmed)` are not checked.
+The rule uses type information for the instance methods. It checks `users.map(...)` only when the type checker says the receiver is an array, a readonly array or a tuple. A generic receiver counts when its constraint is one of these. A union counts when every member is one of these. The rule removes `null` and `undefined` before this check, so `maybeUsers?.map(userName)` with `maybeUsers: User[] | undefined` is checked. So `React.Children.map(children, renderChild)`, `_.filter(users, isActive)` and `Option.map(trimmed)` are not checked.
 
 When type information is not available, the rule checks no instance method. The static forms `Array.from`, `Object.groupBy` and `Map.groupBy` do not need type information. The rule checks them by name in all cases. `codeViolation()` turns on `parserOptions.projectService`, so type information is available in a consumer repo.
 

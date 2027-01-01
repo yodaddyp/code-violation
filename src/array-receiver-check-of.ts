@@ -15,7 +15,7 @@ function hasTypeInformation(services: unknown): services is TypeScriptParserServ
 
 function whereArrayOrTupleType(checker: TypeChecker): (type: Readonly<Type>) => boolean {
   return function isArrayOrTupleType(type) {
-    const constrainedType = checker.getBaseConstraintOfType(type) ?? type;
+    const constrainedType = checker.getNonNullableType(checker.getBaseConstraintOfType(type) ?? type);
     return constrainedType.isUnion()
       ? constrainedType.types.every(isArrayOrTupleType)
       : checker.isArrayType(constrainedType) || checker.isTupleType(constrainedType);
