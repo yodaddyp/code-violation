@@ -2,6 +2,7 @@ import type { Rule } from 'eslint';
 import type { ArrowFunctionExpression, FunctionExpression, Node, Pattern, Property, RestElement } from 'estree';
 import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
 import { arrayCallbackCall } from '../../array-callback-call.ts';
+import { transparentWrapperTypes } from '../../transparent-wrapper-types.ts';
 import { withoutWrappers } from '../../without-wrappers.ts';
 
 const noInlineArrayCallbackMessage =
@@ -62,6 +63,10 @@ function isAllowedCallback(callback: InlineFunction): boolean {
   return callback.type === 'ArrowFunctionExpression' && (hasJsxBody(callback) || isOneStepPluck(callback));
 }
 
+function unwrappedCallbackOf(callback: Node | undefined): Node | undefined {
+  return callback === undefined ? undefined : withoutWrappers(callback, transparentWrapperTypes);
+}
+
 export const noInlineArrayCallback: Rule.RuleModule = {
   meta: {
     type: 'suggestion',
@@ -72,11 +77,9 @@ export const noInlineArrayCallback: Rule.RuleModule = {
     const isArrayReceiver = arrayReceiverCheckOf(context);
     return {
       CallExpression(node) {
-        const arrayCall = arrayCallbackCall(node, isArrayReceiver);
-        const isReportedCallback =
-          arrayCall !== undefined && isInlineFunction(arrayCall.callback) && !isAllowedCallback(arrayCall.callback);
-        if (isReportedCallback) {
-          context.report({ node: arrayCall.callback, messageId: 'noInlineArrayCallback' });
+        const callback = unwrappedCallbackOf(arrayCallbackCall(node, isArrayReceiver)?.callback);
+        if (isInlineFunction(callback) && !isAllowedCallback(callback)) {
+          context.report({ node: callback, messageId: 'noInlineArrayCallback' });
         }
       },
     };

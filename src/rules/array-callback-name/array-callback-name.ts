@@ -3,6 +3,7 @@ import type { CallExpression, Node } from 'estree';
 import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
 import { arrayCallbackCall, type ArrayCallbackRole } from '../../array-callback-call.ts';
 import { propertyNameOf } from '../../property-name-of.ts';
+import { transparentWrapperTypes } from '../../transparent-wrapper-types.ts';
 import { withoutWrappers } from '../../without-wrappers.ts';
 
 type NamedRole = Exclude<ArrayCallbackRole, 'none'>;
@@ -27,15 +28,6 @@ const namingRuleByRole: Readonly<Record<NamedRole, NamingRule>> = {
 };
 
 const builtInNamesAllowedAsCallback: ReadonlySet<string> = new Set(['Boolean', 'String', 'Number']);
-
-const transparentWrapperTypes: ReadonlySet<string> = new Set([
-  'ChainExpression',
-  'TSAsExpression',
-  'TSInstantiationExpression',
-  'TSNonNullExpression',
-  'TSSatisfiesExpression',
-  'TSTypeAssertion',
-]);
 
 function withoutTransparentWrappers(node: Node): Node {
   return withoutWrappers(node, transparentWrapperTypes);

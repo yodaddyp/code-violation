@@ -21,6 +21,7 @@ declare function roleOf(user: User): string;
 declare const Object: { groupBy<T, K extends PropertyKey>(items: readonly T[], keyOf: (item: T) => K): Partial<Record<K, T[]>> };
 declare const Option: { map<T, U>(callback: (value: T) => U): (value: T) => U };
 declare const lodash: { filter<T>(items: readonly T[], predicate: (item: T) => boolean): T[] };
+type Mapper = (user: User) => string;
 declare const Map: { groupBy<T, K>(items: readonly T[], keyOf: (item: T) => K): Map<K, T[]> };
 
 export const activeNames = users.filter(isActive).map(toName);
@@ -41,3 +42,4 @@ export const groupedByName = Object.groupBy(users, roleOf);
 export const mappedGroups = Map.groupBy(users, (user) => user.id);
 export const trimmed = Option.map((value: string) => value.trim());
 export const lodashFiltered = lodash.filter(users, (user) => user.name !== '');
+export const wrappedPluck = users.map(((user) => user.id) as Mapper);

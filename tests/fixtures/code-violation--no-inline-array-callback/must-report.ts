@@ -16,6 +16,7 @@ declare const targetId: string;
 declare const maybeUsers: User[] | undefined;
 declare const key: keyof User;
 declare const other: { id: string };
+type Mapper = (user: User) => string;
 
 export const labels = users.map((user) => user.name.trim());
 export const hasLabel = labels.some(function hasLabel(label) {
@@ -49,3 +50,5 @@ export const arrayFromBody = Array.from(entries, (entry) => entry.label.trim());
 export const groupedByInline = Object.groupBy(users, (user) => user.address.city.toUpperCase());
 export const mappedGroupsInline = Map.groupBy(users, (user) => user.name.trim());
 export const optionalIds = maybeUsers?.map((user) => user.name.trim());
+export const wrappedInline = users.map(((user) => user.name.trim()) as Mapper);
+export const nonNullInline = users.filter(((user) => user.id !== targetId)!);
