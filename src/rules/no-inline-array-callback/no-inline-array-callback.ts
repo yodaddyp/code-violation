@@ -2,6 +2,7 @@ import type { Rule } from 'eslint';
 import type { ArrowFunctionExpression, FunctionExpression, Node, Pattern, Property, RestElement } from 'estree';
 import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
 import { arrayCallbackCall } from '../../array-callback-call.ts';
+import { withoutWrappers } from '../../without-wrappers.ts';
 
 const noInlineArrayCallbackMessage =
   "Do not write a function inside an array method call. Pass a named function, for example users.filter(isActive).map(toName). If the function needs an outer value, name a function that returns it, for example users.filter(whereNotIn(selectedIds)). To render a list, an arrow that returns one JSX element is allowed.";
@@ -18,9 +19,7 @@ function hasJsxBody(arrow: ArrowFunctionExpression): boolean {
   return jsxBodyTypes.has(arrow.body.type);
 }
 
-function unwrapChain(node: Node): Node {
-  return node.type === 'ChainExpression' ? node.expression : node;
-}
+const optionalChainWrapperTypes: ReadonlySet<string> = new Set(['ChainExpression']);
 
 function isPropertyOf(node: Node, objectName: string): boolean {
   return (
@@ -51,7 +50,7 @@ function isOneStepPluck(arrow: ArrowFunctionExpression): boolean {
   if (parameter === undefined) {
     return false;
   }
-  const body = unwrapChain(arrow.body);
+  const body = withoutWrappers(arrow.body, optionalChainWrapperTypes);
   if (parameter.type === 'Identifier') {
     return isPropertyOf(body, parameter.name);
   }

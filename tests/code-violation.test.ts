@@ -212,6 +212,20 @@ function readPackageManifest(): PackageManifest {
   };
 }
 
+function toRuleOff(ruleId: string): [string, 'off'] {
+  return [ruleId, 'off'];
+}
+
+function configWithOnlyRuleWithoutTypeInformation(ruleId: string): Linter.Config[] {
+  const snapshotRuleIds = Object.keys(JSON.parse(readFileSync(snapshotPath, 'utf8')) as Record<string, unknown>);
+  return [
+    { languageOptions: { parserOptions: { projectService: false } } },
+    { rules: { ...Object.fromEntries(snapshotRuleIds.map(toRuleOff)), [ruleId]: 'error' } },
+  ];
+}
+
+const rulesThatNeedTypeInformation = ['code-violation/array-callback-name', 'code-violation/no-inline-array-callback'];
+
 describe('codeViolation()', () => {
   it('resolves the same rules as the snapshot', async () => {
     await expectResolvedRulesToMatchSnapshot({}, path.join(repositoryRoot, 'src', 'index.ts'), snapshotPath);
@@ -248,6 +262,13 @@ describe('codeViolation()', () => {
       path.join(repositoryRoot, 'src', 'component.tsx'),
       reactSnapshotPath,
     );
+  });
+
+  it.each(rulesThatNeedTypeInformation)('throws a clear error when %s gets no type information', async (ruleId) => {
+    const eslint = await createExportedConfigEslint({}, configWithOnlyRuleWithoutTypeInformation(ruleId));
+    await expect(
+      eslint.lintText('export const names = ["a"].map(String);', { filePath: path.join(repositoryRoot, 'src', 'untyped.ts') }),
+    ).rejects.toThrow('need type information');
   });
 
   describe.each(readdirSync(fixturesDirectory))('%s', (folderName) => {

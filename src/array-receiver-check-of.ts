@@ -9,8 +9,30 @@ interface TypeScriptParserServices {
   readonly esTreeNodeToTSNodeMap: { get(node: Readonly<Node>): TypeScriptNode };
 }
 
+const missingTypeInformationMessage = [
+  'code-violation/array-callback-name and code-violation/no-inline-array-callback need type information,',
+  'but the parser gave no TypeScript program for this file.',
+  'Set languageOptions.parserOptions.projectService to true, as codeViolation() does,',
+  'and include the file in a tsconfig. See https://tseslint.com/typed-linting.',
+].join(' ');
+
 function hasTypeInformation(services: unknown): services is TypeScriptParserServices {
-  return typeof services === 'object' && services !== null && 'program' in services && services.program !== null && 'esTreeNodeToTSNodeMap' in services;
+  return (
+    typeof services === 'object' &&
+    services !== null &&
+    'program' in services &&
+    services.program !== null &&
+    services.program !== undefined &&
+    'esTreeNodeToTSNodeMap' in services
+  );
+}
+
+function typeScriptParserServicesOf(context: Readonly<Rule.RuleContext>): TypeScriptParserServices {
+  const services: unknown = context.sourceCode.parserServices;
+  if (!hasTypeInformation(services)) {
+    throw new Error(`${missingTypeInformationMessage}\nFile: ${context.filename}`);
+  }
+  return services;
 }
 
 function whereArrayOrTupleType(checker: TypeChecker): (type: Readonly<Type>) => boolean {
@@ -22,15 +44,8 @@ function whereArrayOrTupleType(checker: TypeChecker): (type: Readonly<Type>) => 
   };
 }
 
-function isNeverArrayReceiver(): boolean {
-  return false;
-}
-
 export function arrayReceiverCheckOf(context: Readonly<Rule.RuleContext>): ArrayReceiverCheck {
-  const services: unknown = context.sourceCode.parserServices;
-  if (!hasTypeInformation(services)) {
-    return isNeverArrayReceiver;
-  }
+  const services = typeScriptParserServicesOf(context);
   const checker = services.program.getTypeChecker();
   const isArrayOrTupleType = whereArrayOrTupleType(checker);
   return (receiver) => isArrayOrTupleType(checker.getTypeAtLocation(services.esTreeNodeToTSNodeMap.get(receiver)));

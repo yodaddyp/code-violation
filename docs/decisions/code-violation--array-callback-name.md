@@ -28,7 +28,7 @@ The rule checks these forms:
 - A member. `users.toSorted(comparators.byName)` checks `byName`.
 - A factory call. `users.find(whereId(userId))` checks `whereId`.
 - A bound function. `users.map(toName.bind(null))` checks `toName`, not `bind`.
-- A TypeScript wrapper. The rule removes `as`, `!` and `satisfies` before the check. `users.filter(activeUser as Predicate)` checks `activeUser`.
+- A TypeScript wrapper. The rule removes `as`, `!`, `satisfies`, an angle-bracket type assertion and type arguments before the check. `users.filter(activeUser as Predicate)`, `users.map(<Mapper>userName)` and `users.map(userName<User>)` check `activeUser` and `userName`.
 - An optional member. `users.filter(rules?.isActive)` checks `isActive`.
 
 The rule ignores any other form, for example a conditional. `code-violation/no-inline-array-callback` covers inline functions.
@@ -37,7 +37,7 @@ A built-in passes for every role. The allow list holds `Boolean`, `String` and `
 
 The rule uses type information for the instance methods. It checks `users.map(...)` only when the type checker says the receiver is an array, a readonly array or a tuple. A generic receiver counts when its constraint is one of these. A union counts when every member is one of these. The rule removes `null` and `undefined` before this check, so `maybeUsers?.map(userName)` with `maybeUsers: User[] | undefined` is checked. So `React.Children.map(children, renderChild)`, `_.filter(users, isActive)` and `Option.map(trimmed)` are not checked.
 
-When type information is not available, the rule checks no instance method. The static forms `Array.from`, `Object.groupBy` and `Map.groupBy` do not need type information. The rule checks them by name in all cases. `codeViolation()` turns on `parserOptions.projectService`, so type information is available in a consumer repo.
+The rule needs type information. When the parser gives no TypeScript program, the rule throws an error that says so, as the type-aware typescript-eslint rules do. A silent skip would let every instance method pass with no report. `codeViolation()` turns on `parserOptions.projectService`, so a consumer of the exported config has type information.
 
 The rule has no autofix, because only the author can choose the name.
 
