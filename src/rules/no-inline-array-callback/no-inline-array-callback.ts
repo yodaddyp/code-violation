@@ -20,8 +20,6 @@ function hasJsxBody(arrow: ArrowFunctionExpression): boolean {
   return jsxBodyTypes.has(arrow.body.type);
 }
 
-const optionalChainWrapperTypes: ReadonlySet<string> = new Set(['ChainExpression']);
-
 function isPropertyOf(node: Node, objectName: string): boolean {
   return (
     node.type === 'MemberExpression' &&
@@ -51,7 +49,7 @@ function isOneStepPluck(arrow: ArrowFunctionExpression): boolean {
   if (parameter === undefined) {
     return false;
   }
-  const body = withoutWrappers(arrow.body, optionalChainWrapperTypes);
+  const body = withoutWrappers(arrow.body, transparentWrapperTypes);
   if (parameter.type === 'Identifier') {
     return isPropertyOf(body, parameter.name);
   }

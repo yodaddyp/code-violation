@@ -51,6 +51,6 @@ A block body, or any logic before the JSX, is still reported. When an item needs
 
 ## The pluck exemption
 
-An arrow that reads one property is allowed. Examples are `(user) => user.id` and `({ id }) => id`. A named function for this step only repeats the property name.
+An arrow that reads one property is allowed. Examples are `(user) => user.id` and `({ id }) => id`. A named function for this step only repeats the property name. A wrapper on the property read keeps it a pluck, so `(user) => user.id!` and `(user) => user.id as string` are allowed.
 
 A tuple such as `(entry) => [entry.code, entry.label]` is not a pluck. It builds a new value, so the rule reports it.

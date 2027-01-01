@@ -43,3 +43,5 @@ export const mappedGroups = Map.groupBy(users, (user) => user.id);
 export const trimmed = Option.map((value: string) => value.trim());
 export const lodashFiltered = lodash.filter(users, (user) => user.name !== '');
 export const wrappedPluck = users.map(((user) => user.id) as Mapper);
+export const nonNullPluck = users.map((user) => user.id!);
+export const assertedPluck = users.map((user) => user.id as string);

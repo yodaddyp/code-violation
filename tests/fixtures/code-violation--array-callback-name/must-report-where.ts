@@ -30,3 +30,4 @@ export const wrappedInSatisfies = users.filter(activeUser satisfies (user: User)
 export const boundPredicate = users.filter(activeUser.bind(null));
 export const factoryWithBooleanPrefix = users.filter(isStatus('active'));
 export const optionalMember = users.filter(rules?.active);
+export const wrappedFactoryCallee = users.filter(statusIs!('active'));

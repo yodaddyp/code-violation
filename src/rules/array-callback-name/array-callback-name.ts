@@ -46,7 +46,7 @@ function boundFunctionOf(call: Readonly<CallExpression>): Node | undefined {
 
 function calleeNameOf(call: Readonly<CallExpression>): string | undefined {
   const boundFunction = boundFunctionOf(call);
-  return referenceNameOf(boundFunction === undefined ? call.callee : withoutTransparentWrappers(boundFunction));
+  return referenceNameOf(withoutTransparentWrappers(boundFunction ?? call.callee));
 }
 
 function checkedNameOf(callback: Node): string | undefined {
