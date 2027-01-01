@@ -10,9 +10,13 @@
 
 The rule reports an arrow function or a function expression that is the callback of `map`, `filter`, `find`, `findIndex`, `findLast`, `findLastIndex`, `some`, `every`, `flatMap`, `reduce`, `reduceRight`, `forEach`, `toSorted` or `sort`.
 
-A name is allowed, for example `users.filter(isActive)`. A call that returns a function is allowed, for example `users.filter(isNotIn(selectedIds))`.
+The rule also reports an arrow function or a function expression in the second argument of `Array.from`, `Object.groupBy` and `Map.groupBy`.
+
+A name is allowed, for example `users.filter(whereStatus('active'))`. A call that returns a function is allowed, for example `users.filter(whereNotIn(selectedIds))`.
 
 The rule does not use type information. It reports any method with one of these names, so `Option.map(...)` with an inline arrow is reported too. The rule has no autofix, because only the author can choose the name.
+
+For the naming rule of each callback, see `docs/decisions/code-violation--array-callback-name.md`.
 
 ## Before and after
 
@@ -29,10 +33,10 @@ After:
 
 ```ts
 const byName = (left: User, right: User): number => left.name.localeCompare(right.name);
-const isNotIn = (ids: Set<string>) => (user: User): boolean => !ids.has(user.id);
+const whereNotIn = (ids: Set<string>) => (user: User): boolean => !ids.has(user.id);
 const toChoice = (user: User): Option => ({ value: user.id, label: user.name });
 
-const options = users.toSorted(byName).filter(isNotIn(selectedIds)).map(toChoice);
+const options = users.toSorted(byName).filter(whereNotIn(selectedIds)).map(toChoice);
 ```
 
 ## The JSX exemption

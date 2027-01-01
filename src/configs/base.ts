@@ -37,6 +37,12 @@ const arrayMethodOverrides = {
   },
 } satisfies Linter.Config;
 
+const booleanNameOverrides = {
+  rules: {
+    'unicorn/consistent-boolean-name': ['error', { ignore: ['^where[A-Z]'] }],
+  },
+} satisfies Linter.Config;
+
 const reactApiNames = {
   rules: {
     'unicorn/name-replacements': ['error', { allowList: { props: true }, replacements: { ref: false } }],
@@ -59,6 +65,7 @@ const pascalCaseComponentFileNames = {
 const customRules = {
   plugins: { 'code-violation': codeViolationPlugin },
   rules: {
+    'code-violation/array-callback-name': 'error',
     'code-violation/no-comments': 'error',
     'code-violation/no-inline-array-callback': 'error',
     'code-violation/no-inline-regex': 'error',
@@ -89,6 +96,7 @@ export const base = defineConfig(
   { rules: { ...rulesWithSonarjsDuplicate, ...sonarjsRulesWithEslintDuplicate } },
   unicorn.configs.recommended,
   arrayMethodOverrides,
+  booleanNameOverrides,
   reactApiNames,
   kebabCaseFileNames,
   pascalCaseComponentFileNames,

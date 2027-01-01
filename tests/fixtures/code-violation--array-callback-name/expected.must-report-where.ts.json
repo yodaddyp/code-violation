@@ -1,0 +1,4 @@
+{
+  "message": "Name a condition callback with the where prefix, for example users.filter(whereStatus('active')).",
+  "lines": [16, 17, 18, 19, 20, 21, 22, 23, 24]
+}

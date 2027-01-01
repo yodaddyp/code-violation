@@ -305,6 +305,9 @@
       "properties": "always"
     }
   ],
+  "code-violation/array-callback-name": [
+    2
+  ],
   "code-violation/no-comments": [
     2
   ],
@@ -2084,7 +2087,9 @@
       "checkFunctions": "always",
       "checkMethods": "never",
       "checkFields": "never",
-      "ignore": [],
+      "ignore": [
+        "^where[A-Z]"
+      ],
       "wrappers": {}
     }
   ],

@@ -10,6 +10,8 @@ declare const prices: number[];
 declare const values: number[];
 declare const scores: number[];
 declare const groups: { items: number[] }[];
+declare const Object: { groupBy<T, K extends PropertyKey>(items: readonly T[], keyOf: (item: T) => K): Partial<Record<K, T[]>> };
+declare const Map: { groupBy<T, K>(items: readonly T[], keyOf: (item: T) => K): Map<K, T[]> };
 declare const targetId: string;
 declare const key: keyof User;
 declare const other: { id: string };
@@ -44,3 +46,6 @@ export const otherId = users.map((user) => other.id);
 export const pluckExpression = users.map(function (user) {
   return user.id;
 });
+export const arrayFromBody = Array.from(entries, (entry) => entry.label.trim());
+export const groupedByInline = Object.groupBy(users, (user) => user.address.city.toUpperCase());
+export const mappedGroupsInline = Map.groupBy(users, (user) => user.name.trim());

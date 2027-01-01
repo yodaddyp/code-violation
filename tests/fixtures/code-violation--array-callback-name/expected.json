@@ -1,0 +1,11 @@
+{
+  "message": "Name a sort callback with the by prefix, for example users.toSorted(byName).",
+  "lines": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ]
+}

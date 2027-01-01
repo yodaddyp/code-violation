@@ -1,36 +1,13 @@
 import type { Rule } from 'eslint';
-import type { ArrowFunctionExpression, CallExpression, FunctionExpression, Node, Pattern, Property, RestElement } from 'estree';
+import type { ArrowFunctionExpression, FunctionExpression, Node, Pattern, Property, RestElement } from 'estree';
+import { arrayCallbackCall } from '../../array-callback-call.ts';
 
 const noInlineArrayCallbackMessage =
-  'Do not write a function inside an array method call. Pass a named function, for example users.filter(isActive).map(toName). If the function needs an outer value, name a function that returns it, for example users.filter(isNotIn(selectedIds)). To render a list, an arrow that returns one JSX element is allowed.';
-
-const arrayCallbackMethodNames: ReadonlySet<string> = new Set([
-  'map',
-  'filter',
-  'find',
-  'findIndex',
-  'findLast',
-  'findLastIndex',
-  'some',
-  'every',
-  'flatMap',
-  'reduce',
-  'reduceRight',
-  'forEach',
-  'toSorted',
-  'sort',
-]);
+  "Do not write a function inside an array method call. Pass a named function, for example users.filter(whereStatus('active')).map(toName). If the function needs an outer value, name a function that returns it, for example users.filter(whereNotIn(selectedIds)). To render a list, an arrow that returns one JSX element is allowed.";
 
 const jsxBodyTypes: ReadonlySet<string> = new Set(['JSXElement', 'JSXFragment']);
 
 type InlineFunction = ArrowFunctionExpression | FunctionExpression;
-
-function calledMethodName(call: CallExpression): string | undefined {
-  const { callee } = call;
-  return callee.type === 'MemberExpression' && !callee.computed && callee.property.type === 'Identifier'
-    ? callee.property.name
-    : undefined;
-}
 
 function isInlineFunction(node: Node | undefined): node is InlineFunction {
   return node?.type === 'ArrowFunctionExpression' || node?.type === 'FunctionExpression';
@@ -94,15 +71,11 @@ export const noInlineArrayCallback: Rule.RuleModule = {
   create(context) {
     return {
       CallExpression(node) {
-        const methodName = calledMethodName(node);
-        const [callback] = node.arguments;
+        const arrayCall = arrayCallbackCall(node);
         const isReportedCallback =
-          methodName !== undefined &&
-          arrayCallbackMethodNames.has(methodName) &&
-          isInlineFunction(callback) &&
-          !isAllowedCallback(callback);
+          arrayCall !== undefined && isInlineFunction(arrayCall.callback) && !isAllowedCallback(arrayCall.callback);
         if (isReportedCallback) {
-          context.report({ node: callback, messageId: 'noInlineArrayCallback' });
+          context.report({ node: arrayCall.callback, messageId: 'noInlineArrayCallback' });
         }
       },
     };

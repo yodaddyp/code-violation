@@ -24,7 +24,7 @@ const typeAwareLinting: Linter.Config = {
 
 const reactPluginPackages = ['@eslint-react/eslint-plugin', 'eslint-plugin-react-hooks', 'eslint-plugin-jsx-a11y-x'];
 
-async function requireReactPlugin(packageName: string): Promise<void> {
+async function toRequiredReactPlugin(packageName: string): Promise<void> {
   try {
     await import(packageName);
   } catch (error) {
@@ -33,7 +33,7 @@ async function requireReactPlugin(packageName: string): Promise<void> {
 }
 
 async function loadReactConfigs(): Promise<Linter.Config[]> {
-  await Promise.all(reactPluginPackages.map(requireReactPlugin));
+  await Promise.all(reactPluginPackages.map(toRequiredReactPlugin));
   const [{ react }, { reactMarkup }] = await Promise.all([
     import('./configs/react.ts'),
     import('./configs/react-markup.ts'),

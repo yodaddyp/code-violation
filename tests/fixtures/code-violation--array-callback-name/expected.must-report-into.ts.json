@@ -1,0 +1,4 @@
+{
+  "message": "Name a reducer callback with the into prefix, for example lineItems.reduce(intoTotal, 0).",
+  "lines": [10, 11, 12]
+}

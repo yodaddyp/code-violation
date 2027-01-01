@@ -50,7 +50,7 @@ export const noComments: Rule.RuleModule = {
       return isShebang || isTopOfFileReference || isDeprecatedAboveDeclaration;
     }
 
-    function isDisallowed(comment: Comment): boolean {
+    function whereDisallowed(comment: Comment): boolean {
       return !isAllowed(comment);
     }
 
@@ -59,7 +59,7 @@ export const noComments: Rule.RuleModule = {
     }
 
     function reportDisallowedComments(): void {
-      sourceCode.getAllComments().filter(isDisallowed).forEach(reportDisallowedComment);
+      sourceCode.getAllComments().filter(whereDisallowed).forEach(reportDisallowedComment);
     }
 
     return {
