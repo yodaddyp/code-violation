@@ -53,22 +53,37 @@ function whereStartsWithRelativePrefix(folder: string, prefix: string): (filePat
   return (filePath) => path.relative(folder, filePath).startsWith(prefix);
 }
 
-function fixtureFilesStartingWith(folder: string, prefix: string): string[] {
-  return filesIn(folder).filter(whereStartsWithRelativePrefix(folder, prefix));
-}
-
 const pinnedExpectedFilePattern = /^expected\.(?<fixtureName>.+)\.json$/;
 
-function toFixtureNameOfPinnedFile(fileName: string): string | undefined {
-  return pinnedExpectedFilePattern.exec(fileName)?.groups?.fixtureName;
+function isPinnedExpectedFile(filePath: string): boolean {
+  return pinnedExpectedFilePattern.test(path.basename(filePath));
+}
+
+function isFixtureFile(filePath: string): boolean {
+  return !isPinnedExpectedFile(filePath);
+}
+
+function fixtureFilesStartingWith(folder: string, prefix: string): string[] {
+  return filesIn(folder).filter(isFixtureFile).filter(whereStartsWithRelativePrefix(folder, prefix));
+}
+
+function toFixtureOfPinnedFile(folder: string): (expectedFile: string) => string | undefined {
+  return (expectedFile) => {
+    const fixtureName = pinnedExpectedFilePattern.exec(path.basename(expectedFile))?.groups?.fixtureName;
+    return fixtureName === undefined ? undefined : path.relative(folder, path.join(path.dirname(expectedFile), fixtureName));
+  };
 }
 
 function isDefined<T>(value: T | undefined): value is T {
   return value !== undefined;
 }
 
-function pinnedFixtureNames(folder: string): string[] {
-  return readdirSync(folder).map(toFixtureNameOfPinnedFile).filter(isDefined);
+function pinnedFixtures(folder: string): string[] {
+  return filesIn(folder).map(toFixtureOfPinnedFile(folder)).filter(isDefined);
+}
+
+function pinnedExpectedFileOf(fixturePath: string): string {
+  return path.join(path.dirname(fixturePath), `expected.${path.basename(fixturePath)}.json`);
 }
 
 function readRuleOptionOverrides(folder: string, ruleId: string): Linter.Config[] {
@@ -298,9 +313,10 @@ describe('codeViolation()', () => {
       },
     );
 
-    it.each(pinnedFixtureNames(folder))(`reports ${ruleId} on %s on the lines and with the message of its expected file`, async (fixtureName) => {
-      const expected = readExpectedReports(path.join(folder, `expected.${fixtureName}.json`));
-      expect(await reportsOfRule(path.join(folder, fixtureName), ruleId, ruleOptionOverrides)).toEqual(
+    it.each(pinnedFixtures(folder))(`reports ${ruleId} on %s on the lines and with the message of its expected file`, async (fixture) => {
+      const fixturePath = path.join(folder, fixture);
+      const expected = readExpectedReports(pinnedExpectedFileOf(fixturePath));
+      expect(await reportsOfRule(fixturePath, ruleId, ruleOptionOverrides)).toEqual(
         expected.lines.map(toReportAtLine(expected.message)),
       );
     });
