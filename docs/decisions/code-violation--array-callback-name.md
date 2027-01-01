@@ -5,26 +5,29 @@
 - **Decision:** accepted
 - **Why:** A callback name shows its role at the call site. A chain reads like a sentence: `players.filter(whereTeam(teamId)).toSorted(byName).map(toRow)`.
 - **Options:** none
+- **Level:** `error`. A warning does not stop an agent. This repo exists so that a lint error reaches the agent. Every consumer of `codeViolation()` can get new errors on upgrade.
 
 ## What the rule checks
 
-The rule checks the name of a callback that you pass by name to these calls. Each role has one required prefix.
+The rule checks the name of a callback that you pass by name to these calls. Each role has a required prefix.
 
 | Role | Calls | Required prefix |
 | --- | --- | --- |
 | Order or group on a key | `sort`, `toSorted`, `Object.groupBy` (2nd argument), `Map.groupBy` (2nd argument) | `by` |
-| Match a condition | `filter`, `find`, `findIndex`, `findLast`, `findLastIndex`, `some`, `every` | `where` |
+| Match a condition | `filter`, `find`, `findIndex`, `findLast`, `findLastIndex`, `some`, `every` | a boolean prefix such as `is` or `has`, or `where` for a factory |
 | Give a new value for each item | `map`, `flatMap`, `Array.from` (2nd argument) | `to` |
 | Build up one value | `reduce`, `reduceRight` | `into` |
 | No rule | `forEach` | none |
 
-The prefix must be followed by an upper-case letter. Examples: `byName`, `whereActive`, `toRow`, `intoTotal`.
+The prefix must be followed by an upper-case letter. Examples: `byName`, `isActive`, `whereStatus('active')`, `toRow`, `intoTotal`.
 
 The rule checks these forms:
 
 - An identifier. `users.toSorted(byName)` checks `byName`.
 - A member. `users.toSorted(comparators.byName)` checks `byName`.
 - A factory call. `users.find(whereId(userId))` checks `whereId`.
+- A bound function. `users.map(toName.bind(null))` checks `toName`, not `bind`.
+- A TypeScript wrapper. The rule removes `as`, `!` and `satisfies` before the check. `users.filter(activeUser as Predicate)` checks `activeUser`.
 
 The rule ignores any other form, for example a conditional. `code-violation/no-inline-array-callback` covers inline functions.
 
@@ -32,23 +35,29 @@ A built-in passes for every role. The allow list holds `Boolean`, `String` and `
 
 The rule uses method names only. It does not use type information. It has no autofix, because only the author can choose the name.
 
-## The four prefixes
+## The prefixes
 
 `by` gives the key to order or group on. Example: `users.toSorted(byName)`.
 
-`where` gives the condition to match. Example: `users.filter(whereActive)`.
+A boolean prefix names a condition that takes the item. Example: `users.filter(isActive)`.
+
+`where` names a factory that takes an argument and returns the condition. Example: `users.filter(whereStatus('active'))`.
 
 `to` gives a new value for each item. Example: `users.map(toName)`.
 
 `into` builds up one value from a seed. Examples: `lineItems.reduce(intoTotal, 0)` and `users.reduce(intoLookupById, {})`.
 
-## Why where and not by for predicates
+## One naming scheme for booleans
 
-The word `where` reads well with `some` and `every`. Example: `users.some(whereRole('admin'))`. A predicate named `byRole` reads badly in the same place.
+A condition callback returns a boolean. The repo names boolean functions with the prefixes of `unicorn/consistent-boolean-name`. The rule accepts the same prefixes in the condition roles, so a boolean function has one name wherever you use it. Example: `users.some(isAdmin)`.
 
-One prefix works for every predicate method. A predicate with the `where` prefix passes the rule in `filter`, `find`, `some` and `every`.
+The rule accepts these prefixes: `is`, `are`, `has`, `have`, `can`, `should`, `was`, `were`, `does`, `did`, `will` and `requires`. They are the default prefixes of `unicorn/consistent-boolean-name` in `eslint-plugin-unicorn` 81. The unicorn plugin does not export the list, so the rule holds a copy. Update the copy when the unicorn defaults change.
 
-A module can have both a comparator and a predicate for one field. Example: `byName` compares two users, and `whereName(name)` tests one user. The two names do not collide.
+`where` is for a factory that takes an argument. Example: `users.find(whereId(userId))`. A factory returns a function, not a boolean, so `unicorn/consistent-boolean-name` does not check it. The rule also accepts a plain `where` name, because it cannot tell a factory from a predicate without type information. `unicorn/consistent-boolean-name` then reports a boolean function with a `where` name, for example `whereActive`.
+
+A module can have both a comparator and a factory for one field. Example: `byName` compares two users, and `whereName(name)` tests one user. The two names do not collide.
+
+The rejected option was to require `where` for every condition. It gave a second name scheme for booleans. It also needed an exception in `unicorn/consistent-boolean-name` for `where` names. The owner can reverse this decision.
 
 ## Why into and not to for reducers
 
@@ -60,9 +69,7 @@ The callback of `forEach` does an action. The actions vary, for example log, sav
 
 ## Name the value in a condition
 
-A condition without a value reads badly. Example: `filter(whereActive)` does not show what is active.
-
-Name the field and the value instead. Example: `users.filter(whereStatus('active'))`.
+When a condition needs an outer value, use a `where` factory. Name the field and pass the value. Example: `users.filter(whereStatus(status))`.
 
 ## Known limit
 

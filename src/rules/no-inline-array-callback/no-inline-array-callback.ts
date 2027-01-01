@@ -3,7 +3,7 @@ import type { ArrowFunctionExpression, FunctionExpression, Node, Pattern, Proper
 import { arrayCallbackCall } from '../../array-callback-call.ts';
 
 const noInlineArrayCallbackMessage =
-  "Do not write a function inside an array method call. Pass a named function, for example users.filter(whereStatus('active')).map(toName). If the function needs an outer value, name a function that returns it, for example users.filter(whereNotIn(selectedIds)). To render a list, an arrow that returns one JSX element is allowed.";
+  "Do not write a function inside an array method call. Pass a named function, for example users.filter(isActive).map(toName). If the function needs an outer value, name a function that returns it, for example users.filter(whereNotIn(selectedIds)). To render a list, an arrow that returns one JSX element is allowed.";
 
 const jsxBodyTypes: ReadonlySet<string> = new Set(['JSXElement', 'JSXFragment']);
 

@@ -1,4 +1,5 @@
-import type { CallExpression, MemberExpression, Node } from 'estree';
+import type { CallExpression, Node } from 'estree';
+import { propertyNameOf } from './property-name-of.ts';
 
 export type ArrayCallbackRole = 'by' | 'where' | 'to' | 'into' | 'none';
 
@@ -37,10 +38,6 @@ const staticMethodRoles: ReadonlyMap<string, ArrayCallbackRole> = new Map([
 
 const firstArgumentIndex = 0;
 const secondArgumentIndex = 1;
-
-function propertyNameOf(member: Readonly<MemberExpression>): string | undefined {
-  return !member.computed && member.property.type === 'Identifier' ? member.property.name : undefined;
-}
 
 function staticCallbackSiteOf(objectName: string, methodName: string): CallbackSite | undefined {
   const role = staticMethodRoles.get(`${objectName}.${methodName}`);

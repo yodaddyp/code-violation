@@ -2654,9 +2654,7 @@
       "checkFunctions": "always",
       "checkMethods": "never",
       "checkFields": "never",
-      "ignore": [
-        "^where[A-Z]"
-      ],
+      "ignore": [],
       "wrappers": {}
     }
   ],

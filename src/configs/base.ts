@@ -37,12 +37,6 @@ const arrayMethodOverrides = {
   },
 } satisfies Linter.Config;
 
-const booleanNameOverrides = {
-  rules: {
-    'unicorn/consistent-boolean-name': ['error', { ignore: ['^where[A-Z]'] }],
-  },
-} satisfies Linter.Config;
-
 const reactApiNames = {
   rules: {
     'unicorn/name-replacements': ['error', { allowList: { props: true }, replacements: { ref: false } }],
@@ -96,7 +90,6 @@ export const base = defineConfig(
   { rules: { ...rulesWithSonarjsDuplicate, ...sonarjsRulesWithEslintDuplicate } },
   unicorn.configs.recommended,
   arrayMethodOverrides,
-  booleanNameOverrides,
   reactApiNames,
   kebabCaseFileNames,
   pascalCaseComponentFileNames,

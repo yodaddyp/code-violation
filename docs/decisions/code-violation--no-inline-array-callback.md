@@ -12,7 +12,7 @@ The rule reports an arrow function or a function expression that is the callback
 
 The rule also reports an arrow function or a function expression in the second argument of `Array.from`, `Object.groupBy` and `Map.groupBy`.
 
-A name is allowed, for example `users.filter(whereStatus('active'))`. A call that returns a function is allowed, for example `users.filter(whereNotIn(selectedIds))`.
+A name is allowed, for example `users.filter(isActive)`. A call that returns a function is allowed, for example `users.filter(whereNotIn(selectedIds))`.
 
 The rule does not use type information. It reports any method with one of these names, so `Option.map(...)` with an inline arrow is reported too. The rule has no autofix, because only the author can choose the name.
 

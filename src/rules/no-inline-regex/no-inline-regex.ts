@@ -16,7 +16,7 @@ export const noInlineRegex: Rule.RuleModule = {
     const namedPatterns = new Set<Rule.Node>();
     const patterns: Rule.Node[] = [];
 
-    function whereUnnamedPattern(pattern: Rule.Node): boolean {
+    function isUnnamedPattern(pattern: Rule.Node): boolean {
       return !namedPatterns.has(pattern);
     }
 
@@ -32,7 +32,7 @@ export const noInlineRegex: Rule.RuleModule = {
         patterns.push(node);
       },
       'Program:exit': () => {
-        patterns.filter(whereUnnamedPattern).forEach(reportInlinePattern);
+        patterns.filter(isUnnamedPattern).forEach(reportInlinePattern);
       },
     };
   },
