@@ -1,0 +1,30 @@
+interface User {
+  id: string;
+  name: string;
+}
+
+declare const users: User[];
+declare const selectedIds: Set<string>;
+declare const prices: number[];
+declare function isActive(user: User): boolean;
+declare function toName(user: User): string;
+declare function isNotIn(ids: Set<string>): (user: User) => boolean;
+declare function byName(left: User, right: User): number;
+declare const promise: Promise<number>;
+declare function map(callback: (user: User) => string): string[];
+declare function named(total: number, price: number): number;
+declare const store: { reduce(reducer: typeof named, fallback: () => number): number };
+declare function sumPrices(total: number, price: number): number;
+
+export const activeNames = users.filter(isActive).map(toName);
+export const freeUsers = users.filter(isNotIn(selectedIds));
+export const ids = users.map((user) => user.id);
+export const names = users.map(({ name }) => name);
+export const chainedIds = users.map((user) => user?.id);
+export const sorted = users.toSorted(byName);
+export const total = prices.reduce(sumPrices, 0);
+export const renamedIds = users.map(({ id: userId }) => userId);
+export const next = promise.then((value) => value + 1);
+export const computedAccess = users['map']((user) => user.name.trim());
+export const bareCall = map((user) => user.name.trim());
+export const secondArgument = store.reduce(named, () => 0);

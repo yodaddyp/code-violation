@@ -63,34 +63,45 @@ function boundIdentifier(property: AssignmentProperty): Identifier | undefined {
   return target.type === 'Identifier' ? target : undefined;
 }
 
+function variableNamed(name: string | undefined): (variable: Scope.Variable) => boolean {
+  return (variable) => variable.name === name;
+}
+
 function variablesNamed(sourceCode: SourceCode, declarator: VariableDeclarator, identifier: Identifier | undefined): Scope.Variable[] {
-  return sourceCode.getDeclaredVariables(declarator).filter((variable) => variable.name === identifier?.name);
+  return sourceCode.getDeclaredVariables(declarator).filter(variableNamed(identifier?.name));
+}
+
+function variableReferences(variable: Scope.Variable): Scope.Reference[] {
+  return variable.references;
+}
+
+function reportHook(context: Rule.RuleContext, node: Node): void {
+  context.report({ node, messageId: 'noRenderHook' });
 }
 
 function collectHookImports(node: Rule.Node, context: Rule.RuleContext, bindings: HookBindings): void {
   if (node.type !== 'ImportDeclaration') {
     return;
   }
-  node.specifiers.forEach((specifier) => {
+  for (const specifier of node.specifiers) {
     const variables = context.sourceCode.getDeclaredVariables(specifier);
     if (isHookImport(specifier)) {
-      context.report({ node: specifier, messageId: 'noRenderHook' });
+      reportHook(context, specifier);
       bindings.hookVariables.push(...variables);
-      return;
+    } else {
+      bindings.importedObjectVariables.push(...variables);
     }
-    bindings.importedObjectVariables.push(...variables);
-  });
+  }
 }
 
 function reportHookReExports(node: Rule.Node, context: Rule.RuleContext): void {
   if (node.type !== 'ExportNamedDeclaration' || !node.source) {
     return;
   }
-  node.specifiers
-    .filter((specifier) => isHookReExport(specifier))
-    .forEach((specifier) => {
-      context.report({ node: specifier, messageId: 'noRenderHook' });
-    });
+  const hookReExports = node.specifiers.filter(isHookReExport);
+  for (const specifier of hookReExports) {
+    reportHook(context, specifier);
+  }
 }
 
 function hookMemberRead(identifier: Identifier): MemberExpression | undefined {
@@ -109,13 +120,13 @@ function hookPatternProperties(declarator: VariableDeclarator): AssignmentProper
 
 function reportHookMemberRead(member: MemberExpression, context: Rule.RuleContext): void {
   const call = callWithCallee(member, parentOf(member));
-  context.report({ node: call ?? member, messageId: 'noRenderHook' });
+  reportHook(context, call ?? member);
 }
 
 function reportHookDestructuring(declarator: VariableDeclarator, context: Rule.RuleContext): void {
-  hookPatternProperties(declarator).forEach((property) => {
-    context.report({ node: property, messageId: 'noRenderHook' });
-  });
+  for (const property of hookPatternProperties(declarator)) {
+    reportHook(context, property);
+  }
 }
 
 function aliasesOfHookMember(member: MemberExpression, sourceCode: SourceCode): Scope.Variable[] {
@@ -124,8 +135,12 @@ function aliasesOfHookMember(member: MemberExpression, sourceCode: SourceCode): 
   return isAliasDeclarator ? sourceCode.getDeclaredVariables(parent) : [];
 }
 
+function aliasVariablesOfPropertyIn(declarator: VariableDeclarator, sourceCode: SourceCode): (property: AssignmentProperty) => Scope.Variable[] {
+  return (property) => variablesNamed(sourceCode, declarator, boundIdentifier(property));
+}
+
 function aliasesOfHookDestructuring(declarator: VariableDeclarator, sourceCode: SourceCode): Scope.Variable[] {
-  return hookPatternProperties(declarator).flatMap((property) => variablesNamed(sourceCode, declarator, boundIdentifier(property)));
+  return hookPatternProperties(declarator).flatMap(aliasVariablesOfPropertyIn(declarator, sourceCode));
 }
 
 function referencedIdentifier({ identifier }: Scope.Reference): Identifier | undefined {
@@ -161,23 +176,25 @@ function aliasesOfHookRead({ member, declarator }: HookRead, sourceCode: SourceC
   ];
 }
 
+function aliasesOfHookReadIn(sourceCode: SourceCode): (hookRead: HookRead) => Scope.Variable[] {
+  return (hookRead) => aliasesOfHookRead(hookRead, sourceCode);
+}
+
 function reportHookCalls(variables: readonly Scope.Variable[], context: Rule.RuleContext): void {
-  variables
-    .flatMap((variable) => variable.references)
-    .forEach(({ identifier }) => {
-      const call = callWithCallee(identifier, parentOf(identifier));
-      if (call) {
-        context.report({ node: call, messageId: 'noRenderHook' });
-      }
-    });
+  for (const { identifier } of variables.flatMap(variableReferences)) {
+    const call = callWithCallee(identifier, parentOf(identifier));
+    if (call) {
+      reportHook(context, call);
+    }
+  }
 }
 
 function reportHookUsages(context: Rule.RuleContext, bindings: HookBindings): void {
-  const hookReads = bindings.importedObjectVariables.flatMap((variable) => variable.references).map((reference) => classifyHookRead(reference));
-  hookReads.forEach((hookRead) => {
+  const hookReads = bindings.importedObjectVariables.flatMap((variable) => variable.references).map(classifyHookRead);
+  for (const hookRead of hookReads) {
     reportHookRead(hookRead, context);
-  });
-  const aliasVariables = hookReads.flatMap((hookRead) => aliasesOfHookRead(hookRead, context.sourceCode));
+  }
+  const aliasVariables = hookReads.flatMap(aliasesOfHookReadIn(context.sourceCode));
   reportHookCalls([...bindings.hookVariables, ...aliasVariables], context);
 }
 
