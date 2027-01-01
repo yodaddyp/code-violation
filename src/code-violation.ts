@@ -38,7 +38,7 @@ async function requireReactPlugin(packageName: string): Promise<void> {
 }
 
 async function loadReactConfigs(): Promise<Linter.Config[]> {
-  await Promise.all(reactPluginPackages.map((packageName) => requireReactPlugin(packageName)));
+  await Promise.all(reactPluginPackages.map(requireReactPlugin));
   const [{ react }, { reactMarkup }, { testingLibrary }] = await Promise.all([
     import('./configs/react.ts'),
     import('./configs/react-markup.ts'),
