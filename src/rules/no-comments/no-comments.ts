@@ -50,13 +50,16 @@ export const noComments: Rule.RuleModule = {
       return isShebang || isTopOfFileReference || isDeprecatedAboveDeclaration;
     }
 
+    function isDisallowed(comment: Comment): boolean {
+      return !isAllowed(comment);
+    }
+
+    function reportDisallowedComment(comment: Comment): void {
+      context.report({ loc: comment.loc ?? sourceCode.ast.loc, messageId: 'noComments' });
+    }
+
     function reportDisallowedComments(): void {
-      sourceCode
-        .getAllComments()
-        .filter((comment) => !isAllowed(comment))
-        .forEach((comment) => {
-          context.report({ loc: comment.loc ?? sourceCode.ast.loc, messageId: 'noComments' });
-        });
+      sourceCode.getAllComments().filter(isDisallowed).forEach(reportDisallowedComment);
     }
 
     return {
