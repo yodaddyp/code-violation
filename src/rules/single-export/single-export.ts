@@ -179,6 +179,10 @@ function isNotExportedAsType(specifier: object): boolean {
   return !isExportedAsType(specifier);
 }
 
+function isTypeOnlySpecifierList(statement: ExportNamedDeclaration): boolean {
+  return isExportedAsType(statement) && !statement.declaration;
+}
+
 function isInterfaceDeclaration(node: SyntaxNode): boolean {
   return node.type === 'TSInterfaceDeclaration';
 }
@@ -303,7 +307,7 @@ function entriesOfStatement(scan: ScanContext, statement: Program['body'][number
   if (statement.type === 'ExportAllDeclaration') {
     return isExportedAsType(statement) ? [] : [sourceEntry(scan, statement, exportedName(statement))];
   }
-  if (statement.type === 'ExportNamedDeclaration' && !isExportedAsType(statement)) {
+  if (statement.type === 'ExportNamedDeclaration' && !isTypeOnlySpecifierList(statement)) {
     return [...specifierEntries(scan, statement), ...declarationEntries(scan, statement)];
   }
   return [];
