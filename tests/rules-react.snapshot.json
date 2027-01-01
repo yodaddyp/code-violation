@@ -544,6 +544,9 @@
   "code-violation/no-comments": [
     2
   ],
+  "code-violation/no-inline-array-callback": [
+    2
+  ],
   "code-violation/no-inline-regex": [
     2
   ],
@@ -2876,7 +2879,7 @@
     2
   ],
   "unicorn/no-array-callback-reference": [
-    2,
+    0,
     {
       "ignore": []
     }

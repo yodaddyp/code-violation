@@ -28,23 +28,27 @@ function promoteWarningToError(entry: Readonly<Linter.RuleEntry>): Linter.RuleEn
   return ['error', ...options];
 }
 
+function promotedRuleEntries([ruleId, entry]: readonly [string, Linter.RuleEntry | undefined]): [string, Linter.RuleEntry][] {
+  return entry === undefined ? [] : [[ruleId, isWarning(entry) ? promoteWarningToError(entry) : entry]];
+}
+
 function withWarningsAsErrors(config: Readonly<Linter.Config>): Linter.Config {
-  const rules = Object.fromEntries(
-    Object.entries(config.rules ?? {}).flatMap(([ruleId, entry]) =>
-      entry === undefined ? [] : [[ruleId, isWarning(entry) ? promoteWarningToError(entry) : entry]],
-    ),
-  );
+  const rules = Object.fromEntries(Object.entries(config.rules ?? {}).flatMap(promotedRuleEntries));
   return { ...config, rules };
 }
 
+const offRuleEntryWithPrefix =
+  (prefix: string) =>
+  (ruleName: string): [string, 'off'] => [`${prefix}${ruleName}`, 'off'];
+
 const eslintReactRulesTurnedOff: Linter.Config = {
-  rules: Object.fromEntries(reactHooksRulesThatEslintReactRepeats.map((ruleName) => [`@eslint-react/${ruleName}`, 'off'])),
+  rules: Object.fromEntries(reactHooksRulesThatEslintReactRepeats.map(offRuleEntryWithPrefix('@eslint-react/'))),
 };
 
 const sonarjsRulesThatReactPluginsRepeat = ['jsx-no-leaked-render', 'no-hook-setter-in-body'];
 
 const sonarjsRulesTurnedOff: Linter.Config = {
-  rules: Object.fromEntries(sonarjsRulesThatReactPluginsRepeat.map((ruleName) => [`sonarjs/${ruleName}`, 'off'])),
+  rules: Object.fromEntries(sonarjsRulesThatReactPluginsRepeat.map(offRuleEntryWithPrefix('sonarjs/'))),
 };
 
 const reactHooksRulesTurnedOn: Linter.Config = {
