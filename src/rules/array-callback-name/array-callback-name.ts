@@ -1,5 +1,6 @@
 import type { Rule } from 'eslint';
 import type { CallExpression, Node } from 'estree';
+import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
 import { arrayCallbackCall, type ArrayCallbackRole } from '../../array-callback-call.ts';
 import { propertyNameOf } from '../../property-name-of.ts';
 
@@ -13,6 +14,7 @@ interface NamingRule {
 const byPrefixPattern = /^by[A-Z]/;
 const unicornBooleanPrefixes = ['is', 'are', 'has', 'have', 'can', 'should', 'was', 'were', 'does', 'did', 'will', 'requires'];
 const conditionPrefixPattern = new RegExp(`^(?:where|${unicornBooleanPrefixes.join('|')})[A-Z]`, 'u');
+const factoryConditionPrefixPattern = /^where[A-Z]/;
 const toPrefixPattern = /^to[A-Z]/;
 const intoPrefixPattern = /^into[A-Z]/;
 
@@ -56,6 +58,15 @@ function checkedNameOf(callback: Node): string | undefined {
   return unwrapped.type === 'CallExpression' ? calleeNameOf(unwrapped) : referenceNameOf(unwrapped);
 }
 
+function isFactoryCall(callback: Node): boolean {
+  const unwrapped = withoutTypeScriptWrappers(callback);
+  return unwrapped.type === 'CallExpression' && boundFunctionOf(unwrapped) === undefined;
+}
+
+function prefixPatternOf(role: NamedRole, callback: Node): RegExp {
+  return role === 'where' && isFactoryCall(callback) ? factoryConditionPrefixPattern : namingRuleByRole[role].pattern;
+}
+
 export const arrayCallbackName: Rule.RuleModule = {
   meta: {
     type: 'suggestion',
@@ -69,9 +80,10 @@ export const arrayCallbackName: Rule.RuleModule = {
     },
   },
   create(context) {
+    const isArrayReceiver = arrayReceiverCheckOf(context);
     return {
       CallExpression(node) {
-        const arrayCall = arrayCallbackCall(node);
+        const arrayCall = arrayCallbackCall(node, isArrayReceiver);
         if (arrayCall === undefined) {
           return;
         }
@@ -83,9 +95,8 @@ export const arrayCallbackName: Rule.RuleModule = {
         if (name === undefined || builtInNamesAllowedAsCallback.has(name)) {
           return;
         }
-        const namingRule = namingRuleByRole[role];
-        if (!namingRule.pattern.test(name)) {
-          context.report({ node: callback, messageId: namingRule.messageId });
+        if (!prefixPatternOf(role, callback).test(name)) {
+          context.report({ node: callback, messageId: namingRuleByRole[role].messageId });
         }
       },
     };

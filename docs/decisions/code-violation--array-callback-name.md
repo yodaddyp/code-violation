@@ -2,6 +2,7 @@
 
 - **Rule:** `code-violation/array-callback-name`
 - **Source:** A custom rule of this repo.
+- **Why custom:** No existing rule checks a callback name by the array method that gets it. `unicorn/no-array-callback-reference` bans a named callback, the opposite of this rule. `unicorn/consistent-boolean-name` checks the name where a boolean is declared, not where it is passed. `@typescript-eslint/naming-convention` selects a name by its declaration kind, modifiers and type, not by the call that uses it. `id-match` applies one pattern to every identifier.
 - **Decision:** accepted
 - **Why:** A callback name shows its role at the call site. A chain reads like a sentence: `players.filter(whereTeam(teamId)).toSorted(byName).map(toRow)`.
 - **Options:** none
@@ -33,7 +34,11 @@ The rule ignores any other form, for example a conditional. `code-violation/no-i
 
 A built-in passes for every role. The allow list holds `Boolean`, `String` and `Number`. For example, `values.filter(Boolean)` and `values.map(Number)` pass.
 
-The rule uses method names only. It does not use type information. It has no autofix, because only the author can choose the name.
+The rule uses type information for the instance methods. It checks `users.map(...)` only when the type checker says the receiver is an array, a readonly array or a tuple. A generic receiver counts when its constraint is one of these. A union counts when every member is one of these. So `React.Children.map(children, renderChild)`, `_.filter(users, isActive)` and `Option.map(trimmed)` are not checked.
+
+When type information is not available, the rule checks no instance method. The static forms `Array.from`, `Object.groupBy` and `Map.groupBy` do not need type information. The rule checks them by name in all cases. `codeViolation()` turns on `parserOptions.projectService`, so type information is available in a consumer repo.
+
+The rule has no autofix, because only the author can choose the name.
 
 ## The prefixes
 
@@ -53,7 +58,11 @@ A condition callback returns a boolean. The repo names boolean functions with th
 
 The rule accepts these prefixes: `is`, `are`, `has`, `have`, `can`, `should`, `was`, `were`, `does`, `did`, `will` and `requires`. They are the default prefixes of `unicorn/consistent-boolean-name` in `eslint-plugin-unicorn` 81. The unicorn plugin does not export the list, so the rule holds a copy. Update the copy when the unicorn defaults change.
 
-`where` is for a factory that takes an argument. Example: `users.find(whereId(userId))`. A factory returns a function, not a boolean, so `unicorn/consistent-boolean-name` does not check it. The rule also accepts a plain `where` name, because it cannot tell a factory from a predicate without type information. `unicorn/consistent-boolean-name` then reports a boolean function with a `where` name, for example `whereActive`.
+`where` is for a factory that takes an argument. Example: `users.find(whereId(userId))`. A factory returns a function, not a boolean, so `unicorn/consistent-boolean-name` does not check it.
+
+A call as the callback is always a factory, so a call in a condition role must use `where`. `users.filter(isStatus('active'))` is reported. A `.bind(...)` call is not a factory, so `users.filter(isActive.bind(null))` passes.
+
+The rule also accepts a plain `where` name, because a name alone does not show whether it is a factory or a predicate. `unicorn/consistent-boolean-name` then reports a boolean function with a `where` name, for example `whereActive`.
 
 A module can have both a comparator and a factory for one field. Example: `byName` compares two users, and `whereName(name)` tests one user. The two names do not collide.
 

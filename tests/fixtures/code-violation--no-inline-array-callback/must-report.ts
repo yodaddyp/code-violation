@@ -15,7 +15,6 @@ declare const Map: { groupBy<T, K>(items: readonly T[], keyOf: (item: T) => K): 
 declare const targetId: string;
 declare const key: keyof User;
 declare const other: { id: string };
-declare const Option: { map<T, U>(callback: (value: T) => U): (value: T) => U };
 
 export const labels = users.map((user) => user.name.trim());
 export const hasLabel = labels.some(function hasLabel(label) {
@@ -39,7 +38,6 @@ export const foundIndex = users.findIndex((user) => user.id === targetId);
 export const foundLast = users.findLast((user) => user.id === targetId);
 export const foundLastIndex = users.findLastIndex((user) => user.id === targetId);
 export const reducedRight = prices.reduceRight((sum, price) => sum + price, 0);
-export const trimmed = Option.map((value: string) => value.trim());
 export const defaulted = users.map(({ id = '' }) => id);
 export const computed = users.map((user) => user[key]);
 export const otherId = users.map((user) => other.id);

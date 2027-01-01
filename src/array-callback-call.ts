@@ -1,4 +1,5 @@
 import type { CallExpression, Node } from 'estree';
+import type { ArrayReceiverCheck } from './array-receiver-check-of.ts';
 import { propertyNameOf } from './property-name-of.ts';
 
 export type ArrayCallbackRole = 'by' | 'where' | 'to' | 'into' | 'none';
@@ -44,7 +45,7 @@ function staticCallbackSiteOf(objectName: string, methodName: string): CallbackS
   return role === undefined ? undefined : { role, argumentIndex: secondArgumentIndex };
 }
 
-function callbackSiteOf(callee: Readonly<Node>): CallbackSite | undefined {
+function callbackSiteOf(callee: Readonly<Node>, isArrayReceiver: ArrayReceiverCheck): CallbackSite | undefined {
   if (callee.type !== 'MemberExpression') {
     return undefined;
   }
@@ -57,11 +58,11 @@ function callbackSiteOf(callee: Readonly<Node>): CallbackSite | undefined {
     return staticSite;
   }
   const role = instanceMethodRoles.get(methodName);
-  return role === undefined ? undefined : { role, argumentIndex: firstArgumentIndex };
+  return role === undefined || !isArrayReceiver(callee.object) ? undefined : { role, argumentIndex: firstArgumentIndex };
 }
 
-export function arrayCallbackCall(call: Readonly<CallExpression>): ArrayCallbackCall | undefined {
-  const site = callbackSiteOf(call.callee);
+export function arrayCallbackCall(call: Readonly<CallExpression>, isArrayReceiver: ArrayReceiverCheck): ArrayCallbackCall | undefined {
+  const site = callbackSiteOf(call.callee, isArrayReceiver);
   const callback = site === undefined ? undefined : call.arguments.at(site.argumentIndex);
   return site === undefined || callback === undefined ? undefined : { callback, role: site.role };
 }

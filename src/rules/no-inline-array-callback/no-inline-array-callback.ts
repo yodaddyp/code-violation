@@ -1,5 +1,6 @@
 import type { Rule } from 'eslint';
 import type { ArrowFunctionExpression, FunctionExpression, Node, Pattern, Property, RestElement } from 'estree';
+import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
 import { arrayCallbackCall } from '../../array-callback-call.ts';
 
 const noInlineArrayCallbackMessage =
@@ -69,9 +70,10 @@ export const noInlineArrayCallback: Rule.RuleModule = {
     messages: { noInlineArrayCallback: noInlineArrayCallbackMessage },
   },
   create(context) {
+    const isArrayReceiver = arrayReceiverCheckOf(context);
     return {
       CallExpression(node) {
-        const arrayCall = arrayCallbackCall(node);
+        const arrayCall = arrayCallbackCall(node, isArrayReceiver);
         const isReportedCallback =
           arrayCall !== undefined && isInlineFunction(arrayCall.callback) && !isAllowedCallback(arrayCall.callback);
         if (isReportedCallback) {

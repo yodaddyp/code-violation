@@ -12,6 +12,7 @@ declare function statusIs(status: string): (user: User) => boolean;
 declare function adminUser(user: User): boolean;
 declare function lastActive(user: User): boolean;
 declare function positive(value: number): boolean;
+declare function isStatus(status: string): (user: User) => boolean;
 
 export const activeUsers = users.filter(activeUser);
 export const activeByMember = users.filter(statuses.active);
@@ -26,3 +27,4 @@ export const wrappedInAssertion = users.filter(activeUser as (user: User) => boo
 export const wrappedInNonNull = users.filter(activeUser!);
 export const wrappedInSatisfies = users.filter(activeUser satisfies (user: User) => boolean);
 export const boundPredicate = users.filter(activeUser.bind(null));
+export const factoryWithBooleanPrefix = users.filter(isStatus('active'));
