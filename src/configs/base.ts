@@ -63,6 +63,7 @@ const customRules = {
     'code-violation/no-inline-array-callback': 'error',
     'code-violation/no-inline-regex': 'error',
     'code-violation/no-type-assertion': 'error',
+    'code-violation/no-undefined-pass-through': 'error',
     'code-violation/single-export': ['error', { style: 'named' }],
   },
 } satisfies Linter.Config;

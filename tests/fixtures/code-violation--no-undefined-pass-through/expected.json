@@ -1,0 +1,8 @@
+{
+  "message": "Do not pass undefined through by hand. Use optional chaining, for example `x?.f()`, when the value reads a property or calls a method of `x`. Otherwise use `x && f(x)` only when `x` can never be `0`, `\"\"`, `false` or `null`.",
+  "lines": [
+    8,
+    9,
+    12
+  ]
+}
