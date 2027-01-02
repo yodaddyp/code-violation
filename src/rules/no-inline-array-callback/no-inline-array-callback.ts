@@ -3,6 +3,7 @@ import type { ArrowFunctionExpression, FunctionExpression, Node, Pattern, Proper
 import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
 import { arrayCallbackCall, type ArrayCallbackCall } from '../../array-callback-call.ts';
 import { isNodeOfType } from '../../is-node-of-type.ts';
+import { propertyNameOf } from '../../property-name-of.ts';
 import type { SyntaxNode } from '../../is-syntax-node.ts';
 import { staticKeyNameOf } from '../../static-key-name-of.ts';
 import { toCandidateCallbacks } from '../../to-candidate-callbacks.ts';
@@ -27,7 +28,7 @@ function hasJsxBody(arrow: ArrowFunctionExpression): boolean {
 function isPropertyOf(node: SyntaxNode, objectName: string): boolean {
   return (
     isNodeOfType(node, 'MemberExpression') &&
-    staticKeyNameOf({ key: node.property, computed: node.computed }) !== undefined &&
+    propertyNameOf(node) !== undefined &&
     node.object.type === 'Identifier' &&
     node.object.name === objectName
   );
