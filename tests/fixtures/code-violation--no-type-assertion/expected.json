@@ -1,0 +1,7 @@
+{
+  "message": "Do not use a type cast. Write a type guard, annotate the const, use satisfies, or parse the value.",
+  "lines": [
+    3,
+    3
+  ]
+}
