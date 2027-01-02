@@ -3,13 +3,14 @@ import type { ArrowFunctionExpression, FunctionExpression, Node, Pattern, Proper
 import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
 import { arrayCallbackCall, type ArrayCallbackCall } from '../../array-callback-call.ts';
 import { isNodeOfType } from '../../is-node-of-type.ts';
+import { propertyNameOf } from '../../property-name-of.ts';
 import type { SyntaxNode } from '../../is-syntax-node.ts';
 import { toCandidateCallbacks } from '../../to-candidate-callbacks.ts';
 import { transparentWrapperTypes } from '../../transparent-wrapper-types.ts';
 import { withoutWrappers } from '../../without-wrappers.ts';
 
 const noInlineArrayCallbackMessage =
-  "Do not write a function inside an array method call. Pass a named function, for example users.filter(isActive).map(toName). If the function needs an outer value, name a function that returns it, for example users.filter(whereNotIn(selectedIds)). To render a list, an arrow that returns one JSX element is allowed.";
+  'Do not write a function inside an array method call. Pass a named function, for example users.filter(isActive).map(toName). If the function needs an outer value, name a function that returns it, for example users.filter(whereNotIn(selectedIds)). To render a list, an arrow that returns one JSX element is allowed.';
 
 const jsxBodyTypes: ReadonlySet<string> = new Set(['JSXElement', 'JSXFragment']);
 
@@ -26,8 +27,7 @@ function hasJsxBody(arrow: ArrowFunctionExpression): boolean {
 function isPropertyOf(node: SyntaxNode, objectName: string): boolean {
   return (
     isNodeOfType(node, 'MemberExpression') &&
-    !node.computed &&
-    node.property.type === 'Identifier' &&
+    propertyNameOf(node) !== undefined &&
     node.object.type === 'Identifier' &&
     node.object.name === objectName
   );

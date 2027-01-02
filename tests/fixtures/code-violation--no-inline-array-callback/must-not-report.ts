@@ -30,6 +30,7 @@ declare const Map: { groupBy<T, K>(items: readonly T[], keyOf: (item: T) => K): 
 export const activeNames = users.filter(isActive).map(toName);
 export const freeUsers = users.filter(whereNotIn(selectedIds));
 export const ids = users.map((user) => user.id);
+export const stringKeyNames = users.map((user) => user['name']);
 export const names = users.map(({ name }) => name);
 export const chainedIds = users.map((user) => user?.id);
 export const sorted = users.toSorted(byName);

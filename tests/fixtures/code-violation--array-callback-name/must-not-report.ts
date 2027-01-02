@@ -61,3 +61,4 @@ export const namesByNonNull = users.map(toName!);
 export const namesBySatisfies = users.map(toName satisfies (user: User) => string);
 export const sortedByBoundMember = users.toSorted(comparators.byName.bind(comparators));
 export const activeByOptionalMember = users.filter(rules?.isActive);
+export const boundBooleanPredicate = users.filter(isActive.bind(null));
