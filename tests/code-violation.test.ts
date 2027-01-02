@@ -251,7 +251,7 @@ describe('codeViolation()', () => {
     );
   });
 
-  it('resolves the same rules as the React test file snapshot for a test tsx file', async () => {
+  it('applies the Testing Library rules to a test tsx file', async () => {
     await expectResolvedRulesToMatchSnapshot(
       { react: true },
       path.join(repositoryRoot, 'src', 'component.test.tsx'),
