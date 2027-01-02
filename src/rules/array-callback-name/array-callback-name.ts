@@ -103,7 +103,7 @@ export const arrayCallbackName: Rule.RuleModule = {
     type: 'suggestion',
     schema: [],
     messages: {
-      nameSortCallback: 'Name a sort callback with the by prefix, for example users.toSorted(byName).',
+      nameSortCallback: 'Name a sort or grouping callback with the by prefix, for example users.toSorted(byName) or Object.groupBy(users, byRole).',
       nameConditionCallback:
         "Name a condition callback with a boolean prefix such as is or has, or name a factory with the where prefix, for example users.filter(isActive) or users.filter(whereStatus('active')).",
       nameMappingCallback: 'Name a mapping callback with the to prefix, for example users.map(toName).',

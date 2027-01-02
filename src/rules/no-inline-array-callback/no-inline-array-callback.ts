@@ -3,8 +3,8 @@ import type { ArrowFunctionExpression, FunctionExpression, Node, Pattern, Proper
 import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
 import { arrayCallbackCall, type ArrayCallbackCall } from '../../array-callback-call.ts';
 import { isNodeOfType } from '../../is-node-of-type.ts';
-import { propertyNameOf } from '../../property-name-of.ts';
 import type { SyntaxNode } from '../../is-syntax-node.ts';
+import { staticKeyNameOf } from '../../static-key-name-of.ts';
 import { toCandidateCallbacks } from '../../to-candidate-callbacks.ts';
 import { transparentWrapperTypes } from '../../transparent-wrapper-types.ts';
 import { withoutWrappers } from '../../without-wrappers.ts';
@@ -27,7 +27,7 @@ function hasJsxBody(arrow: ArrowFunctionExpression): boolean {
 function isPropertyOf(node: SyntaxNode, objectName: string): boolean {
   return (
     isNodeOfType(node, 'MemberExpression') &&
-    propertyNameOf(node) !== undefined &&
+    staticKeyNameOf({ key: node.property, computed: node.computed }) !== undefined &&
     node.object.type === 'Identifier' &&
     node.object.name === objectName
   );
@@ -43,7 +43,7 @@ function singlePropertyOf(pattern: Pattern): Property | RestElement | undefined 
 
 function valueNameOfSingleProperty(pattern: Pattern): string | undefined {
   const property = singlePropertyOf(pattern);
-  const value = property?.type === 'Property' && !property.computed && property.key.type === 'Identifier' ? property.value : undefined;
+  const value = property?.type === 'Property' && staticKeyNameOf(property) !== undefined ? property.value : undefined;
   return value?.type === 'Identifier' ? value.name : undefined;
 }
 

@@ -1,5 +1,5 @@
 {
-  "message": "Name a sort callback with the by prefix, for example users.toSorted(byName).",
+  "message": "Name a sort or grouping callback with the by prefix, for example users.toSorted(byName) or Object.groupBy(users, byRole).",
   "lines": [
     16,
     17,

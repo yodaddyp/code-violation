@@ -32,6 +32,7 @@ export const freeUsers = users.filter(whereNotIn(selectedIds));
 export const ids = users.map((user) => user.id);
 export const stringKeyNames = users.map((user) => user['name']);
 export const names = users.map(({ name }) => name);
+export const quotedKeyNames = users.map(({ 'name': name }) => name);
 export const chainedIds = users.map((user) => user?.id);
 export const sorted = users.toSorted(byName);
 export const total = prices.reduce(sumPrices, 0);
