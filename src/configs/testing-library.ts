@@ -1,7 +1,7 @@
 import testingLibraryPlugin from 'eslint-plugin-testing-library';
 import { defineConfig } from 'eslint/config';
 
-const testFiles = ['**/*.test.tsx', '**/*.spec.tsx'];
+const testFiles = ['**/*.test.tsx', '**/*.spec.tsx', '**/__tests__/**/*.tsx'];
 
 export const testingLibrary = defineConfig({
   files: testFiles,
