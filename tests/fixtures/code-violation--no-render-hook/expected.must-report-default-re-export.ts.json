@@ -1,0 +1,4 @@
+{
+  "message": "Do not test a hook on its own with renderHook. Render the component that uses the hook, then assert what the user sees.",
+  "lines": [1]
+}
