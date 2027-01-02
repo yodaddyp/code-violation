@@ -251,28 +251,15 @@ describe('codeViolation()', () => {
     );
   });
 
-  it('applies the Testing Library rules to a test tsx file', async () => {
-    await expectResolvedRulesToMatchSnapshot(
-      { react: true },
-      path.join(repositoryRoot, 'src', 'component.test.tsx'),
-      reactTestFileSnapshotPath,
-    );
-  });
-
-  it('applies the Testing Library rules to a spec tsx file', async () => {
-    await expectResolvedRulesToMatchSnapshot(
-      { react: true },
-      path.join(repositoryRoot, 'src', 'component.spec.tsx'),
-      reactTestFileSnapshotPath,
-    );
-  });
-
-  it('applies the Testing Library rules to a tsx file in a __tests__ folder', async () => {
-    await expectResolvedRulesToMatchSnapshot(
-      { react: true },
-      path.join(repositoryRoot, 'src', '__tests__', 'component.tsx'),
-      reactTestFileSnapshotPath,
-    );
+  it.each([
+    { title: 'applies the Testing Library rules to a test tsx file', file: 'src/component.test.tsx' },
+    { title: 'applies the Testing Library rules to a spec tsx file', file: 'src/component.spec.tsx' },
+    {
+      title: 'applies the Testing Library rules to a tsx file in a __tests__ folder',
+      file: 'src/__tests__/component.tsx',
+    },
+  ])('$title', async ({ file }) => {
+    await expectResolvedRulesToMatchSnapshot({ react: true }, path.join(repositoryRoot, file), reactTestFileSnapshotPath);
   });
 
   describe.each(readdirSync(fixturesDirectory))('%s', (folderName) => {
