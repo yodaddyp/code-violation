@@ -1,3 +1,3 @@
 import { render as renderHook } from '@testing-library/react';
 
-export const renamedRender = renderHook(() => 1);
+export const renamedRender = renderHook(null);

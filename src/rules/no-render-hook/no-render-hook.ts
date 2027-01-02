@@ -45,8 +45,13 @@ function isHookProperty(member: MemberExpression): boolean {
   return isHookKey(member.property, member.computed);
 }
 
+function isNode(value: unknown): value is Node {
+  return typeof value === 'object' && value !== null && 'type' in value && typeof value.type === 'string';
+}
+
 function parentOf(node: Readonly<{ type: string }>): Node | undefined {
-  return (node as Rule.Node).parent ?? undefined;
+  const parent = 'parent' in node ? node.parent : undefined;
+  return isNode(parent) ? parent : undefined;
 }
 
 function callWithCallee(callee: unknown, parent: Node | undefined): CallExpression | undefined {

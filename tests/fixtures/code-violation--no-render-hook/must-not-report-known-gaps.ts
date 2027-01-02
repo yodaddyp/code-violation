@@ -8,7 +8,7 @@ export const importActualCall = async () => (await vi.importActual('@testing-lib
 export const requireActualCall = jest.requireActual('@testing-library/react').renderHook(() => 4);
 const movedLibrary = rtl;
 export const movedCall = movedLibrary.renderHook(() => 5);
-let assignedHook: typeof rtl.render;
+let assignedHook: typeof rtl.renderHook;
 ({ renderHook: assignedHook } = rtl);
 export const assignedCall = assignedHook(() => 6);
 const { ...restLibrary } = rtl;
