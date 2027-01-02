@@ -9,6 +9,7 @@ import { repositoryRoot } from './repository-root.ts';
 const fixturesDirectory = path.join(repositoryRoot, 'tests', 'fixtures');
 const snapshotPath = path.join(repositoryRoot, 'tests', 'rules.snapshot.json');
 const reactSnapshotPath = path.join(repositoryRoot, 'tests', 'rules-react.snapshot.json');
+const reactTestFileSnapshotPath = path.join(repositoryRoot, 'tests', 'rules-react-test-file.snapshot.json');
 
 const pluginPrefixes: Record<string, string> = {
   eslint: '',
@@ -248,6 +249,17 @@ describe('codeViolation()', () => {
       path.join(repositoryRoot, 'src', 'component.tsx'),
       reactSnapshotPath,
     );
+  });
+
+  it.each([
+    { title: 'applies the Testing Library rules to a test tsx file', file: 'src/component.test.tsx' },
+    { title: 'applies the Testing Library rules to a spec tsx file', file: 'src/component.spec.tsx' },
+    {
+      title: 'applies the Testing Library rules to a tsx file in a __tests__ folder',
+      file: 'src/__tests__/component.tsx',
+    },
+  ])('$title', async ({ file }) => {
+    await expectResolvedRulesToMatchSnapshot({ react: true }, path.join(repositoryRoot, file), reactTestFileSnapshotPath);
   });
 
   describe.each(readdirSync(fixturesDirectory))('%s', (folderName) => {
