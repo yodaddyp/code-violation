@@ -1,0 +1,8 @@
+{
+  "message": "Do not pass undefined through by hand. Use optional chaining, for example `x?.name` or `x?.f()`. The type of `x` does not include null, so the result stays the same.",
+  "lines": [
+    13,
+    14,
+    15
+  ]
+}

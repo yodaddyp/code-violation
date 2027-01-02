@@ -556,6 +556,9 @@
   "code-violation/no-type-assertion": [
     2
   ],
+  "code-violation/no-undefined-pass-through": [
+    2
+  ],
   "code-violation/single-export": [
     2,
     {
