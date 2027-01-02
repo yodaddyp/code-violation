@@ -4,7 +4,7 @@ import { defineConfig } from 'eslint/config';
 import sonarjs from 'eslint-plugin-sonarjs';
 import unicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
-import { codeViolationPlugin } from '../utils/code-violation-plugin.ts';
+import { codeViolationPlugin } from './code-violation-plugin.ts';
 
 const rulesWithSonarjsDuplicate = {
   'no-delete-var': 'off',
