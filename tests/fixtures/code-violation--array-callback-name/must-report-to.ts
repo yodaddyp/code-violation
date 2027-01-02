@@ -24,3 +24,12 @@ export const arrayFromFactory = Array.from(users, labelOf('name'));
 export const namesByAssertion = users.map(<Mapper>userLabel);
 export const namesByInstantiation = users.map(labelOfValue<User>);
 export const shadowedGlobal = users.map(encodeURIComponent);
+export class Formatter {
+  format(user: User): string {
+    return user.name;
+  }
+
+  all(): string[] {
+    return users.map(this.format);
+  }
+}

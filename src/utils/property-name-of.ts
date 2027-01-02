@@ -1,12 +1,6 @@
 import type { MemberExpression } from 'estree';
-
-function stringKeyOf(key: Readonly<MemberExpression['property']>): string | undefined {
-  return key.type === 'Literal' && typeof key.value === 'string' ? key.value : undefined;
-}
+import { staticKeyNameOf } from './static-key-name-of.ts';
 
 export function propertyNameOf({ computed, property }: Readonly<MemberExpression>): string | undefined {
-  if (computed) {
-    return stringKeyOf(property);
-  }
-  return property.type === 'Identifier' ? property.name : undefined;
+  return staticKeyNameOf({ key: property, computed });
 }

@@ -25,12 +25,12 @@ The prefix must be followed by an upper-case letter. Examples: `byName`, `isActi
 The rule checks these forms:
 
 - An identifier. `users.toSorted(byName)` checks `byName`.
-- A member. `users.toSorted(comparators.byName)` checks `byName`. A string key is a static name, so `users.toSorted(comparators['byName'])` also checks `byName`.
+- A member. `users.toSorted(comparators.byName)` checks `byName`. A string key is a static name, so `users.toSorted(comparators['byName'])` also checks `byName`. A template literal key with no expressions is a string key, so ``users.toSorted(comparators[`byName`])`` also checks `byName`.
 - A factory call. `users.find(whereId(userId))` checks `whereId`.
 - A bound function. `users.map(toName.bind(null))` checks `toName`, not `bind`.
 - A TypeScript wrapper. The rule removes `as`, `!`, `satisfies`, an angle-bracket type assertion and type arguments before the check. `users.filter(activeUser as Predicate)`, `users.map(<Mapper>userName)` and `users.map(userName<User>)` check `activeUser` and `userName`.
 - An optional member. `users.filter(rules?.isActive)` checks `isActive`.
-- A choice between functions. `users.filter(showActive ? isActive : isInactive)` checks `isActive` and `isInactive`. `users.filter(isCustomMatch ?? isActive)` and the same form with `||` check both names. The rule reports each branch that has the wrong prefix.
+- A choice between functions. `users.filter(showActive ? isActive : isInactive)` checks `isActive` and `isInactive`. `users.filter(isCustomMatch ?? isActive)` and the same form with `||` check both names. The rule reports each branch that has the wrong prefix. `users.filter(filterSettings && isInactive)` checks only `isInactive`. An `&&` expression can give a function only from its right side, because a falsy left side is not a function.
 
 The rule ignores a callback that has no static name:
 
@@ -88,6 +88,8 @@ When a condition needs an outer value, use a `where` factory. Name the field and
 ## Known limits
 
 The rule checks the name at the call. It does not check where the function is defined. A function that has a `by` name can still do something else. The author must keep each name true.
+
+The rule does not check a spread argument, for example `users.filter(...callbacks)`. The rule cannot know which element of the spread becomes the callback, so it cannot choose the role to check. This false negative is accepted.
 
 The rule does not check a function that is declared only in another file with `declare`, for example an ambient `declare function userName(user: User): string` in a `.d.ts` file. The scope manager sees no declaration in the current file, so the rule reads the name as a built-in. An imported function has a declaration in the file, so the rule checks it. This false negative is accepted. A list of built-in names would need an update for each new global, and it would still miss globals from other environments.
 

@@ -1,15 +1,17 @@
 import type { Rule } from 'eslint';
 import type { ArrowFunctionExpression, FunctionExpression, Node, Pattern, Property, RestElement } from 'estree';
 import { arrayReceiverCheckOf } from '../../utils/array-receiver-check-of.ts';
-import { arrayCallbackCall } from '../../utils/array-callback-call.ts';
+import { arrayCallbackCall, type ArrayCallbackCall } from '../../utils/array-callback-call.ts';
 import { isNodeOfType } from '../../utils/is-node-of-type.ts';
+import { propertyNameOf } from '../../utils/property-name-of.ts';
 import type { SyntaxNode } from '../../utils/is-syntax-node.ts';
+import { staticKeyNameOf } from '../../utils/static-key-name-of.ts';
 import { toCandidateCallbacks } from '../../utils/to-candidate-callbacks.ts';
 import { transparentWrapperTypes } from '../../utils/transparent-wrapper-types.ts';
 import { withoutWrappers } from '../../utils/without-wrappers.ts';
 
 const noInlineArrayCallbackMessage =
-  "Do not write a function inside an array method call. Pass a named function, for example users.filter(isActive).map(toName). If the function needs an outer value, name a function that returns it, for example users.filter(whereNotIn(selectedIds)). To render a list, an arrow that returns one JSX element is allowed.";
+  'Do not write a function inside an array method call. Pass a named function, for example users.filter(isActive).map(toName). If the function needs an outer value, name a function that returns it, for example users.filter(whereNotIn(selectedIds)). To render a list, an arrow that returns one JSX element is allowed.';
 
 const jsxBodyTypes: ReadonlySet<string> = new Set(['JSXElement', 'JSXFragment']);
 
@@ -26,8 +28,7 @@ function hasJsxBody(arrow: ArrowFunctionExpression): boolean {
 function isPropertyOf(node: SyntaxNode, objectName: string): boolean {
   return (
     isNodeOfType(node, 'MemberExpression') &&
-    !node.computed &&
-    node.property.type === 'Identifier' &&
+    propertyNameOf(node) !== undefined &&
     node.object.type === 'Identifier' &&
     node.object.name === objectName
   );
@@ -43,7 +44,7 @@ function singlePropertyOf(pattern: Pattern): Property | RestElement | undefined 
 
 function valueNameOfSingleProperty(pattern: Pattern): string | undefined {
   const property = singlePropertyOf(pattern);
-  const value = property?.type === 'Property' && !property.computed && property.key.type === 'Identifier' ? property.value : undefined;
+  const value = property?.type === 'Property' && staticKeyNameOf(property) !== undefined ? property.value : undefined;
   return value?.type === 'Identifier' ? value.name : undefined;
 }
 
@@ -60,8 +61,16 @@ function isOneStepPluck(arrow: ArrowFunctionExpression): boolean {
   return valueName !== undefined && isNodeOfType(body, 'Identifier') && body.name === valueName;
 }
 
-function isAllowedCallback(callback: InlineFunction): boolean {
-  return callback.type === 'ArrowFunctionExpression' && (hasJsxBody(callback) || isOneStepPluck(callback));
+function isMapperOrKeyFunction({ role, isKeyFunction }: ArrayCallbackCall): boolean {
+  return role === 'to' || isKeyFunction;
+}
+
+function isAllowedPluck(arrow: ArrowFunctionExpression, arrayCall: ArrayCallbackCall): boolean {
+  return isMapperOrKeyFunction(arrayCall) && isOneStepPluck(arrow);
+}
+
+function isAllowedCallback(callback: InlineFunction, arrayCall: ArrayCallbackCall): boolean {
+  return callback.type === 'ArrowFunctionExpression' && (hasJsxBody(callback) || isAllowedPluck(callback, arrayCall));
 }
 
 export const noInlineArrayCallback: Rule.RuleModule = {
@@ -79,7 +88,7 @@ export const noInlineArrayCallback: Rule.RuleModule = {
           return;
         }
         for (const callback of toCandidateCallbacks(arrayCall.callback)) {
-          if (isInlineFunction(callback) && !isAllowedCallback(callback)) {
+          if (isInlineFunction(callback) && !isAllowedCallback(callback, arrayCall)) {
             context.report({ node: callback, messageId: 'noInlineArrayCallback' });
           }
         }
