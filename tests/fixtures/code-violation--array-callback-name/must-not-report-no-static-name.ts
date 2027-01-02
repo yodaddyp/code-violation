@@ -9,3 +9,5 @@ declare const selectedField: string;
 
 export const inlineFunctionIsLeftToNoInlineArrayCallback = users.filter((user) => user.active);
 export const dynamicKeyHasNoNameToCheck = users.toSorted(comparatorsByField[selectedField]);
+export const templateKeyWithExpression = users.toSorted(comparatorsByField[`by${selectedField}`]);
+export const numericKey = users.toSorted(comparatorsByField[0]);

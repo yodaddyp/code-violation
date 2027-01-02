@@ -1,6 +1,7 @@
 interface User {
   id: string;
   name: string;
+  score: number;
   address: { city: string };
 }
 
@@ -62,3 +63,4 @@ export const fallbackOrInline = users.map(custom || ((user) => user.name.trim())
 export const templateKeyAccess = users[`map`]((user) => user.name.trim());
 export const namedUsers = users.filter((user) => user.name);
 export const someNamed = users.some(({ name }) => name);
+export const scoreOrder = users.toSorted((user) => user.score);

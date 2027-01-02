@@ -90,7 +90,7 @@ function whereMisnamedAs(role: NamedRole, context: Readonly<Rule.RuleContext>): 
   const isUndeclaredInFile = whereUndeclaredInFile(context);
   return function isMisnamed(callback) {
     const name = checkedNameOf(callback);
-    return name !== undefined && !isUndeclaredInFile(callback) && !prefixPatternOf(role, callback).test(name);
+    return name !== undefined && !prefixPatternOf(role, callback).test(name) && !isUndeclaredInFile(callback);
   };
 }
 

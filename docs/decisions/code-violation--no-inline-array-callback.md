@@ -55,6 +55,6 @@ A block body, or any logic before the JSX, is still reported. When an item needs
 
 ## The pluck exemption
 
-An arrow that reads one property is allowed. Examples are `(user) => user.id` and `({ id }) => id`. A named function for this step only repeats the property name. The exemption applies only to a mapper, such as `map`, or a key function, such as `Object.groupBy`. A predicate such as `users.filter((user) => user.active)` is reported, because a name such as `isActive` states a condition that `user.active` does not. A wrapper on the property read keeps it a pluck, so `(user) => user.id!` and `(user) => user.id as string` are allowed.
+An arrow that reads one property is allowed. Examples are `(user) => user.id` and `({ id }) => id`. A named function for this step only repeats the property name. The exemption applies only to a mapper, such as `map`, or a key function, such as `Object.groupBy`. A sort comparator such as `users.toSorted((user) => user.score)` is reported, because it reads only its first argument and gives a wrong sort order. A predicate such as `users.filter((user) => user.active)` is reported, because a name such as `isActive` states a condition that `user.active` does not. A wrapper on the property read keeps it a pluck, so `(user) => user.id!` and `(user) => user.id as string` are allowed.
 
 A tuple such as `(entry) => [entry.code, entry.label]` is not a pluck. It builds a new value, so the rule reports it.

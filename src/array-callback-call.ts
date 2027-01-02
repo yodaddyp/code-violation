@@ -7,11 +7,13 @@ export type ArrayCallbackRole = 'by' | 'where' | 'to' | 'into' | 'none';
 export interface ArrayCallbackCall {
   readonly callback: Node;
   readonly role: ArrayCallbackRole;
+  readonly isKeyFunction: boolean;
 }
 
 interface CallbackSite {
   readonly role: ArrayCallbackRole;
   readonly argumentIndex: number;
+  readonly isKeyFunction: boolean;
 }
 
 interface MethodReference {
@@ -23,11 +25,15 @@ const firstArgumentIndex = 0;
 const secondArgumentIndex = 1;
 
 function instanceSite(role: ArrayCallbackRole): CallbackSite {
-  return { role, argumentIndex: firstArgumentIndex };
+  return { role, argumentIndex: firstArgumentIndex, isKeyFunction: false };
 }
 
 function staticSite(role: ArrayCallbackRole): CallbackSite {
-  return { role, argumentIndex: secondArgumentIndex };
+  return { role, argumentIndex: secondArgumentIndex, isKeyFunction: false };
+}
+
+function staticKeyFunctionSite(): CallbackSite {
+  return { role: 'by', argumentIndex: secondArgumentIndex, isKeyFunction: true };
 }
 
 const instanceMethodSites: ReadonlyMap<string, CallbackSite> = new Map([
@@ -48,8 +54,8 @@ const instanceMethodSites: ReadonlyMap<string, CallbackSite> = new Map([
 ]);
 
 const staticMethodSites: ReadonlyMap<string, CallbackSite> = new Map([
-  ['Object.groupBy', staticSite('by')],
-  ['Map.groupBy', staticSite('by')],
+  ['Object.groupBy', staticKeyFunctionSite()],
+  ['Map.groupBy', staticKeyFunctionSite()],
   ['Array.from', staticSite('to')],
 ]);
 
@@ -76,9 +82,9 @@ function callbackSiteOf(callee: Readonly<Node>, isArrayReceiver: ArrayReceiverCh
   return method && (staticCallbackSiteOf(method) ?? instanceCallbackSiteOf(method, isArrayReceiver));
 }
 
-function callbackAt(call: Readonly<CallExpression>, { role, argumentIndex }: CallbackSite): ArrayCallbackCall | undefined {
+function callbackAt(call: Readonly<CallExpression>, { role, argumentIndex, isKeyFunction }: CallbackSite): ArrayCallbackCall | undefined {
   const argument = call.arguments.at(argumentIndex);
-  return argument && { callback: argument, role };
+  return argument && { callback: argument, role, isKeyFunction };
 }
 
 export function arrayCallbackCall(call: Readonly<CallExpression>, isArrayReceiver: ArrayReceiverCheck): ArrayCallbackCall | undefined {

@@ -1,7 +1,7 @@
 import type { Rule } from 'eslint';
 import type { ArrowFunctionExpression, FunctionExpression, Node, Pattern, Property, RestElement } from 'estree';
 import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
-import { arrayCallbackCall, type ArrayCallbackRole } from '../../array-callback-call.ts';
+import { arrayCallbackCall, type ArrayCallbackCall } from '../../array-callback-call.ts';
 import { isNodeOfType } from '../../is-node-of-type.ts';
 import type { SyntaxNode } from '../../is-syntax-node.ts';
 import { toCandidateCallbacks } from '../../to-candidate-callbacks.ts';
@@ -12,8 +12,6 @@ const noInlineArrayCallbackMessage =
   "Do not write a function inside an array method call. Pass a named function, for example users.filter(isActive).map(toName). If the function needs an outer value, name a function that returns it, for example users.filter(whereNotIn(selectedIds)). To render a list, an arrow that returns one JSX element is allowed.";
 
 const jsxBodyTypes: ReadonlySet<string> = new Set(['JSXElement', 'JSXFragment']);
-
-const keyOrValueRoles: ReadonlySet<ArrayCallbackRole> = new Set(['to', 'by']);
 
 type InlineFunction = ArrowFunctionExpression | FunctionExpression;
 
@@ -62,12 +60,16 @@ function isOneStepPluck(arrow: ArrowFunctionExpression): boolean {
   return valueName !== undefined && isNodeOfType(body, 'Identifier') && body.name === valueName;
 }
 
-function isAllowedPluck(arrow: ArrowFunctionExpression, role: ArrayCallbackRole): boolean {
-  return keyOrValueRoles.has(role) && isOneStepPluck(arrow);
+function isMapperOrKeyFunction({ role, isKeyFunction }: ArrayCallbackCall): boolean {
+  return role === 'to' || isKeyFunction;
 }
 
-function isAllowedCallback(callback: InlineFunction, role: ArrayCallbackRole): boolean {
-  return callback.type === 'ArrowFunctionExpression' && (hasJsxBody(callback) || isAllowedPluck(callback, role));
+function isAllowedPluck(arrow: ArrowFunctionExpression, arrayCall: ArrayCallbackCall): boolean {
+  return isMapperOrKeyFunction(arrayCall) && isOneStepPluck(arrow);
+}
+
+function isAllowedCallback(callback: InlineFunction, arrayCall: ArrayCallbackCall): boolean {
+  return callback.type === 'ArrowFunctionExpression' && (hasJsxBody(callback) || isAllowedPluck(callback, arrayCall));
 }
 
 export const noInlineArrayCallback: Rule.RuleModule = {
@@ -85,7 +87,7 @@ export const noInlineArrayCallback: Rule.RuleModule = {
           return;
         }
         for (const callback of toCandidateCallbacks(arrayCall.callback)) {
-          if (isInlineFunction(callback) && !isAllowedCallback(callback, arrayCall.role)) {
+          if (isInlineFunction(callback) && !isAllowedCallback(callback, arrayCall)) {
             context.report({ node: callback, messageId: 'noInlineArrayCallback' });
           }
         }
