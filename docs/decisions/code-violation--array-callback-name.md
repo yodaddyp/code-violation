@@ -25,7 +25,7 @@ The prefix must be followed by an upper-case letter. Examples: `byName`, `isActi
 The rule checks these forms:
 
 - An identifier. `users.toSorted(byName)` checks `byName`.
-- A member. `users.toSorted(comparators.byName)` checks `byName`. A string key is a static name, so `users.toSorted(comparators['byName'])` also checks `byName`.
+- A member. `users.toSorted(comparators.byName)` checks `byName`. A string key is a static name, so `users.toSorted(comparators['byName'])` also checks `byName`. A template literal key with no expressions is a string key, so ``users.toSorted(comparators[`byName`])`` also checks `byName`.
 - A factory call. `users.find(whereId(userId))` checks `whereId`.
 - A bound function. `users.map(toName.bind(null))` checks `toName`, not `bind`.
 - A TypeScript wrapper. The rule removes `as`, `!`, `satisfies`, an angle-bracket type assertion and type arguments before the check. `users.filter(activeUser as Predicate)`, `users.map(<Mapper>userName)` and `users.map(userName<User>)` check `activeUser` and `userName`.

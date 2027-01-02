@@ -59,3 +59,4 @@ export const branchInline = users.map(useTrim ? (user) => user.name.trim() : toN
 export const fallbackInline = users.map(custom ?? ((user) => user.name.trim()));
 export const stringKeyAccess = users['map']((user) => user.name.trim());
 export const fallbackOrInline = users.map(custom || ((user) => user.name.trim()));
+export const templateKeyAccess = users[`map`]((user) => user.name.trim());
