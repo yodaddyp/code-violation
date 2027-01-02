@@ -197,7 +197,7 @@ function whereOptionalPeer(peerDependenciesMeta: unknown): (name: string) => boo
   return (name) => fieldOf(fieldOf(peerDependenciesMeta, name), 'optional') === true;
 }
 
-function dependencyNames(value: unknown): string[] {
+function keysOf(value: unknown): string[] {
   return typeof value === 'object' && value !== null ? Object.keys(value) : [];
 }
 
@@ -205,10 +205,10 @@ function readPackageManifest(): PackageManifest {
   const manifest: unknown = JSON.parse(readFileSync(path.join(repositoryRoot, 'package.json'), 'utf8'));
   const peerDependenciesMeta = fieldOf(manifest, 'peerDependenciesMeta');
   return {
-    dependencies: dependencyNames(fieldOf(manifest, 'dependencies')),
-    devDependencies: dependencyNames(fieldOf(manifest, 'devDependencies')),
-    peerDependencies: dependencyNames(fieldOf(manifest, 'peerDependencies')),
-    optionalPeerDependencies: dependencyNames(peerDependenciesMeta).filter(whereOptionalPeer(peerDependenciesMeta)),
+    dependencies: keysOf(fieldOf(manifest, 'dependencies')),
+    devDependencies: keysOf(fieldOf(manifest, 'devDependencies')),
+    peerDependencies: keysOf(fieldOf(manifest, 'peerDependencies')),
+    optionalPeerDependencies: keysOf(peerDependenciesMeta).filter(whereOptionalPeer(peerDependenciesMeta)),
   };
 }
 
@@ -217,7 +217,7 @@ function toRuleOff(ruleId: string): [string, 'off'] {
 }
 
 function configWithOnlyRuleWithoutTypeInformation(ruleId: string): Linter.Config[] {
-  const snapshotRuleIds = Object.keys(JSON.parse(readFileSync(snapshotPath, 'utf8')) as Record<string, unknown>);
+  const snapshotRuleIds = keysOf(JSON.parse(readFileSync(snapshotPath, 'utf8')));
   return [
     { languageOptions: { parserOptions: { projectService: false } } },
     { rules: { ...Object.fromEntries(snapshotRuleIds.map(toRuleOff)), [ruleId]: 'error' } },
