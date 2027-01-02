@@ -28,7 +28,7 @@ Each rule that this repo changes or turns off inside a preset has its own record
 | Why      | One or two lines.                                                       |
 | Options  | The options that the rule uses. Write `none` if it has no options.      |
 
-For a third-party rule with a poor error message, add a line to Why. Say that the message is poor, and what the agent should do instead.
+Keep the error message of a third-party rule. A message is misleading when it tells the agent to do something that another rule of this package bans. If the message is misleading, reject the rule, or replace it with a custom rule that has its own message. Do not write about the message in the record.
 
 To overrule a decision, open a PR that changes the record. Update Decision and Why. Git history holds the date and the author.
 

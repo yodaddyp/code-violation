@@ -317,6 +317,9 @@
   "code-violation/no-inline-regex": [
     2
   ],
+  "code-violation/no-type-assertion": [
+    2
+  ],
   "code-violation/single-export": [
     2,
     {
