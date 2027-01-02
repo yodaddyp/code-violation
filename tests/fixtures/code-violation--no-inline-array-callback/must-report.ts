@@ -19,6 +19,7 @@ declare const key: keyof User;
 declare const other: { id: string };
 type Mapper = (user: User) => string;
 declare const useTrim: boolean;
+declare const formatSettings: object;
 declare const custom: ((user: User) => string) | undefined;
 declare function toName(user: User): string;
 
@@ -66,3 +67,4 @@ export const someNamed = users.some(({ name }) => name);
 export const scoreOrder = users.toSorted((user) => user.score);
 export const computedDestructure = users.map(({ [key]: value }) => value);
 export const restDestructure = users.map(({ ...rest }) => rest);
+export const andInline = users.map(formatSettings && ((user) => user.name.trim()));
