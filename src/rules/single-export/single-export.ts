@@ -11,8 +11,8 @@ import type {
   Program,
   VariableDeclarator,
 } from 'estree';
-import { isSyntaxNode, type SyntaxNode } from '../../is-syntax-node.ts';
-import { withoutWrappers } from '../../without-wrappers.ts';
+import { isSyntaxNode, type SyntaxNode } from '../../utils/is-syntax-node.ts';
+import { withoutWrappers } from '../../utils/without-wrappers.ts';
 
 const namedStyleMessage =
   'A file has one export that does work, and its name matches the file name. Move each extra export to its own file, named after it. Rename the export or the file when the names differ. Use a named export, not `export default`. Import from the source file instead of re-exporting it, except in an `index` file that holds only re-exports. Only types, enums and literal constants may sit next to the one export.';

@@ -1,13 +1,13 @@
 import type { Rule, Scope } from 'eslint';
 import type { CallExpression, Identifier, Node } from 'estree';
-import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
-import { arrayCallbackCall, type ArrayCallbackRole } from '../../array-callback-call.ts';
-import { isNodeOfType } from '../../is-node-of-type.ts';
-import type { SyntaxNode } from '../../is-syntax-node.ts';
-import { propertyNameOf } from '../../property-name-of.ts';
-import { toCandidateCallbacks } from '../../to-candidate-callbacks.ts';
-import { transparentWrapperTypes } from '../../transparent-wrapper-types.ts';
-import { withoutWrappers } from '../../without-wrappers.ts';
+import { arrayReceiverCheckOf } from '../../utils/array-receiver-check-of.ts';
+import { arrayCallbackCall, type ArrayCallbackRole } from '../../utils/array-callback-call.ts';
+import { isNodeOfType } from '../../utils/is-node-of-type.ts';
+import type { SyntaxNode } from '../../utils/is-syntax-node.ts';
+import { propertyNameOf } from '../../utils/property-name-of.ts';
+import { toCandidateCallbacks } from '../../utils/to-candidate-callbacks.ts';
+import { transparentWrapperTypes } from '../../utils/transparent-wrapper-types.ts';
+import { withoutWrappers } from '../../utils/without-wrappers.ts';
 
 type NamedRole = Exclude<ArrayCallbackRole, 'none'>;
 

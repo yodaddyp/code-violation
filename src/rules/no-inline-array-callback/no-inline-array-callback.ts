@@ -1,14 +1,14 @@
 import type { Rule } from 'eslint';
 import type { ArrowFunctionExpression, FunctionExpression, Node, Pattern, Property, RestElement } from 'estree';
-import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
-import { arrayCallbackCall, type ArrayCallbackCall } from '../../array-callback-call.ts';
-import { isNodeOfType } from '../../is-node-of-type.ts';
-import { propertyNameOf } from '../../property-name-of.ts';
-import type { SyntaxNode } from '../../is-syntax-node.ts';
-import { staticKeyNameOf } from '../../static-key-name-of.ts';
-import { toCandidateCallbacks } from '../../to-candidate-callbacks.ts';
-import { transparentWrapperTypes } from '../../transparent-wrapper-types.ts';
-import { withoutWrappers } from '../../without-wrappers.ts';
+import { arrayReceiverCheckOf } from '../../utils/array-receiver-check-of.ts';
+import { arrayCallbackCall, type ArrayCallbackCall } from '../../utils/array-callback-call.ts';
+import { isNodeOfType } from '../../utils/is-node-of-type.ts';
+import { propertyNameOf } from '../../utils/property-name-of.ts';
+import type { SyntaxNode } from '../../utils/is-syntax-node.ts';
+import { staticKeyNameOf } from '../../utils/static-key-name-of.ts';
+import { toCandidateCallbacks } from '../../utils/to-candidate-callbacks.ts';
+import { transparentWrapperTypes } from '../../utils/transparent-wrapper-types.ts';
+import { withoutWrappers } from '../../utils/without-wrappers.ts';
 
 const noInlineArrayCallbackMessage =
   'Do not write a function inside an array method call. Pass a named function, for example users.filter(isActive).map(toName). If the function needs an outer value, name a function that returns it, for example users.filter(whereNotIn(selectedIds)). To render a list, an arrow that returns one JSX element is allowed.';
