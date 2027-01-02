@@ -41,25 +41,25 @@ function isFileEntry(entry: Readonly<Dirent>): boolean {
   return entry.isFile();
 }
 
-function pathOfEntry(entry: Readonly<Dirent>): string {
+function toPathOfEntry(entry: Readonly<Dirent>): string {
   return path.join(entry.parentPath, entry.name);
 }
 
 function filesIn(directory: string): string[] {
-  return readdirSync(directory, { recursive: true, withFileTypes: true }).filter(isFileEntry).map(pathOfEntry);
+  return readdirSync(directory, { recursive: true, withFileTypes: true }).filter(isFileEntry).map(toPathOfEntry);
 }
 
-function startsWithRelativePrefix(folder: string, prefix: string): (filePath: string) => boolean {
+function whereStartsWithRelativePrefix(folder: string, prefix: string): (filePath: string) => boolean {
   return (filePath) => path.relative(folder, filePath).startsWith(prefix);
 }
 
 function fixtureFilesStartingWith(folder: string, prefix: string): string[] {
-  return filesIn(folder).filter(startsWithRelativePrefix(folder, prefix));
+  return filesIn(folder).filter(whereStartsWithRelativePrefix(folder, prefix));
 }
 
 const pinnedExpectedFilePattern = /^expected\.(?<fixtureName>.+)\.json$/;
 
-function fixtureNameOfPinnedFile(fileName: string): string | undefined {
+function toFixtureNameOfPinnedFile(fileName: string): string | undefined {
   return pinnedExpectedFilePattern.exec(fileName)?.groups?.fixtureName;
 }
 
@@ -68,7 +68,7 @@ function isDefined<T>(value: T | undefined): value is T {
 }
 
 function pinnedFixtureNames(folder: string): string[] {
-  return readdirSync(folder).map(fixtureNameOfPinnedFile).filter(isDefined);
+  return readdirSync(folder).map(toFixtureNameOfPinnedFile).filter(isDefined);
 }
 
 function readRuleOptionOverrides(folder: string, ruleId: string): Linter.Config[] {
@@ -86,7 +86,7 @@ async function lintMessages(filePath: string, ruleOptionOverrides: readonly Lint
   return result?.messages ?? [];
 }
 
-function ruleIdOf(message: Readonly<Linter.LintMessage>): string | undefined {
+function toRuleIdOf(message: Readonly<Linter.LintMessage>): string | undefined {
   return message.ruleId ?? undefined;
 }
 
@@ -96,7 +96,7 @@ function isFatalMessage(message: Readonly<Linter.LintMessage>): boolean {
 
 async function reportedRuleIds(filePath: string, ruleOptionOverrides: readonly Linter.Config[]): Promise<string[]> {
   const messages = await lintMessages(filePath, ruleOptionOverrides);
-  return messages.map(ruleIdOf).filter(isDefined);
+  return messages.map(toRuleIdOf).filter(isDefined);
 }
 
 interface ExpectedReports {
@@ -108,7 +108,7 @@ function isNumber(value: unknown): boolean {
   return typeof value === 'number';
 }
 
-function reportAtLine(message: string): (line: number) => { message: string; line: number } {
+function toReportAtLine(message: string): (line: number) => { message: string; line: number } {
   return (line) => ({ message, line });
 }
 
@@ -132,11 +132,11 @@ function readExpectedReports(filePath: string): ExpectedReports {
   return parsed;
 }
 
-function messagesOfRule(ruleId: string): (message: Readonly<Linter.LintMessage>) => boolean {
+function whereMessageOfRule(ruleId: string): (message: Readonly<Linter.LintMessage>) => boolean {
   return (message) => message.ruleId === ruleId;
 }
 
-function reportOf({ message, line }: Readonly<Linter.LintMessage>): { message: string; line: number } {
+function toReportOf({ message, line }: Readonly<Linter.LintMessage>): { message: string; line: number } {
   return { message, line };
 }
 
@@ -146,7 +146,7 @@ async function reportsOfRule(
   ruleOptionOverrides: readonly Linter.Config[],
 ): Promise<{ message: string; line: number }[]> {
   const messages = await lintMessages(filePath, ruleOptionOverrides);
-  return messages.filter(messagesOfRule(ruleId)).map(reportOf);
+  return messages.filter(whereMessageOfRule(ruleId)).map(toReportOf);
 }
 
 function byRuleId([left]: readonly [string, unknown], [right]: readonly [string, unknown]): number {
@@ -185,19 +185,19 @@ function fieldOf(value: unknown, name: string): unknown {
   return typeof value === 'object' && value !== null ? Reflect.get(value, name) : undefined;
 }
 
-function includedIn(names: readonly string[]): (name: string) => boolean {
+function whereIncludedIn(names: readonly string[]): (name: string) => boolean {
   return (name) => names.includes(name);
 }
 
-function excludedFrom(names: readonly string[]): (name: string) => boolean {
+function whereExcludedFrom(names: readonly string[]): (name: string) => boolean {
   return (name) => !names.includes(name);
 }
 
-function optionalPeerFilter(peerDependenciesMeta: unknown): (name: string) => boolean {
+function whereOptionalPeer(peerDependenciesMeta: unknown): (name: string) => boolean {
   return (name) => fieldOf(fieldOf(peerDependenciesMeta, name), 'optional') === true;
 }
 
-function dependencyNames(value: unknown): string[] {
+function keysOf(value: unknown): string[] {
   return typeof value === 'object' && value !== null ? Object.keys(value) : [];
 }
 
@@ -205,12 +205,26 @@ function readPackageManifest(): PackageManifest {
   const manifest: unknown = JSON.parse(readFileSync(path.join(repositoryRoot, 'package.json'), 'utf8'));
   const peerDependenciesMeta = fieldOf(manifest, 'peerDependenciesMeta');
   return {
-    dependencies: dependencyNames(fieldOf(manifest, 'dependencies')),
-    devDependencies: dependencyNames(fieldOf(manifest, 'devDependencies')),
-    peerDependencies: dependencyNames(fieldOf(manifest, 'peerDependencies')),
-    optionalPeerDependencies: dependencyNames(peerDependenciesMeta).filter(optionalPeerFilter(peerDependenciesMeta)),
+    dependencies: keysOf(fieldOf(manifest, 'dependencies')),
+    devDependencies: keysOf(fieldOf(manifest, 'devDependencies')),
+    peerDependencies: keysOf(fieldOf(manifest, 'peerDependencies')),
+    optionalPeerDependencies: keysOf(peerDependenciesMeta).filter(whereOptionalPeer(peerDependenciesMeta)),
   };
 }
+
+function toRuleOff(ruleId: string): [string, 'off'] {
+  return [ruleId, 'off'];
+}
+
+function configWithOnlyRuleWithoutTypeInformation(ruleId: string): Linter.Config[] {
+  const snapshotRuleIds = keysOf(JSON.parse(readFileSync(snapshotPath, 'utf8')));
+  return [
+    { languageOptions: { parserOptions: { projectService: false } } },
+    { rules: { ...Object.fromEntries(snapshotRuleIds.map(toRuleOff)), [ruleId]: 'error' } },
+  ];
+}
+
+const rulesThatNeedTypeInformation = ['code-violation/array-callback-name', 'code-violation/no-inline-array-callback'];
 
 describe('codeViolation()', () => {
   it('resolves the same rules as the snapshot', async () => {
@@ -250,6 +264,13 @@ describe('codeViolation()', () => {
     );
   });
 
+  it.each(rulesThatNeedTypeInformation)('throws a clear error when %s gets no type information', async (ruleId) => {
+    const eslint = await createExportedConfigEslint({}, configWithOnlyRuleWithoutTypeInformation(ruleId));
+    await expect(
+      eslint.lintText('export const names = ["a"].map(String);', { filePath: path.join(repositoryRoot, 'src', 'untyped.ts') }),
+    ).rejects.toThrow('need type information');
+  });
+
   describe.each(readdirSync(fixturesDirectory))('%s', (folderName) => {
     const ruleId = ruleIdFromFolderName(folderName);
     const folder = path.join(fixturesDirectory, folderName);
@@ -272,7 +293,7 @@ describe('codeViolation()', () => {
         expect(existsSync(expectedFile), `${folderName} needs an expected.json file.`).toBe(true);
         const expected = readExpectedReports(expectedFile);
         expect(await reportsOfRule(mustReport, ruleId, ruleOptionOverrides)).toEqual(
-          expected.lines.map(reportAtLine(expected.message)),
+          expected.lines.map(toReportAtLine(expected.message)),
         );
       },
     );
@@ -280,27 +301,27 @@ describe('codeViolation()', () => {
     it.each(pinnedFixtureNames(folder))(`reports ${ruleId} on %s on the lines and with the message of its expected file`, async (fixtureName) => {
       const expected = readExpectedReports(path.join(folder, `expected.${fixtureName}.json`));
       expect(await reportsOfRule(path.join(folder, fixtureName), ruleId, ruleOptionOverrides)).toEqual(
-        expected.lines.map(reportAtLine(expected.message)),
+        expected.lines.map(toReportAtLine(expected.message)),
       );
     });
 
     it.each(mustNotReportFiles)(`does not report ${ruleId} on %s`, async (filePath) => {
       const messages = await lintMessages(filePath, ruleOptionOverrides);
       expect(messages.filter(isFatalMessage)).toEqual([]);
-      expect(messages.map(ruleIdOf)).not.toContain(ruleId);
+      expect(messages.map(toRuleIdOf)).not.toContain(ruleId);
     });
   });
 });
 
-function duplicateDependencyMessage(name: string): string {
+function toDuplicateDependencyMessage(name: string): string {
   return `${name} is a peer dependency. Remove it from dependencies: the consumer installs it.`;
 }
 
-function requiredPeerDevelopmentDependencyMessage(name: string): string {
+function toRequiredPeerDevelopmentDependencyMessage(name: string): string {
   return `${name} is a required peer dependency. Remove it from devDependencies: npm installs required peers by itself.`;
 }
 
-function missingOptionalPeerMessage(name: string): string {
+function toMissingOptionalPeerMessage(name: string): string {
   return `${name} is an optional peer dependency. Add it to devDependencies: npm does not install optional peers, and the tests need it.`;
 }
 
@@ -309,18 +330,18 @@ describe('package.json', () => {
   const isOptionalPeer = (name: string): boolean => manifest.optionalPeerDependencies.includes(name);
 
   it('lists no peer dependency in dependencies', () => {
-    const duplicates = manifest.peerDependencies.filter(includedIn(manifest.dependencies));
-    expect(duplicates.map(duplicateDependencyMessage)).toEqual([]);
+    const duplicates = manifest.peerDependencies.filter(whereIncludedIn(manifest.dependencies));
+    expect(duplicates.map(toDuplicateDependencyMessage)).toEqual([]);
   });
 
   it('lists no required peer dependency in devDependencies', () => {
     const isRequiredPeerInDevelopmentDependencies = (name: string): boolean => !isOptionalPeer(name) && manifest.devDependencies.includes(name);
     const duplicates = manifest.peerDependencies.filter(isRequiredPeerInDevelopmentDependencies);
-    expect(duplicates.map(requiredPeerDevelopmentDependencyMessage)).toEqual([]);
+    expect(duplicates.map(toRequiredPeerDevelopmentDependencyMessage)).toEqual([]);
   });
 
   it('lists each optional peer dependency in devDependencies', () => {
-    const missing = manifest.optionalPeerDependencies.filter(excludedFrom(manifest.devDependencies));
-    expect(missing.map(missingOptionalPeerMessage)).toEqual([]);
+    const missing = manifest.optionalPeerDependencies.filter(whereExcludedFrom(manifest.devDependencies));
+    expect(missing.map(toMissingOptionalPeerMessage)).toEqual([]);
   });
 });

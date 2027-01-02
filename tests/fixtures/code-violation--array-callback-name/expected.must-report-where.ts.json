@@ -1,0 +1,4 @@
+{
+  "message": "Name a condition callback with a boolean prefix such as is or has, or name a factory with the where prefix, for example users.filter(isActive) or users.filter(whereStatus('active')).",
+  "lines": [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]
+}

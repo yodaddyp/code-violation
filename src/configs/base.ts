@@ -59,6 +59,7 @@ const pascalCaseComponentFileNames = {
 const customRules = {
   plugins: { 'code-violation': codeViolationPlugin },
   rules: {
+    'code-violation/array-callback-name': 'error',
     'code-violation/no-comments': 'error',
     'code-violation/no-inline-array-callback': 'error',
     'code-violation/no-inline-regex': 'error',

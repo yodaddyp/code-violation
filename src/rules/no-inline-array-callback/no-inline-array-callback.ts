@@ -1,54 +1,34 @@
 import type { Rule } from 'eslint';
-import type { ArrowFunctionExpression, CallExpression, FunctionExpression, Node, Pattern, Property, RestElement } from 'estree';
+import type { ArrowFunctionExpression, FunctionExpression, Node, Pattern, Property, RestElement } from 'estree';
+import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
+import { arrayCallbackCall, type ArrayCallbackCall } from '../../array-callback-call.ts';
+import { isNodeOfType } from '../../is-node-of-type.ts';
+import { propertyNameOf } from '../../property-name-of.ts';
+import type { SyntaxNode } from '../../is-syntax-node.ts';
+import { staticKeyNameOf } from '../../static-key-name-of.ts';
+import { toCandidateCallbacks } from '../../to-candidate-callbacks.ts';
+import { transparentWrapperTypes } from '../../transparent-wrapper-types.ts';
+import { withoutWrappers } from '../../without-wrappers.ts';
 
 const noInlineArrayCallbackMessage =
-  'Do not write a function inside an array method call. Pass a named function, for example users.filter(isActive).map(toName). If the function needs an outer value, name a function that returns it, for example users.filter(isNotIn(selectedIds)). To render a list, an arrow that returns one JSX element is allowed.';
-
-const arrayCallbackMethodNames: ReadonlySet<string> = new Set([
-  'map',
-  'filter',
-  'find',
-  'findIndex',
-  'findLast',
-  'findLastIndex',
-  'some',
-  'every',
-  'flatMap',
-  'reduce',
-  'reduceRight',
-  'forEach',
-  'toSorted',
-  'sort',
-]);
+  'Do not write a function inside an array method call. Pass a named function, for example users.filter(isActive).map(toName). If the function needs an outer value, name a function that returns it, for example users.filter(whereNotIn(selectedIds)). To render a list, an arrow that returns one JSX element is allowed.';
 
 const jsxBodyTypes: ReadonlySet<string> = new Set(['JSXElement', 'JSXFragment']);
 
 type InlineFunction = ArrowFunctionExpression | FunctionExpression;
 
-function calledMethodName(call: CallExpression): string | undefined {
-  const { callee } = call;
-  return callee.type === 'MemberExpression' && !callee.computed && callee.property.type === 'Identifier'
-    ? callee.property.name
-    : undefined;
-}
-
-function isInlineFunction(node: Node | undefined): node is InlineFunction {
-  return node?.type === 'ArrowFunctionExpression' || node?.type === 'FunctionExpression';
+function isInlineFunction(node: Node): node is InlineFunction {
+  return node.type === 'ArrowFunctionExpression' || node.type === 'FunctionExpression';
 }
 
 function hasJsxBody(arrow: ArrowFunctionExpression): boolean {
   return jsxBodyTypes.has(arrow.body.type);
 }
 
-function unwrapChain(node: Node): Node {
-  return node.type === 'ChainExpression' ? node.expression : node;
-}
-
-function isPropertyOf(node: Node, objectName: string): boolean {
+function isPropertyOf(node: SyntaxNode, objectName: string): boolean {
   return (
-    node.type === 'MemberExpression' &&
-    !node.computed &&
-    node.property.type === 'Identifier' &&
+    isNodeOfType(node, 'MemberExpression') &&
+    propertyNameOf(node) !== undefined &&
     node.object.type === 'Identifier' &&
     node.object.name === objectName
   );
@@ -64,7 +44,7 @@ function singlePropertyOf(pattern: Pattern): Property | RestElement | undefined 
 
 function valueNameOfSingleProperty(pattern: Pattern): string | undefined {
   const property = singlePropertyOf(pattern);
-  const value = property?.type === 'Property' && !property.computed && property.key.type === 'Identifier' ? property.value : undefined;
+  const value = property?.type === 'Property' && staticKeyNameOf(property) !== undefined ? property.value : undefined;
   return value?.type === 'Identifier' ? value.name : undefined;
 }
 
@@ -73,16 +53,24 @@ function isOneStepPluck(arrow: ArrowFunctionExpression): boolean {
   if (parameter === undefined) {
     return false;
   }
-  const body = unwrapChain(arrow.body);
+  const body = withoutWrappers(arrow.body, transparentWrapperTypes);
   if (parameter.type === 'Identifier') {
     return isPropertyOf(body, parameter.name);
   }
   const valueName = valueNameOfSingleProperty(parameter);
-  return valueName !== undefined && body.type === 'Identifier' && body.name === valueName;
+  return valueName !== undefined && isNodeOfType(body, 'Identifier') && body.name === valueName;
 }
 
-function isAllowedCallback(callback: InlineFunction): boolean {
-  return callback.type === 'ArrowFunctionExpression' && (hasJsxBody(callback) || isOneStepPluck(callback));
+function isMapperOrKeyFunction({ role, isKeyFunction }: ArrayCallbackCall): boolean {
+  return role === 'to' || isKeyFunction;
+}
+
+function isAllowedPluck(arrow: ArrowFunctionExpression, arrayCall: ArrayCallbackCall): boolean {
+  return isMapperOrKeyFunction(arrayCall) && isOneStepPluck(arrow);
+}
+
+function isAllowedCallback(callback: InlineFunction, arrayCall: ArrayCallbackCall): boolean {
+  return callback.type === 'ArrowFunctionExpression' && (hasJsxBody(callback) || isAllowedPluck(callback, arrayCall));
 }
 
 export const noInlineArrayCallback: Rule.RuleModule = {
@@ -92,17 +80,17 @@ export const noInlineArrayCallback: Rule.RuleModule = {
     messages: { noInlineArrayCallback: noInlineArrayCallbackMessage },
   },
   create(context) {
+    const isArrayReceiver = arrayReceiverCheckOf(context);
     return {
       CallExpression(node) {
-        const methodName = calledMethodName(node);
-        const [callback] = node.arguments;
-        const isReportedCallback =
-          methodName !== undefined &&
-          arrayCallbackMethodNames.has(methodName) &&
-          isInlineFunction(callback) &&
-          !isAllowedCallback(callback);
-        if (isReportedCallback) {
-          context.report({ node: callback, messageId: 'noInlineArrayCallback' });
+        const arrayCall = arrayCallbackCall(node, isArrayReceiver);
+        if (arrayCall === undefined) {
+          return;
+        }
+        for (const callback of toCandidateCallbacks(arrayCall.callback)) {
+          if (isInlineFunction(callback) && !isAllowedCallback(callback, arrayCall)) {
+            context.report({ node: callback, messageId: 'noInlineArrayCallback' });
+          }
         }
       },
     };

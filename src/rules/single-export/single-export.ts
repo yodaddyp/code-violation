@@ -2,6 +2,7 @@ import path from 'node:path';
 import type { Rule, Scope } from 'eslint';
 import type {
   ArrayPattern,
+  ExportDefaultDeclaration,
   ExportNamedDeclaration,
   ExportSpecifier,
   Node,
@@ -10,6 +11,8 @@ import type {
   Program,
   VariableDeclarator,
 } from 'estree';
+import { isSyntaxNode, type SyntaxNode } from '../../is-syntax-node.ts';
+import { withoutWrappers } from '../../without-wrappers.ts';
 
 const namedStyleMessage =
   'A file has one export that does work, and its name matches the file name. Move each extra export to its own file, named after it. Rename the export or the file when the names differ. Use a named export, not `export default`. Import from the source file instead of re-exporting it, except in an `index` file that holds only re-exports. Only types, enums and literal constants may sit next to the one export.';
@@ -22,18 +25,10 @@ const declarationFileNamePattern = /\.d\.[cm]?ts$/;
 const configFileNamePattern = /\.config\.[cm]?[jt]s$/;
 const separatorPattern = /[^\p{L}\p{N}]+/gu;
 
-interface SyntaxNode {
-  type: string;
-}
-
 interface ExportEntry {
   node: Node;
   kind: 'default' | 'reexport' | 'reexportedDefault' | 'passthrough' | 'exportAssignment' | 'declaration';
   name: string | undefined;
-}
-
-function isSyntaxNode(value: unknown): value is SyntaxNode {
-  return typeof value === 'object' && value !== null && 'type' in value && typeof value.type === 'string';
 }
 
 function childNode(node: object, key: string): SyntaxNode | undefined {
@@ -41,13 +36,13 @@ function childNode(node: object, key: string): SyntaxNode | undefined {
   return isSyntaxNode(value) ? value : undefined;
 }
 
-function syntaxNodeOrUndefined(item: unknown): SyntaxNode | undefined {
+function toSyntaxNodeOrUndefined(item: unknown): SyntaxNode | undefined {
   return isSyntaxNode(item) ? item : undefined;
 }
 
 function childNodes(node: object, key: string): (SyntaxNode | undefined)[] {
   const value: unknown = Reflect.get(node, key);
-  return Array.isArray(value) ? value.map(syntaxNodeOrUndefined) : [];
+  return Array.isArray(value) ? value.map(toSyntaxNodeOrUndefined) : [];
 }
 
 function stringProperty(node: object, key: string): string | undefined {
@@ -64,12 +59,12 @@ function nameOfDeclaration(declaration: object): string | undefined {
   return nameOfIdentifier(id) ?? (id?.type === 'Literal' ? stringProperty(id, 'value') : undefined);
 }
 
-function definitionTypeOf(definition: Scope.Definition): string {
+function toDefinitionTypeOf(definition: Scope.Definition): string {
   return definition.type;
 }
 
 function isImportBindingDefinition(definition: Scope.Definition): boolean {
-  return definitionTypeOf(definition) === 'ImportBinding';
+  return toDefinitionTypeOf(definition) === 'ImportBinding';
 }
 
 function isTypeDefinitionKind(definitionType: string): boolean {
@@ -98,20 +93,16 @@ function isNumericLiteral(node: SyntaxNode | undefined): boolean {
 const satisfiesOnlyWrapperTypes: ReadonlySet<string> = new Set(['TSSatisfiesExpression']);
 const typeOnlyWrapperTypes: ReadonlySet<string> = new Set(['TSSatisfiesExpression', 'TSAsExpression', 'TSNonNullExpression']);
 
-function withoutWrappers(node: SyntaxNode | undefined, wrapperTypes: ReadonlySet<string>): SyntaxNode | undefined {
-  return node !== undefined && wrapperTypes.has(node.type) ? withoutWrappers(childNode(node, 'expression'), wrapperTypes) : node;
-}
-
-function isLiteralConstant(candidate: SyntaxNode | undefined, isInsideConstAssertion: boolean): boolean {
+function isLiteralConstant(candidate: SyntaxNode, isInsideConstAssertion: boolean): boolean {
   const node = withoutWrappers(candidate, satisfiesOnlyWrapperTypes);
-  const isLiteralElement = (element: SyntaxNode | undefined): boolean => isLiteralConstant(element, true);
+  const isLiteralElement = (element: SyntaxNode | undefined): boolean => element !== undefined && isLiteralConstant(element, true);
   const isLiteralProperty = (property: SyntaxNode | undefined): boolean =>
     property?.type === 'Property' &&
     Reflect.get(property, 'computed') === false &&
     Reflect.get(property, 'kind') === 'init' &&
     Reflect.get(property, 'method') === false &&
-    isLiteralConstant(childNode(property, 'value'), true);
-  switch (node?.type) {
+    isLiteralElement(childNode(property, 'value'));
+  switch (node.type) {
     case 'Literal': {
       return !('regex' in node);
     }
@@ -122,7 +113,7 @@ function isLiteralConstant(candidate: SyntaxNode | undefined, isInsideConstAsser
       return Reflect.get(node, 'operator') === '-' && isNumericLiteral(childNode(node, 'argument'));
     }
     case 'TSAsExpression': {
-      return isConstAssertion(node) && isLiteralConstant(childNode(node, 'expression'), true);
+      return isConstAssertion(node) && isLiteralElement(childNode(node, 'expression'));
     }
     case 'ArrayExpression': {
       return isInsideConstAssertion && childNodes(node, 'elements').every(isLiteralElement);
@@ -150,25 +141,25 @@ function withoutDefaultAndRest(pattern: Pattern | undefined): Pattern | undefine
   }
 }
 
-function patternOfProperty(property: ObjectPattern['properties'][number]): Pattern {
+function toPatternOfProperty(property: ObjectPattern['properties'][number]): Pattern {
   return property.type === 'RestElement' ? property.argument : property.value;
 }
 
-function patternOfElement(element: ArrayPattern['elements'][number]): Pattern | undefined {
+function toPatternOfElement(element: ArrayPattern['elements'][number]): Pattern | undefined {
   return element ?? undefined;
 }
 
-function boundIdentifiers(candidate: Pattern | undefined): Node[] {
+function toBoundIdentifiers(candidate: Pattern | undefined): Node[] {
   const pattern = withoutDefaultAndRest(candidate);
   switch (pattern?.type) {
     case 'Identifier': {
       return [pattern];
     }
     case 'ObjectPattern': {
-      return pattern.properties.map(patternOfProperty).flatMap(boundIdentifiers);
+      return pattern.properties.map(toPatternOfProperty).flatMap(toBoundIdentifiers);
     }
     case 'ArrayPattern': {
-      return pattern.elements.map(patternOfElement).flatMap(boundIdentifiers);
+      return pattern.elements.map(toPatternOfElement).flatMap(toBoundIdentifiers);
     }
     default: {
       return [];
@@ -176,8 +167,8 @@ function boundIdentifiers(candidate: Pattern | undefined): Node[] {
   }
 }
 
-function boundIdentifiersOfDeclarator(declarator: VariableDeclarator): Node[] {
-  return boundIdentifiers(declarator.id);
+function toBoundIdentifiersOfDeclarator(declarator: VariableDeclarator): Node[] {
+  return toBoundIdentifiers(declarator.id);
 }
 
 function isExportedAsType(node: object): boolean {
@@ -197,7 +188,7 @@ function exportedName(specifier: object): string | undefined {
   return exported?.type === 'Literal' ? stringProperty(exported, 'value') : nameOfIdentifier(exported);
 }
 
-function declarationEntryOfIdentifier(identifier: Node): ExportEntry {
+function toDeclarationEntryOfIdentifier(identifier: Node): ExportEntry {
   return { node: identifier, kind: 'declaration', name: nameOfIdentifier(identifier) };
 }
 
@@ -216,11 +207,15 @@ interface ScanContext extends FileKind {
   moduleScope: Scope.Scope | undefined;
 }
 
-function isAllowedConstant(scan: ScanContext, declarator: VariableDeclarator, kind: string): boolean {
-  return !scan.isIndexFile && kind === 'const' && declarator.id.type === 'Identifier' && isLiteralConstant(declarator.init ?? undefined, false);
+function hasLiteralInit(declarator: VariableDeclarator): boolean {
+  return isSyntaxNode(declarator.init) && isLiteralConstant(declarator.init, false);
 }
 
-function reportableDeclaratorFilter(scan: ScanContext, kind: string): (declarator: VariableDeclarator) => boolean {
+function isAllowedConstant(scan: ScanContext, declarator: VariableDeclarator, kind: string): boolean {
+  return !scan.isIndexFile && kind === 'const' && declarator.id.type === 'Identifier' && hasLiteralInit(declarator);
+}
+
+function whereReportableDeclarator(scan: ScanContext, kind: string): (declarator: VariableDeclarator) => boolean {
   return (declarator) => !isAllowedConstant(scan, declarator, kind);
 }
 
@@ -234,7 +229,7 @@ function isImportBinding(scan: ScanContext, local: string | undefined): boolean 
 
 function localEntry(scan: ScanContext, specifier: Node, local: string, name: string): ExportEntry | undefined {
   const definitions = definitionsOf(scan, local);
-  const definitionTypes = definitions.map(definitionTypeOf);
+  const definitionTypes = definitions.map(toDefinitionTypeOf);
   const isType = definitionTypes.length > 0 && definitionTypes.every(isTypeDefinitionKind);
   const isAllowedEnum = !scan.isIndexFile && definitionTypes.includes('TSEnumName');
   const [definition] = definitions;
@@ -262,12 +257,12 @@ function specifierEntry(scan: ScanContext, statement: ExportNamedDeclaration, sp
   return localEntry(scan, specifier, local, name ?? local);
 }
 
-function specifierEntryIn(scan: ScanContext, statement: ExportNamedDeclaration): (specifier: ExportSpecifier) => ExportEntry | undefined {
+function toSpecifierEntryIn(scan: ScanContext, statement: ExportNamedDeclaration): (specifier: ExportSpecifier) => ExportEntry | undefined {
   return (specifier) => specifierEntry(scan, statement, specifier);
 }
 
 function specifierEntries(scan: ScanContext, statement: ExportNamedDeclaration): ExportEntry[] {
-  return statement.specifiers.filter(isNotExportedAsType).map(specifierEntryIn(scan, statement)).filter(isDefinedEntry);
+  return statement.specifiers.filter(isNotExportedAsType).map(toSpecifierEntryIn(scan, statement)).filter(isDefinedEntry);
 }
 
 function declarationEntries(scan: ScanContext, statement: ExportNamedDeclaration): ExportEntry[] {
@@ -284,15 +279,15 @@ function declarationEntries(scan: ScanContext, statement: ExportNamedDeclaration
   }
   if (declaration.type === 'VariableDeclaration') {
     return declaration.declarations
-      .filter(reportableDeclaratorFilter(scan, declaration.kind))
-      .flatMap(boundIdentifiersOfDeclarator)
-      .map(declarationEntryOfIdentifier);
+      .filter(whereReportableDeclarator(scan, declaration.kind))
+      .flatMap(toBoundIdentifiersOfDeclarator)
+      .map(toDeclarationEntryOfIdentifier);
   }
   return [{ node: statement, kind: 'declaration', name: nameOfDeclaration(declaration) }];
 }
 
-function defaultEntry(scan: ScanContext, statement: Node): ExportEntry {
-  const declaration = withoutWrappers(childNode(statement, 'declaration'), typeOnlyWrapperTypes);
+function defaultEntry(scan: ScanContext, statement: ExportDefaultDeclaration): ExportEntry {
+  const declaration = withoutWrappers(statement.declaration, typeOnlyWrapperTypes);
   const isPassThrough = isImportBinding(scan, nameOfIdentifier(declaration));
   return { node: statement, kind: isPassThrough ? 'passthrough' : 'default', name: undefined };
 }
@@ -314,12 +309,12 @@ function entriesOfStatement(scan: ScanContext, statement: Program['body'][number
   return [];
 }
 
-function entriesOfStatementIn(scan: ScanContext): (statement: Program['body'][number]) => ExportEntry[] {
+function toEntriesOfStatementIn(scan: ScanContext): (statement: Program['body'][number]) => ExportEntry[] {
   return (statement) => entriesOfStatement(scan, statement);
 }
 
 function createEntries(program: Program, scan: ScanContext): ExportEntry[] {
-  return program.body.flatMap(entriesOfStatementIn(scan));
+  return program.body.flatMap(toEntriesOfStatementIn(scan));
 }
 
 function dedupeKeyOf(entry: ExportEntry): string | undefined {
@@ -339,12 +334,12 @@ function isFirstOccurrence(seen: Set<string>, entry: ExportEntry): boolean {
   return !isRepeat;
 }
 
-function firstOccurrencesIn(seen: Set<string>): (entry: ExportEntry) => boolean {
+function whereFirstOccurrenceIn(seen: Set<string>): (entry: ExportEntry) => boolean {
   return (entry) => isFirstOccurrence(seen, entry);
 }
 
 function uniqueByName(entries: ExportEntry[]): ExportEntry[] {
-  return entries.filter(firstOccurrencesIn(new Set<string>()));
+  return entries.filter(whereFirstOccurrenceIn(new Set<string>()));
 }
 
 function isKeeper(entry: ExportEntry, { fileName, isConfigFile, isDefaultStyle }: FileKind): boolean {
@@ -354,11 +349,11 @@ function isKeeper(entry: ExportEntry, { fileName, isConfigFile, isDefaultStyle }
   return isDefaultKeeper || isNamedKeeper;
 }
 
-function keeperFilter(fileKind: FileKind): (entry: ExportEntry) => boolean {
+function whereKeeper(fileKind: FileKind): (entry: ExportEntry) => boolean {
   return (entry) => isKeeper(entry, fileKind);
 }
 
-function excludingEntry(excluded: ExportEntry | undefined): (entry: ExportEntry) => boolean {
+function whereNotEntry(excluded: ExportEntry | undefined): (entry: ExportEntry) => boolean {
   return (entry) => entry !== excluded;
 }
 
@@ -370,8 +365,8 @@ function entriesToReport(entries: ExportEntry[], fileKind: FileKind): ExportEntr
   if (fileKind.isIndexFile) {
     return entries.filter(isNotReexport);
   }
-  const keeper = entries.find(keeperFilter(fileKind));
-  return entries.filter(excludingEntry(keeper));
+  const keeper = entries.find(whereKeeper(fileKind));
+  return entries.filter(whereNotEntry(keeper));
 }
 
 function isDefaultStyleOption(option: unknown): boolean {

@@ -1,6 +1,7 @@
 interface User {
   id: string;
   name: string;
+  score: number;
   address: { city: string };
 }
 
@@ -10,10 +11,17 @@ declare const prices: number[];
 declare const values: number[];
 declare const scores: number[];
 declare const groups: { items: number[] }[];
+declare const Object: { groupBy<T, K extends PropertyKey>(items: readonly T[], keyOf: (item: T) => K): Partial<Record<K, T[]>> };
+declare const Map: { groupBy<T, K>(items: readonly T[], keyOf: (item: T) => K): Map<K, T[]> };
 declare const targetId: string;
+declare const maybeUsers: User[] | undefined;
 declare const key: keyof User;
 declare const other: { id: string };
-declare const Option: { map<T, U>(callback: (value: T) => U): (value: T) => U };
+type Mapper = (user: User) => string;
+declare const useTrim: boolean;
+declare const formatSettings: object;
+declare const custom: ((user: User) => string) | undefined;
+declare function toName(user: User): string;
 
 export const labels = users.map((user) => user.name.trim());
 export const hasLabel = labels.some(function hasLabel(label) {
@@ -37,10 +45,26 @@ export const foundIndex = users.findIndex((user) => user.id === targetId);
 export const foundLast = users.findLast((user) => user.id === targetId);
 export const foundLastIndex = users.findLastIndex((user) => user.id === targetId);
 export const reducedRight = prices.reduceRight((sum, price) => sum + price, 0);
-export const trimmed = Option.map((value: string) => value.trim());
 export const defaulted = users.map(({ id = '' }) => id);
 export const computed = users.map((user) => user[key]);
 export const otherId = users.map((user) => other.id);
 export const pluckExpression = users.map(function (user) {
   return user.id;
 });
+export const arrayFromBody = Array.from(entries, (entry) => entry.label.trim());
+export const groupedByInline = Object.groupBy(users, (user) => user.address.city.toUpperCase());
+export const mappedGroupsInline = Map.groupBy(users, (user) => user.name.trim());
+export const optionalIds = maybeUsers?.map((user) => user.name.trim());
+export const wrappedInline = users.map(((user) => user.name.trim()) as Mapper);
+export const nonNullInline = users.filter(((user) => user.id !== targetId)!);
+export const branchInline = users.map(useTrim ? (user) => user.name.trim() : toName);
+export const fallbackInline = users.map(custom ?? ((user) => user.name.trim()));
+export const stringKeyAccess = users['map']((user) => user.name.trim());
+export const fallbackOrInline = users.map(custom || ((user) => user.name.trim()));
+export const templateKeyAccess = users[`map`]((user) => user.name.trim());
+export const namedUsers = users.filter((user) => user.name);
+export const someNamed = users.some(({ name }) => name);
+export const scoreOrder = users.toSorted((user) => user.score);
+export const computedDestructure = users.map(({ [key]: value }) => value);
+export const restDestructure = users.map(({ ...rest }) => rest);
+export const andInline = users.map(formatSettings && ((user) => user.name.trim()));

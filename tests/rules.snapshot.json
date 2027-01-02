@@ -305,6 +305,9 @@
       "properties": "always"
     }
   ],
+  "code-violation/array-callback-name": [
+    2
+  ],
   "code-violation/no-comments": [
     2
   ],

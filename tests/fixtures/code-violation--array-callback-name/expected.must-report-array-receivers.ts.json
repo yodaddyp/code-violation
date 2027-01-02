@@ -1,0 +1,4 @@
+{
+  "message": "Name a mapping callback with the to prefix, for example users.map(toName).",
+  "lines": [12, 13, 14, 17, 19]
+}
