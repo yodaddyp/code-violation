@@ -60,3 +60,5 @@ export const fallbackInline = users.map(custom ?? ((user) => user.name.trim()));
 export const stringKeyAccess = users['map']((user) => user.name.trim());
 export const fallbackOrInline = users.map(custom || ((user) => user.name.trim()));
 export const templateKeyAccess = users[`map`]((user) => user.name.trim());
+export const namedUsers = users.filter((user) => user.name);
+export const someNamed = users.some(({ name }) => name);

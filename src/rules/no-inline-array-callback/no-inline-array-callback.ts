@@ -1,7 +1,7 @@
 import type { Rule } from 'eslint';
 import type { ArrowFunctionExpression, FunctionExpression, Node, Pattern, Property, RestElement } from 'estree';
 import { arrayReceiverCheckOf } from '../../array-receiver-check-of.ts';
-import { arrayCallbackCall } from '../../array-callback-call.ts';
+import { arrayCallbackCall, type ArrayCallbackRole } from '../../array-callback-call.ts';
 import { isNodeOfType } from '../../is-node-of-type.ts';
 import type { SyntaxNode } from '../../is-syntax-node.ts';
 import { toCandidateCallbacks } from '../../to-candidate-callbacks.ts';
@@ -12,6 +12,8 @@ const noInlineArrayCallbackMessage =
   "Do not write a function inside an array method call. Pass a named function, for example users.filter(isActive).map(toName). If the function needs an outer value, name a function that returns it, for example users.filter(whereNotIn(selectedIds)). To render a list, an arrow that returns one JSX element is allowed.";
 
 const jsxBodyTypes: ReadonlySet<string> = new Set(['JSXElement', 'JSXFragment']);
+
+const keyOrValueRoles: ReadonlySet<ArrayCallbackRole> = new Set(['to', 'by']);
 
 type InlineFunction = ArrowFunctionExpression | FunctionExpression;
 
@@ -60,8 +62,12 @@ function isOneStepPluck(arrow: ArrowFunctionExpression): boolean {
   return valueName !== undefined && isNodeOfType(body, 'Identifier') && body.name === valueName;
 }
 
-function isAllowedCallback(callback: InlineFunction): boolean {
-  return callback.type === 'ArrowFunctionExpression' && (hasJsxBody(callback) || isOneStepPluck(callback));
+function isAllowedPluck(arrow: ArrowFunctionExpression, role: ArrayCallbackRole): boolean {
+  return keyOrValueRoles.has(role) && isOneStepPluck(arrow);
+}
+
+function isAllowedCallback(callback: InlineFunction, role: ArrayCallbackRole): boolean {
+  return callback.type === 'ArrowFunctionExpression' && (hasJsxBody(callback) || isAllowedPluck(callback, role));
 }
 
 export const noInlineArrayCallback: Rule.RuleModule = {
@@ -79,7 +85,7 @@ export const noInlineArrayCallback: Rule.RuleModule = {
           return;
         }
         for (const callback of toCandidateCallbacks(arrayCall.callback)) {
-          if (isInlineFunction(callback) && !isAllowedCallback(callback)) {
+          if (isInlineFunction(callback) && !isAllowedCallback(callback, arrayCall.role)) {
             context.report({ node: callback, messageId: 'noInlineArrayCallback' });
           }
         }
